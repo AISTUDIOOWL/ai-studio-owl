@@ -6,7 +6,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  window.OWL_BUILD_VERSION = '4.0.0';
+  window.OWL_BUILD_VERSION = '4.1.0';
   document.documentElement.setAttribute('data-owl-build', '4.0.0');
   const KEY = 'owl_gfx_v1';
   // k  = multiplier for the particle caps (HIGH = the original 140/170)

@@ -2,6 +2,7 @@
    OWL GRIDBREAKERS - CONFIG (todos os numeros de balanceamento aqui)
    Abra o jogo com ?debug no endereco para ganhar 1.000.000 de soul (teste).
    ===================================================================== */
+window.OWL_MAX_STAGE = 1000; // v3.8.0: 10 Atos x 100 fases
 window.OWL_CONFIG = {
   version: '1.8.0',
   debug: /[?&]debug\b/.test(location.search),
@@ -46,7 +47,9 @@ window.OWL_CONFIG = {
     def: [0.045, 0.002, 0.015],
     speed: 0.002,
     late: 6,   // pressao extra de HP/ATK: x(1 + late*(stage-1)/99) -> stage 100 = x4. Calibrado com o harness de QA.
-    boss: { hp: [1.25, 0.05], atk: [1.12, 0.02], def: [1.08, 0.02] }
+    boss: { hp: [1.25, 0.05], atk: [1.12, 0.02], def: [1.08, 0.02] },
+    // v3.8.0: dificuldade extra a partir da fase 101. m = fase-100. mult = (1 + a*m) * (1 + b)^m
+    post100: { hp: [0.04, 0.003], atk: [0.03, 0.0025], def: [0.02, 0.0008], speed: 0.0004, speedCap: 1.6, eliteShield: 0.08, pulseFloor: 3.0 }
   }
 };
 

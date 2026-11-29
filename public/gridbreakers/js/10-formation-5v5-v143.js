@@ -75,7 +75,7 @@
     return pool.filter(id=>E[id]);
   }
   function difficultyForFive(stage){
-    const s=Math.max(1,Math.min(100,Math.floor(Number(stage)||1))),region=Math.ceil(s/10),n=s-1;
+    const s=Math.max(1,Math.min(OWL_MAX_STAGE,Math.floor(Number(stage)||1))),region=Math.ceil(s/10),n=s-1;
     return{
       hp:(1+.28*n)*Math.pow(1.012,n)*(1+.025*(region-1)),
       atk:(1+.22*n)*Math.pow(1.009,n)*(1+.022*(region-1)),
@@ -133,7 +133,7 @@
   act.retryBattle=function(){
     if(!B||!B.over)return;
     if(B.dg&&B.dg!=='tower'){paused=0;view='map';draw();return} // dungeon/raid/arena must be re-entered via act.dg/raid/arena (spends key/attempt)
-    const stage=Math.max(1,Math.min(100,Number(B.stage)||Number(S.sel)||1));
+    const stage=Math.max(1,Math.min(OWL_MAX_STAGE,Number(B.stage)||Number(S.sel)||1));
     const dungeon=B.dg,opponent=B.opp;
     paused=0;view='battle';startBattle(stage,dungeon,opponent);
   };
@@ -243,7 +243,7 @@
   document.head.appendChild(style);
 
   // Rebuild the same selected stage with all five allies; campaign progress remains untouched.
-  const stage=Math.max(1,Math.min(100,Number(B&&B.stage)||Number(S.sel)||1));
+  const stage=Math.max(1,Math.min(OWL_MAX_STAGE,Number(B&&B.stage)||Number(S.sel)||1));
   const dungeon=B&&B.dg,opponent=B&&B.opp;
   paused=0;
   startBattle(stage,dungeon,opponent);

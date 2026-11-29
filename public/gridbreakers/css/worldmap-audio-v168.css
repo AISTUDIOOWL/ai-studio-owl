@@ -33,3 +33,9 @@
  #bf-controls-slot .side button{width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important}
 }
 @media(max-width:390px){#bf-menu-slot #nav button span{font-size:14px!important}#bf-skills-slot{max-width:calc(100% - 82px)!important}#bf-skills-slot .battle-skills .skb{width:27px!important;height:27px!important;min-width:27px!important;flex-basis:27px!important}}
+/* v3.8.0 - Act tabs and tinted trail for Acts II-X */
+.owl-map-acts{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.owl-map-acts button{flex:1 1 56px;min-width:52px;padding:7px 6px;font-size:10px;letter-spacing:.12em;font-weight:900;border:1px solid #55433a;border-radius:8px;background:#11151bd9;color:#c9bca8;cursor:pointer}
+.owl-map-acts button.is-on{background:linear-gradient(135deg,#7544c8,#3c236c);border-color:#d0b6ff;color:#fff;box-shadow:0 0 12px #8b4dff66}
+.owl-map-acts button:disabled{opacity:.38;cursor:not-allowed}
+.owl-map-bg{position:absolute;inset:0;z-index:-1;background-size:100% 100%;background-position:center;background-repeat:no-repeat;pointer-events:none}

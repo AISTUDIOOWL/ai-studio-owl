@@ -56,7 +56,7 @@
     return S.gachaPity;
   }
   function rollOne(){
-    const p=pity(),stage=clamp((Number(S.cleared)||0)+1,1,100),old=RATE_TABLE[band(stage)];
+    const p=pity(),stage=clamp((Number(S.cleared)||0)+1,1,OWL_MAX_STAGE),old=RATE_TABLE[band(stage)];
     // Former Legendary odds are folded into Mythic. Only Orion can be Divine; only Aeon Ancestral.
     const weights=[old[0],old[1],old[2],old[3]+old[4],old[5],old[6]];
     let rank;
@@ -109,13 +109,13 @@
     const before=new Set(S.owned);S.soul-=cost;
     const results=[];for(let i=0;i<n;i++)results.push(rollOne());
     const joined=joinNewHeroes(before);save();draw();
-    if(joined.length&&B){const st=Math.max(1,Math.min(100,Number(B.stage)||Number(S.sel)||1));startBattle(st,B.dg,B.opp)}
+    if(joined.length&&B){const st=Math.max(1,Math.min(OWL_MAX_STAGE,Number(B.stage)||Number(S.sel)||1));startBattle(st,B.dg,B.opp)}
     showReveal(results,automatic);
     return true;
   }
 
   summonHTML=function(){
-    const stage=clamp((Number(S.cleared)||0)+1,1,100),old=RATE_TABLE[band(stage)],p=pity();
+    const stage=clamp((Number(S.cleared)||0)+1,1,OWL_MAX_STAGE),old=RATE_TABLE[band(stage)],p=pity();
     const rates=[old[0],old[1],old[2],old[3]+old[4],old[5],old[6]],ranks=[0,1,2,3,5,6];
     const roster=Object.keys(H).map(id=>{
       const rank=rankOf(id),c=colorOf(rank),owned=S.owned.includes(id),origin=SPECIAL[id]?'BORN '+labelOf(rank).toUpperCase():'COMMON ORIGIN';

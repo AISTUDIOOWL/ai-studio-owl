@@ -83,7 +83,7 @@
       save();
       // Refresh the paused battle snapshot so the new recruit appears the next time Battle is opened.
       if(B){
-        const stage=Math.max(1,Math.min(100,Number(B.stage)||Number(S.sel)||1));
+        const stage=Math.max(1,Math.min(OWL_MAX_STAGE,Number(B.stage)||Number(S.sel)||1));
         const dungeon=B.dg,opponent=B.opp;
         startBattle(stage,dungeon,opponent);
       }
@@ -131,7 +131,7 @@
     }
     S.order=uniqueKnown(S.order).filter(hero=>S.owned.includes(hero)).slice(0,MAX_PARTY);
     save();
-    startBattle(Math.max(1,Math.min(100,Number(S.sel)||1)));
+    startBattle(Math.max(1,Math.min(OWL_MAX_STAGE,Number(S.sel)||1)));
     heroM(id);
   };
 
@@ -141,7 +141,7 @@
     const i=S.order.indexOf(id),delta=Number(deltaText),j=i+delta;
     if(i>=0&&Number.isInteger(delta)&&j>=0&&j<S.order.length){
       [S.order[i],S.order[j]]=[S.order[j],S.order[i]];
-      save();startBattle(Math.max(1,Math.min(100,Number(S.sel)||1)));
+      save();startBattle(Math.max(1,Math.min(OWL_MAX_STAGE,Number(S.sel)||1)));
     }
     heroM(id);
   };
@@ -182,7 +182,7 @@
 
   // Rebuild the initial battle with the migrated party size; do not reset campaign progress.
   try{
-    const stage=Math.max(1,Math.min(100,Number(B&&B.stage)||Number(S.sel)||1));
+    const stage=Math.max(1,Math.min(OWL_MAX_STAGE,Number(B&&B.stage)||Number(S.sel)||1));
     const dungeon=B&&B.dg,opponent=B&&B.opp;
     paused=0;
     startBattle(stage,dungeon,opponent);

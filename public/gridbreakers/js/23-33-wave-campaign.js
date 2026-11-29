@@ -20,7 +20,7 @@
   save();
 
   function isCampaign(b) { return !!(b && !b.dg); }
-  function stageNumber(b) { return clamp(Math.floor(b.stage || 1), 1, 100); }
+  function stageNumber(b) { return clamp(Math.floor(b.stage || 1), 1, OWL_MAX_STAGE); }
 
   // Recovery happens only after a wave is cleared, immediately before the next wave.
   // A defeated ally is revived only at the defined checkpoints.

@@ -27,14 +27,15 @@
 
   /* ---------- Compact loot group in the upper-left of the battlefield ---------- */
   let lootStamp = '';
+  const LI = (c, d) => `<svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   function lootEntries() {
     return [
-      ['🔷', 'Diamantes', S.shards],
-      ['💎', 'Soul', S.soul],
-      ['💰', 'Ouro', S.gold],
-      ['🏺', 'Relics', S.rel],
-      ['🗝', 'Keys', `${int(S.keys)}/5`],
-      ['⚒', 'Forge', S.mith]
+      [LI('#5ec8ff', '<path d="M12 3l7 9-7 9-7-9z"/>'), 'Diamantes', S.shards],
+      [LI('#c58bff', '<path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/>'), 'Soul', S.soul],
+      [LI('#ffd35a', '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/>'), 'Ouro', S.gold],
+      [LI('#ff9a5a', '<path d="M8 4h8M9 4v3c-3 2-4 4-4 8a4 4 0 004 4h6a4 4 0 004-4c0-4-1-6-4-8V4"/>'), 'Relics', S.rel],
+      [LI('#e8e2c0', '<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/>'), 'Keys', `${int(S.keys)}/5`],
+      [LI('#9fb4c8', '<path d="M4 10h13l3-3H8zM9 10v4h6v-4M8 14h8v4H8z"/>'), 'Forge', S.mith]
     ];
   }
   function syncLootCluster() {

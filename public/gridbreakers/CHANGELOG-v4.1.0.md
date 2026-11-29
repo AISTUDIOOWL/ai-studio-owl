@@ -5,5 +5,6 @@
 - First-run tutorial (5 steps, localStorage `owl_tut_v410`).
 - PWA: manifest + icons + mobile meta tags (no service worker).
 - Menu micro-animations; reduced-motion respected.
-Not included: loot-pill icons, per-Act music, painted textures, hit-stop, talent tree, missions, ranking.
+Not included: per-Act music, painted textures, hit-stop, talent tree, missions, ranking.
 - Own SVG icons for nav tabs (js/53-icons-v410.js), replacing emojis.
+- Own SVG icons for the resource pills (diamonds, soul, gold, relics, keys, forge).

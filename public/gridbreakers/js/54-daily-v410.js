@@ -8,17 +8,30 @@
   ];
   function day(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
   function D(){if(typeof S==='undefined'||!S)return null;if(!S.daily||S.daily.day!==day())S.daily={day:day(),wins:0,ults:0,crits:0,claimed:{}};return S.daily}
-  function bump(k){var d=D();if(!d)return;d[k]=(d[k]||0)+1}
+  var AC=[
+    {id:'w10',t:'Veterano',d:'Vença 10 batalhas',k:'wins',n:10,g:500},
+    {id:'w100',t:'Conquistador',d:'Vença 100 batalhas',k:'wins',n:100,g:3000},
+    {id:'w500',t:'Lenda das Grades',d:'Vença 500 batalhas',k:'wins',n:500,g:15000},
+    {id:'u25',t:'Mestre das ULTs',d:'Use 25 ULTs',k:'ults',n:25,g:800},
+    {id:'u250',t:'Tempestade Final',d:'Use 250 ULTs',k:'ults',n:250,g:6000},
+    {id:'c100',t:'Olho de Águia',d:'Acerte 100 críticos',k:'crits',n:100,g:1000},
+    {id:'c1000',t:'Golpe Perfeito',d:'Acerte 1000 críticos',k:'crits',n:1000,g:8000}
+  ];
+  function A(){if(typeof S==='undefined'||!S)return null;if(!S.ach)S.ach={wins:0,ults:0,crits:0,done:{}};return S.ach}
+  function toast(a){try{var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:9998;padding:10px 16px;border-radius:12px;border:1px solid #f5c451;background:#14102aee;color:#fff;font:700 14px system-ui;box-shadow:0 0 20px #f5c45155;text-align:center';t.innerHTML='🏆 Conquista: <span style="color:#f5c451">'+a.t+'</span><br><small>+'+a.g+' ouro</small>';document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}catch(e){}}
+  function bump(k){var d=D();if(!d)return;d[k]=(d[k]||0)+1;var a=A();if(!a)return;a[k]=(a[k]||0)+1;
+    AC.forEach(function(x){if(x.k===k&&a[k]>=x.n&&!a.done[x.id]){a.done[x.id]=1;S.gold=(S.gold||0)+x.g;toast(x)}})}
   function hook(){
     if(typeof win==='function'&&!win.__v410d){var w=win;win=function(b){var r=w.apply(this,arguments);try{if(!b||!b.dg||b.dg==='arena')bump('wins');var d=D();if(d)save()}catch(e){}return r};win.__v410d=1}
     if(typeof ultFx==='function'&&!ultFx.__v410d){var u=ultFx;ultFx=function(x){try{if(x&&x.team==0)bump('ults')}catch(e){}return u.apply(this,arguments)};ultFx.__v410d=1}
     if(typeof floater==='function'&&!floater.__v410d){var f=floater;floater=function(v,t,c,big){try{if(big)bump('crits')}catch(e){}return f.apply(this,arguments)};floater.__v410d=1}
   }
   hook();
+  function achHTML(){var a=A();if(!a)return '';return '<h3 style="margin:14px 0 6px;color:#f5c451">Conquistas</h3>'+AC.map(function(x){var v=Math.min(a[x.k]||0,x.n),ok=a.done[x.id];return '<div style="display:flex;justify-content:space-between;gap:8px;margin:5px 0;opacity:'+(ok?1:.75)+'"><span>'+(ok?'🏆 ':'🔒 ')+'<b>'+x.t+'</b> <small>'+x.d+'</small></span><small>'+(ok?'+'+x.g:v+'/'+x.n)+'</small></div>'}).join('')}
   function ready(){var d=D();return d?MS.filter(function(m){return d[m.id]>=m.n&&!d.claimed[m.id]}).length:0}
   function open(){var d=D();if(!d||typeof M!=='function')return;
     var h='<h3 style="margin:0 0 8px;color:#f5c451">Missões diárias</h3>'+MS.map(function(m){var v=Math.min(d[m.id]||0,m.n),ok=v>=m.n,cl=d.claimed[m.id];
-      return '<div style="margin:8px 0;padding:8px;border:1px solid #ffffff22;border-radius:10px"><div style="display:flex;justify-content:space-between"><b>'+m.t+'</b><span>'+v+'/'+m.n+'</span></div><div style="height:6px;background:#ffffff18;border-radius:4px;margin:6px 0"><i style="display:block;height:100%;width:'+(v/m.n*100)+'%;background:#f5c451;border-radius:4px"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><small>'+m.rt+'</small>'+(cl?'<small>✔ Resgatada</small>':'<button data-owl-claim="'+m.id+'"'+(ok?'':' disabled')+'>Resgatar</button>')+'</div></div>'}).join('')+'<small style="opacity:.7">Reinicia todo dia à meia-noite (horário local).</small>';
+      return '<div style="margin:8px 0;padding:8px;border:1px solid #ffffff22;border-radius:10px"><div style="display:flex;justify-content:space-between"><b>'+m.t+'</b><span>'+v+'/'+m.n+'</span></div><div style="height:6px;background:#ffffff18;border-radius:4px;margin:6px 0"><i style="display:block;height:100%;width:'+(v/m.n*100)+'%;background:#f5c451;border-radius:4px"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><small>'+m.rt+'</small>'+(cl?'<small>✔ Resgatada</small>':'<button data-owl-claim="'+m.id+'"'+(ok?'':' disabled')+'>Resgatar</button>')+'</div></div>'}).join('')+achHTML()+'<small style="opacity:.7">Missões reiniciam todo dia à meia-noite (horário local).</small>';
     M(h)}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-owl-claim]');if(b){var d=D(),m=MS.filter(function(x){return x.id===b.getAttribute('data-owl-claim')})[0];
       if(d&&m&&d[m.id]>=m.n&&!d.claimed[m.id]){d.claimed[m.id]=1;for(var k in m.r){S[k]=(S[k]||0)+m.r[k]}save();open();btn()}return}

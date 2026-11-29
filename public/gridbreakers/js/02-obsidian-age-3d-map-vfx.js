@@ -141,7 +141,7 @@ const mrc=new THREE.Raycaster(),mpt=new THREE.Vector2();
 const mapClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function mapCurrentStage(){
  const fighting=typeof B!=='undefined'&&B&&!B.dg&&!B.over&&Number(B.stage)>0;
- const n=fighting?Number(B.stage):(Number(S.cleared)>=100?100:Number(S.cleared||0)+1);
+ const n0=fighting?Number(B.stage):Number(S.cleared||0)+1,n=((Math.max(1,Math.floor(n0||1))-1)%100)+1; // v3.8.0: this 3D view shows one 100-stage Act
  return mapClamp(Math.floor(n||1),1,100);
 }
 function mapPartForStage(s){return s<=30?0:s<=60?1:2}

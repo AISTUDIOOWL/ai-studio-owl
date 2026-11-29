@@ -45,7 +45,7 @@ function stats(id){const h=H[id],l=S.lv[id],m=(1+.12*(l-1))*(1+.15*(S.asc[id]||0
 for(const it of S.inv)if(it.eq===id){s[it.main]+=iv(it,it.main,1);it.subs.forEach(x=>s[x.k]+=iv(it,x.k,x.w));sets[it.set]=(sets[it.set]||0)+1}
 let b=0;for(const n in sets)b+=sets[n]>=4?.2:sets[n]>=2?.08:0;const sy=S.order.includes(id)?synOf(id):0;s.atk*=(1+s.atkp+b)*(1+sy);s.hp*=(1+s.hpp+b)*(1+sy);s.def*=1+b/2;s.bonus=b;return s}
 function equip(itemId,hero){const it=S.inv.find(i=>i.id==itemId);S.inv.forEach(o=>{if(o.eq===hero&&o.slot==it.slot)o.eq=null});it.eq=hero;save()}
-function afkCalc(){const min=Math.min(1440,(Date.now()-S.afk)/60000),f=Math.max(1,Math.min(100,S.cleared+1)),k=1+.4*(f-1);return{min,f,gold:Math.floor(min*25*k),xp:Math.floor(min*12*k),shards:Math.floor(min*.4*k),items:Math.min(30,Math.floor(min/45))}}
+function afkCalc(){const min=Math.min(1440,(Date.now()-S.afk)/60000),f=Math.max(1,Math.min(OWL_MAX_STAGE,S.cleared+1)),k=1+.4*(f-1);return{min,f,gold:Math.floor(min*25*k),xp:Math.floor(min*12*k),shards:Math.floor(min*.4*k),items:Math.min(30,Math.floor(min/45))}}
 function afkCollect(){const a=afkCalc();S.gold+=a.gold;S.shards+=a.shards;S.owned.forEach(h=>addXp(h,a.xp));for(let i=0;i<a.items;i++)rollItem(a.f);S.afk=Date.now();save();return a}
 /* ===== COMBAT ENGINE (no UI) ===== */
 function mkAlly(id,i){const s=stats(id),h=H[id];return{uid:'a'+id,id,team:0,pos:i,n:h.n,max:s.hp,hp:s.hp,atk:s.atk,def:s.def,spd:s.spd,crit:s.crit,cdm:id=='jax'?2:1.5,sh:0,stun:0,atkT:.25+i*.38,skT:h.cd*.6,cd:h.cd,dead:0,en:0,sk:h.sk,ally:1}}
@@ -369,7 +369,7 @@ lyra:()=>tone(300,.5,'sine',.12,900),jax:()=>{tone(1200,.25,'sawtooth',.1,200);n
 aeon:()=>tone(200,.5,'triangle',.12,1400),orion:()=>{tone(880,.5,'sine',.1);setTimeout(()=>tone(1320,.5,'sine',.08),90)},titan:()=>{tone(90,.4,'square',.15,40);noise(.2,.15,300)},vex:()=>tone(200,.35,'sawtooth',.1,1600)};(T[n]||(()=>0))()}
 function render(){head();if(view!='battle'||!$('#arena'))return;if(B.built!==B.wave)build();
 try{for(const f of B.fx.splice(0))if(R3)onFx(f)}catch(e){console.error(e)}
-const ar=$('#arena'),f=Math.max(1,Math.min(100,S.cleared+1)),k=1+.4*(f-1);
+const ar=$('#arena'),f=Math.max(1,Math.min(OWL_MAX_STAGE,S.cleared+1)),k=1+.4*(f-1);
 $('#inf').innerHTML=`${B.dg?(DG[B.dg]||DGX[B.dg]).n:STAGES[S.sel-1]}<br>Wave ${Math.min(33,B.wave+1)}/33<br><span style="color:var(--gold)">💰 ${Math.round(25*k)}/min</span> · XP ${Math.round(12*k)}/min`;
 for(const u of B.allies){const pr=$('#pr-'+u.id);if(pr){pr.classList.toggle('dead',!!u.dead);pr.querySelector('b').textContent='Lv '+S.lv[u.id];pr.querySelector('i').style.width=u.hp/u.max*100+'%'}
 const b=$('#sk-'+u.id);if(b){const r=Math.max(0,1-u.skT/u.cd);b.classList.toggle('rdy',u.skT<=0&&!u.dead);b.classList.toggle('ult',(u.en||0)>=100&&!u.dead);b.querySelector('.en b').style.width=Math.min(100,u.en||0)+'%';b.querySelector('.cd').style.background=`conic-gradient(transparent ${r*360}deg,#000b 0)`}}

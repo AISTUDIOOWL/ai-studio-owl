@@ -7,9 +7,9 @@
   // A steeper curve than the previous linear-only formula, while retaining early-game pacing.
   // Stage 10 is close to the previous tuning; late regions become progressively more demanding.
   function difficultyFor(stage){
-    const D=OWL_CONFIG.difficulty,s=clamp(Math.floor(Number(stage)||1),1,100),r=stageRegion(s),n=s-1;
+    const D=OWL_CONFIG.difficulty,s=clamp(Math.floor(Number(stage)||1),1,OWL_MAX_STAGE),sb=Math.min(s,100),r=stageRegion(sb),n=sb-1;
     const late=1+(Number(D.late)||0)*n/99;
-    return {
+    const d={
       region:r,
       hp:late*(1+D.hp[0]*n)*Math.pow(1+D.hp[1],n)*(1+D.hp[2]*(r-1)),
       atk:late*(1+D.atk[0]*n)*Math.pow(1+D.atk[1],n)*(1+D.atk[2]*(r-1)),
@@ -20,6 +20,18 @@
       bossDef:D.boss.def[0]+D.boss.def[1]*r,
       pulse:Math.max(3.8,7-.32*(r-1))
     };
+    // v3.8.0: after stage 100 the curve keeps climbing, harder than the base campaign.
+    if(s>100&&D.post100){
+      const P=D.post100,m=s-100;
+      d.hp*=(1+P.hp[0]*m)*Math.pow(1+P.hp[1],m);
+      d.atk*=(1+P.atk[0]*m)*Math.pow(1+P.atk[1],m);
+      d.def*=(1+P.def[0]*m)*Math.pow(1+P.def[1],m);
+      d.speed*=Math.min(P.speedCap||1.6,1+P.speed*m);
+      d.pulse=Math.max(P.pulseFloor||3,3.8-.0008*m);
+      d.region=Math.ceil(s/10);
+      d.post=m;
+    }
+    return d;
   }
 
   window.OWL_DIFFICULTY=difficultyFor; // single source of truth (used by 10-formation extras)
@@ -29,7 +41,7 @@
   spawn=function(b){
     _spawnCampaignDifficulty(b);
     if(!b||b.dg)return;
-    const s=clamp(Math.floor(Number(b.stage)||1),1,100),d=difficultyFor(s);
+    const s=clamp(Math.floor(Number(b.stage)||1),1,OWL_MAX_STAGE),d=difficultyFor(s);
     b.enemies.forEach(enemy=>{
       const base=E[enemy.id]||E.ouro;
       if(!base)return;
@@ -77,13 +89,13 @@
   // Add explicit choices after a battle. No more automatic stage skipping while the player is away.
   act.campaignNext=function(){
     if(!B||B.dg||!B.over||B.over!==1)return;
-    if(Number(S.cleared)>=100){M('<b style="color:var(--gold)">CAMPAIGN COMPLETE</b><div class="mu">You conquered all 100 stages of The Eternal Obsidian Realm.</div>');return;}
-    const next=clamp(Number(S.cleared)+1,1,100);
+    if(Number(S.cleared)>=OWL_MAX_STAGE){M('<b style="color:var(--gold)">CAMPAIGN COMPLETE</b><div class="mu">You conquered all '+OWL_MAX_STAGE+' stages of the Obsidian Realms.</div>');return;}
+    const next=clamp(Number(S.cleared)+1,1,OWL_MAX_STAGE);
     view='battle';startBattle(next);
   };
   act.campaignRetry=function(){
     if(!B||!B.over)return;
-    const s=clamp(Number(B.stage)||Number(S.sel)||1,1,100);
+    const s=clamp(Number(B.stage)||Number(S.sel)||1,1,OWL_MAX_STAGE);
     view='battle';startBattle(s,B.dg,B.opp);
   };
   act.campaignMap=function(){view='map';draw();};
@@ -96,7 +108,7 @@
     if(!banner||banner.querySelector('[data-campaign-actions]'))return;
     let controls='';
     if(B.over===1){
-      const final=Number(S.cleared)>=100;
+      const final=Number(S.cleared)>=OWL_MAX_STAGE;
       controls=final
         ? `<button data-a="campaignMap" style="width:100%;margin-top:9px;border-color:var(--gold)">VIEW CAMPAIGN MAP</button>`
         : `<button class="pri" data-a="campaignNext" style="width:100%;margin-top:9px">CONTINUE TO STAGE ${Number(S.cleared)+1} →</button><button data-a="campaignRetry" style="width:100%;margin-top:5px">REPLAY THIS STAGE</button><button data-a="campaignMap" style="width:100%;margin-top:5px">CAMPAIGN MAP</button>`;
@@ -139,7 +151,7 @@
     if(view!=='map')return;
     const target=$('#view');
     if(!target||target.querySelector('[data-campaign-overview]'))return;
-    const next=clamp((Number(S.cleared)||0)+1,1,100),d=difficultyFor(next),bossAt=Math.ceil(next/10)*10;
+    const next=clamp((Number(S.cleared)||0)+1,1,OWL_MAX_STAGE),d=difficultyFor(next),bossAt=Math.ceil(next/10)*10;
     const tier=next<=10?'INITIATE':next<=20?'SEASONED':next<=40?'VETERAN':next<=60?'NIGHTMARE':next<=80?'MYTHIC':'ANCESTRAL';
     target.insertAdjacentHTML('afterbegin',`<div class="card" data-campaign-overview style="border-color:#8b4dff;background:linear-gradient(135deg,#211238,#10091d)"><b style="color:var(--gold)">⚔ CAMPAIGN CHALLENGE</b><div class="st"><span>Progress</span><b>${S.cleared}/100 stages</b></div><div class="st"><span>Next stage</span><b>${next}. ${STAGES[next-1]}</b></div><div class="st"><span>Difficulty tier</span><b style="color:var(--rd)">${tier}</b></div><div class="st"><span>Next regional boss</span><b>${bossAt}</b></div><div class="mu" style="margin-top:6px">Enemy scaling at Stage ${next}: HP ×${d.hp.toFixed(1)} · ATK ×${d.atk.toFixed(1)} · DEF ×${d.def.toFixed(1)}. Regional bosses have two extra shield/enrage phases. Clear each stage manually to unlock the next.</div></div>`);
   };
@@ -147,7 +159,7 @@
   // Keep the map's stage selector honest; only the next uncleared stage or a replay is allowed.
   const _stageActionCampaign=act.stage;
   act.stage=function(value){
-    const s=clamp(Math.floor(Number(value)||1),1,100);
+    const s=clamp(Math.floor(Number(value)||1),1,OWL_MAX_STAGE);
     if(s>Number(S.cleared)+1){M('<b>Stage locked</b><div class="mu">Clear the previous stage to unlock this challenge.</div>');return;}
     _stageActionCampaign(s);
   };

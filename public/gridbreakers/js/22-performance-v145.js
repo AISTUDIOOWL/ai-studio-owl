@@ -6,8 +6,8 @@
    ===================================================================== */
 (function () {
   'use strict';
-  window.OWL_BUILD_VERSION = '3.7.2';
-  document.documentElement.setAttribute('data-owl-build', '3.7.2');
+  window.OWL_BUILD_VERSION = '3.8.0';
+  document.documentElement.setAttribute('data-owl-build', '3.8.0');
   const KEY = 'owl_gfx_v1';
   // k  = multiplier for the particle caps (HIGH = the original 140/170)
   // pr = max device pixel ratio for the WebGL canvas (HIGH = the original 2)

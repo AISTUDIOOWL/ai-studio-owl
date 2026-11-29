@@ -6,24 +6,38 @@
   const $=(s,r=document)=>r.querySelector(s);
   const mapImage='assets/img/maps/obsidian-rune-trail.png';
   const regionNames=['Thread Canopy','Glasswind Expanse','Broken Landing','Cinder Road','Mute Threshold','Outer Obsidia','Sanctum Ascendant','Glitch Frontier','Eternal Threshold','Obsidian Crown'];
+  const MAXS=()=>window.OWL_MAX_STAGE||100;
+  const SD=()=>window.OWL_STAGE_DATA;
+  let viewAct=0; // 0 = follow the player's current Act
+  function actForView(current){return viewAct||Math.min(10,Math.ceil(current/100));}
   function stageMapHTML(){
-    const current=Math.max(1,Math.min(100,Number(S.cleared||0)+1));
-    const nodes=STAGES.slice(0,100).map((name,i)=>{
-      const n=i+1, unlocked=n<=current, cleared=n<=Number(S.cleared||0), boss=n%10===0;
+    const current=Math.max(1,Math.min(MAXS(),Number(S.cleared||0)+1));
+    const act=actForView(current),base=(act-1)*100,cleared0=Number(S.cleared||0);
+    const hue=SD()?SD().hueOf(base+50):null;
+    const actName=SD()?SD().actName(act):'';
+    const nodes=STAGES.slice(base,base+100).map((name,i)=>{
+      const n=base+i+1, unlocked=n<=current, cleared=n<=cleared0, boss=n%10===0;
       // Keep nodes aligned to the illustrated rune road while gently following its bends.
-      const x=50 + Math.sin((n/100)*Math.PI*5.2)*10 + Math.sin((n/100)*Math.PI*11)*2.4;
+      const x=50 + Math.sin(((i+1)/100)*Math.PI*5.2)*10 + Math.sin(((i+1)/100)*Math.PI*11)*2.4;
       const y=1.25+(i/99)*97.5;
-      const region=Math.floor(i/10);
       return `<button class="owl-map-stage ${cleared?'is-cleared':''} ${unlocked?'is-open':'is-locked'} ${boss?'is-boss':''} ${n===current?'is-current':''}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" data-a="stage" data-v="${n}" ${unlocked?'':'disabled'} aria-label="Stage ${n}: ${name}${boss?', chefe de região':''}, ${cleared?'concluído':unlocked?'disponível':'bloqueado'}" title="${n}. ${name}${boss?' · BOSS':''}"><span>${n}</span></button>`;
     }).join('');
-    const regionTags=regionNames.map((name,i)=>`<div class="owl-map-region ${i%2?'region-right':''}" style="top:${5+i*10}%"><span>REGIÃO ${String(i+1).padStart(2,'0')}</span><b>${name}</b></div>`).join('');
+    const regionTags=Array.from({length:10},(_,i)=>{const r=(act-1)*10+i+1,name=SD()?SD().regionName(r):regionNames[i];return `<div class="owl-map-region ${i%2?'region-right':''}" style="top:${5+i*10}%"><span>REGIÃO ${String(r).padStart(2,'0')}</span><b>${name}</b></div>`}).join('');
+    const maxAct=Math.min(10,Math.ceil(MAXS()/100));
+    const tabs=maxAct>1?`<nav class="owl-map-acts" aria-label="Atos da campanha">${Array.from({length:maxAct},(_,k)=>{const a=k+1,open=(a-1)*100+1<=current;return `<button type="button" class="${a===act?'is-on':''}" data-a="mapAct" data-v="${a}" ${open?'':'disabled'} title="${SD()?SD().actName(a):'Ato '+a}">ATO ${a}</button>`}).join('')}</nav>`:'';
+    const bgStyle=hue==null?'':`filter:hue-rotate(${hue}deg) saturate(1.15)`;
+    const pct=Math.max(0,Math.min(100,cleared0/MAXS()*100));
     return `<section class="owl-worldmap" aria-label="Worldmap — Trilha Obsidiana das Runas Luminescentes">
-      <header class="owl-map-heading"><div><small>WORLD MAP · CAMPANHA PRINCIPAL</small><h1>Trilha Obsidiana das Runas Luminescentes</h1><p>Uma jornada por 100 estágios. Selecione um marco liberado para continuar sua expedição.</p></div><div class="owl-map-progress"><b>${Number(S.cleared||0)} <i>/ 100</i></b><span>STAGES CONCLUÍDOS</span><div><em style="width:${Math.max(0,Math.min(100,Number(S.cleared||0)))}%"></em></div></div></header>
+      <header class="owl-map-heading"><div><small>WORLD MAP · ATO ${act} DE ${maxAct}</small><h1>${actName||'Trilha Obsidiana das Runas Luminescentes'}</h1><p>Uma jornada por ${MAXS()} estágios em ${maxAct} Atos. Selecione um marco liberado para continuar sua expedição.</p></div><div class="owl-map-progress"><b>${cleared0} <i>/ ${MAXS()}</i></b><span>STAGES CONCLUÍDOS</span><div><em style="width:${pct.toFixed(2)}%"></em></div></div></header>
+      ${tabs}
       <div class="owl-map-legend"><span><i class="done"></i> Concluído</span><span><i class="current"></i> Próximo estágio</span><span><i class="locked"></i> Bloqueado</span><span>◆ Chefe a cada 10 stages</span></div>
-      <div class="owl-map-frame" id="owl-map-frame"><div class="owl-map-art" id="owl-map-art" style="background-image:url('${mapImage}')">${regionTags}<div class="owl-map-route-glow" aria-hidden="true"></div>${nodes}</div></div>
-      <footer class="owl-map-foot"><span>TRILHA OBSIDIANA · 10 REGIÕES · 100 STAGES</span><span>Arraste o mapa para explorar · Toque em um marco liberado</span></footer>
+      <div class="owl-map-frame" id="owl-map-frame"><div class="owl-map-art" id="owl-map-art" style="background-image:url('${mapImage}')">${hue==null?'':`<div class="owl-map-bg" style="background-image:url('${mapImage}');${bgStyle}"></div>`}${regionTags}<div class="owl-map-route-glow" aria-hidden="true"></div>${nodes}</div></div>
+      <footer class="owl-map-foot"><span>ATO ${act} · ESTÁGIOS ${base+1}–${base+100} · 10 REGIÕES</span><span>Arraste o mapa para explorar · Toque em um marco liberado</span></footer>
     </section>`;
   }
+  if(typeof act==='object'&&act){act.mapAct=function(v){viewAct=Math.max(1,Math.min(10,Math.floor(Number(v)||1)));if(typeof draw==='function')draw();};}
+  // leaving the map and coming back follows the current Act again
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="stage"],[data-a="campaignMap"]');if(t)viewAct=0;},true);
   function renderWorldmap(){
     if(view!=='map') return;
     const host=$('#view'); if(!host) return;
@@ -60,5 +74,5 @@
   const previousSfx=sfx;
   sfx=function(key){if(playImported(String(key)))return;return previousSfx.apply(this,arguments)};
   window.OWL_IMPORTED_AUDIO={map:soundMap,active:()=>live.size,volume:()=>Math.max(0,Math.min(.42,Number(S.sv===undefined?.82:S.sv)*.42))};
-  console.info('[OWL v3.4] 100-stage Obsidian Rune Trail map and imported combat audio ready.');
+  console.info('[OWL v3.8] 1000-stage Act map and imported combat audio ready.');
 })();

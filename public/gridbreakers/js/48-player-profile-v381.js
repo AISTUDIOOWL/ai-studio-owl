@@ -18,11 +18,12 @@
   function stats() {
     var owned = (S.owned || []).filter(function (id) { return H[id]; });
     var sumLv = owned.reduce(function (a, id) { return a + Math.max(0, (S.lv[id] || 1) - 1); }, 0);
-    var P = sumLv / 6 + (Number(S.cleared) || 0) / 10, lv = 1 + Math.floor(P);
+    var P = sumLv / 6 + (Number(S.cleared) || 0) / 10, lv = 1 + Math.floor(P), pctV = Math.round((P - Math.floor(P)) * 100);
+    if (window.OWL_ACCOUNT) { lv = OWL_ACCOUNT.level(); pctV = OWL_ACCOUNT.pct(); }
     var lead = (S.order && S.order[0] && H[S.order[0]]) ? S.order[0] : owned[0];
     var pw = 0; try { if (typeof power === 'function') (S.order || []).slice(0, 5).forEach(function (id) { if (H[id]) pw += power(id); }); } catch (e) {}
     var act = Math.min(10, Math.ceil(Math.max(1, (Number(S.cleared) || 0) + 1) / 100));
-    return { owned: owned, lv: lv, pct: Math.round((P - Math.floor(P)) * 100), lead: lead, power: pw, act: act, stage: Math.min(window.OWL_MAX_STAGE || 100, (Number(S.cleared) || 0) + 1), title: TITLES[Math.min(TITLES.length - 1, Math.floor((lv - 1) / 10))] };
+    return { owned: owned, lv: lv, pct: pctV, lead: lead, power: pw, act: act, stage: Math.min(window.OWL_MAX_STAGE || 100, (Number(S.cleared) || 0) + 1), title: TITLES[Math.min(TITLES.length - 1, Math.floor((lv - 1) / 10))] };
   }
   function avatarSrc(st) {
     if (prof.avatar === 'photo' && prof.photo) return prof.photo;
@@ -75,9 +76,18 @@
       '<label class="pf-lab">Avatar</label><div class="pf-picks"><button type="button" class="pf-pick' + (prof.avatar === 'hero' ? ' on' : '') + '" data-pf="hero" data-id="" title="Lead character">★</button>' + picks + '</div>' +
       '<div class="pf-row"><label class="pf-file">Upload photo<input id="pf-file" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>' + (prof.photo ? '<button type="button" data-pf="nophoto">Remove photo</button>' : '') + '</div>' +
       '<small class="pf-note">Your photo is resized and stored only on this device.</small>' +
+      accountCard() +
       '<div class="card"><b>Commander stats</b><div class="st"><span>Commander level</span><b>' + st.lv + '</b></div><div class="st"><span>Heroes owned</span><b>' + st.owned.length + ' / ' + heroes.length + '</b></div><div class="st"><span>Highest stage cleared</span><b>' + fmt(S.cleared) + ' / ' + fmt(window.OWL_MAX_STAGE || 100) + '</b></div><div class="st"><span>Squad power</span><b>' + fmt(st.power) + '</b></div></div>' +
       '<div class="card"><b>Active squad</b>' + team + '</div></div>');
     var f = document.getElementById('pf-file'); if (f) f.addEventListener('change', onFile);
+  }
+  function accountCard() {
+    if (!window.OWL_ACCOUNT) return '';
+    var A = OWL_ACCOUNT, lv = A.level(), b = A.bonus(lv), n = A.bonus(lv + 1), f = function (v, d) { return '+' + (v * 100).toFixed(d == null ? 1 : d) + '%'; };
+    var rows = [['ATK', b.atk, n.atk - b.atk, 1], ['HP', b.hp, n.hp - b.hp, 1], ['DEF', b.def, n.def - b.def, 1], ['SPD', b.spd, n.spd - b.spd, 2], ['CRIT', b.crit, n.crit - b.crit, 2]].map(function (r) {
+      return '<i>' + r[0] + '</i><b>' + f(r[1], r[3]) + '</b><em>' + (r[2] > 0 ? '(next ' + f(r[2], r[3]) + ')' : '(max)') + '</em>';
+    }).join('');
+    return '<div class="card"><b>Account bonuses (all heroes)</b><div class="mu">Earned with EXP from victories, never with gold. EXP ' + fmt(A.cur()) + ' / ' + fmt(A.need()) + '</div><div class="pf-bonus">' + rows + '</div></div>';
   }
   function onFile(e) {
     var file = e.target.files && e.target.files[0]; if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8e6) return;

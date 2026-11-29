@@ -39,3 +39,33 @@
 .owl-map-acts button.is-on{background:linear-gradient(135deg,#7544c8,#3c236c);border-color:#d0b6ff;color:#fff;box-shadow:0 0 12px #8b4dff66}
 .owl-map-acts button:disabled{opacity:.38;cursor:not-allowed}
 .owl-map-bg{position:absolute;inset:0;z-index:-1;background-size:100% 100%;background-position:center;background-repeat:no-repeat;pointer-events:none}
+/* v4.0 - living global map (10 Acts) + themed trail tint */
+.owl-map-tint{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:color;opacity:.72}
+.owl-world-wrap{position:relative;border:1px solid #8b6845;border-radius:14px;overflow:hidden;background:#050a1c;box-shadow:0 14px 36px #000a,inset 0 0 40px #38e8ff10;max-width:680px;margin:0 auto}
+.owl-world-svg{display:block;width:100%;height:auto;aspect-ratio:600/1000}
+.ow-star{fill:#fff;opacity:.5;animation:owTwinkle 4s ease-in-out infinite}
+.ow-cloud{fill:#9ab8e0;opacity:.09;filter:url(#owblur);animation:owDrift 40s linear infinite}
+.ow-route{fill:none;stroke:#ffffff55;stroke-width:4;stroke-dasharray:3 11;stroke-linecap:round;animation:owDash 2.2s linear infinite}
+.ow-route-done{fill:none;stroke:#f3d28d;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 6px #f3d28d)}
+.ow-region{cursor:pointer;transition:transform .25s ease;transform-box:fill-box;transform-origin:center}
+.ow-region:hover,.ow-region:focus-visible{transform:scale(1.05)}
+.ow-region[aria-disabled="true"]{cursor:not-allowed}
+.ow-land{stroke:none;filter:drop-shadow(0 6px 10px #000c)}
+.ow-land-edge{fill:none;stroke:#ffffff66;stroke-width:2}
+.ow-region.is-done .ow-land-edge{stroke:#f3d28d;stroke-width:3}
+.ow-region.is-current .ow-land-edge{stroke:#38e8ff;stroke-width:3.5;filter:drop-shadow(0 0 8px #38e8ff)}
+.ow-region.is-locked .ow-land{filter:grayscale(.9) brightness(.45)}
+.ow-region.is-locked .ow-land-edge{stroke:#ffffff22}
+.ow-ico{font-size:44px;filter:drop-shadow(0 2px 4px #000c)}
+.ow-act{font:800 11px system-ui,sans-serif;letter-spacing:.06em;fill:#fff;paint-order:stroke;stroke:#000b;stroke-width:3px}
+.ow-bar-bg{fill:#00000088}.ow-bar{fill:#f3d28d}.ow-region.is-current .ow-bar{fill:#38e8ff}
+.ow-prog{font:700 11px system-ui,sans-serif;fill:#e8dcc4;paint-order:stroke;stroke:#000b;stroke-width:3px}
+.ow-pulse{fill:none;stroke:#38e8ff;stroke-width:3;animation:owPulse 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.ow-flag rect{fill:#0b2a3a;stroke:#38e8ff;stroke-width:1.5}.ow-flag text{font:900 10px system-ui,sans-serif;fill:#9ef0ff;letter-spacing:.08em}
+.ow-compass circle{fill:none;stroke:#ffffff44;stroke-width:2}.ow-compass path{fill:#f3d28d99}.ow-compass text{font:900 11px system-ui,sans-serif;fill:#ffffffaa}
+.owl-world-cta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px auto 8px;max-width:680px}.owl-world-cta button{flex:1 1 220px}
+@keyframes owTwinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+@keyframes owDrift{0%{transform:translateX(-40px)}50%{transform:translateX(60px)}100%{transform:translateX(-40px)}}
+@keyframes owDash{to{stroke-dashoffset:-28}}
+@keyframes owPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ow-star,.ow-cloud,.ow-route,.ow-pulse{animation:none}}

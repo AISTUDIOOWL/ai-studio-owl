@@ -1,0 +1,7 @@
+# v4.0.0 - Campos de batalha, mapa global, nivel de conta por EXP
+1. Botao central da barra inferior refinado: nucleo azul-marinho com anel duplo dourado, centralizado entre 2 + 2 abas; o botao "Mais" saiu da linha e flutua acima da barra.
+2. 10 campos de batalha 3D, um por Ato (muda a cada 100 fases): Verdance (original), Mare Oca, Fratura Dourada, Coroa de Brasas, Arquivo Silencioso, Abismo Neon, Dominio da Tempestade, Marchas Fantasmas, Eternidade de Cristal, Grade Final. Cada um com chao, ceu, neblina, luzes, props que rolam, corpo celeste e particulas proprios (raios na tempestade). Dungeons/arena usam o cenario original.
+3. Mapa global dinamico: os 10 reinos como regioes animadas (estrelas, nuvens, rota tracejada, trilha dourada do que ja foi percorrido, marcador "VOCE ESTA AQUI", barra de progresso por Ato, reinos bloqueados com cadeado). Cada reino abre as 100 fases do Ato, com a trilha tingida pela cor do cenario.
+4. Botao (olho) para ocultar/mostrar o HUD lateral (grupo, inimigos e controles); a escolha fica salva.
+5. Nivel de conta por EXP (nunca com ouro): EXP de vitorias (campanha e dungeons). Cada nivel da bonus permanente a TODOS os herois: ATK +0,7%, HP +0,7%, DEF +0,5%, SPD +0,06% (teto +15%), CRIT +0,025 pt (teto +6 pt). Nivel maximo 300; curva 30*N^1,5 EXP. Saves existentes recebem EXP inicial pelas fases ja concluidas. Aviso de subida de nivel e tabela de bonus no perfil.
+- Arquivos novos: js/50-account-level-v400.js, js/51-battlefields-v400.js. Alterados: 42 (mapa), 47, 48, 49, css de mapa/HUD/perfil.

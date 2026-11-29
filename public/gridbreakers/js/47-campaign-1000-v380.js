@@ -77,7 +77,7 @@
   }
   if (typeof build === 'function') {
     var _build = build;
-    build = function () { var r = _build.apply(this, arguments); try { applyTheme(); } catch (e) { console.warn('[OWL v3.8] theme', e); } return r; };
+    build = function () { var r = _build.apply(this, arguments); return r; }; // v4.0: scenery now comes from js/51-battlefields-v400.js
   }
 
   /* ---------- region banner ---------- */

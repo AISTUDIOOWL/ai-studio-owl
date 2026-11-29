@@ -48,9 +48,6 @@
   #nav button span { font-size: 20px !important; }
   #nav button[data-v="heroes"] { order: 1; } #nav button[data-v="bag"] { order: 2; } #nav button[data-v="battle"] { order: 3; }
   #nav button[data-v="map"] { order: 4; } #nav button[data-v="summon"] { order: 5; } #nav button.pf-more { order: 6; }
-  #nav button[data-v="battle"] { flex: 0 0 64px !important; height: 62px !important; margin: -22px 4px 0 !important; border-radius: 50% !important; border: 2px solid #f3d28d !important;
-    background: radial-gradient(circle at 35% 25%, #d94a4a, #6d1630) !important; color: #fff !important; box-shadow: 0 0 16px #d94a4a88, 0 4px 12px #000b !important; }
-  #nav button[data-v="battle"] span { font-size: 26px !important; }
   #nav button.pf-sec { display: none !important; }
   #nav.pf-more-open button.pf-sec { display: flex !important; position: absolute; right: 4px; width: 112px; height: 36px !important; flex-direction: row !important; gap: 8px; justify-content: flex-start; padding: 0 10px !important;
     border-radius: 10px !important; border: 1px solid #c9a35a !important; background: #1b1030f8 !important; z-index: 60; }
@@ -61,10 +58,25 @@
   /* higher-specificity overrides for the bottom bar (earlier modules use ID selectors with !important) */
   #battlefield-hud.bf-menu-compact #bf-menu-slot #nav button, #battlefield-hud #bf-menu-slot #nav button { font-size: 9px !important; }
   #battlefield-hud #bf-menu-slot #nav button span { font-size: 20px !important; }
-  #battlefield-hud #bf-menu-slot #nav button[data-v="battle"], #battlefield-hud #bf-menu-slot #nav button[data-v="battle"].on {
-    flex: 0 0 66px !important; width: 66px !important; height: 66px !important; margin: -24px 4px 0 !important; border-radius: 50% !important; border: 2px solid #f3d28d !important;
-    background: radial-gradient(circle at 35% 25%, #e25a5a, #6d1630) !important; color: #fff !important; box-shadow: 0 0 16px #d94a4a88, 0 4px 12px #000b !important; }
-  #battlefield-hud #bf-menu-slot #nav button[data-v="battle"] span { font-size: 26px !important; }
+  /* v4.0 refined centre emblem: navy core, double gold ring, centred between 2 + 2 tabs (More sits outside the row) */
+  #nav button[data-v="battle"], #battlefield-hud #bf-menu-slot #nav button[data-v="battle"], #battlefield-hud #bf-menu-slot #nav button[data-v="battle"].on {
+    order: 3; flex: 0 0 62px !important; width: 62px !important; height: 62px !important; margin: -22px 6px 0 !important; padding: 0 !important; border-radius: 50% !important;
+    border: 2px solid #e5c17c !important; color: #f3d28d !important; gap: 0 !important; justify-content: center !important;
+    background: radial-gradient(circle at 50% 28%, #4a3a86 0%, #20153f 58%, #0e0a1c 100%) !important;
+    box-shadow: 0 0 0 3px #0b0714, 0 0 0 4.5px #9a7a43, 0 7px 14px #000c, 0 0 20px #e5c17c40, inset 0 2px 6px #ffffff22 !important; overflow: visible !important; }
+  #nav button[data-v="battle"].on, #battlefield-hud #bf-menu-slot #nav button[data-v="battle"].on { box-shadow: 0 0 0 3px #0b0714, 0 0 0 4.5px #e5c17c, 0 7px 14px #000c, 0 0 26px #e5c17c88, inset 0 2px 6px #ffffff33 !important; }
+  #battlefield-hud #bf-menu-slot #nav button[data-v="battle"] span, #nav button[data-v="battle"] span { font-size: 24px !important; line-height: 1 !important; text-shadow: 0 0 10px #e5c17caa; filter: sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(1.15); }
+  #battlefield-hud #bf-menu-slot #nav button[data-v="battle"] { font-size: 8px !important; font-weight: 900; letter-spacing: .08em !important; text-transform: uppercase !important; }
+  /* More button: floats above the right end of the bar, so the 5 tabs stay symmetrical */
+  #nav button.pf-more, #bf-menu-slot #nav button.pf-more, #battlefield-hud #bf-menu-slot #nav button.pf-more { position: absolute !important; right: 6px; bottom: calc(100% + 8px); width: 42px !important; height: 42px !important; min-width: 0 !important; flex: none !important;
+    border-radius: 50% !important; border: 1.5px solid #c9a35a !important; background: radial-gradient(circle at 50% 30%, #3a2a63, #120c20) !important; box-shadow: 0 3px 10px #000a !important; font-size: 0 !important; padding: 0 !important; max-width: 42px !important; max-height: 42px !important; box-sizing: border-box !important; justify-content: center !important; align-items: center !important; overflow: hidden !important; }
+  #nav button.pf-more span, #bf-menu-slot #nav button.pf-more span { font-size: 18px !important; }
   #battlefield-hud #bf-menu-slot #nav.pf-more-open button.pf-sec { flex-direction: row !important; width: 132px !important; height: 36px !important; gap: 8px; font-size: 11px !important; }
   #battlefield-hud #bf-menu-slot #nav.pf-more-open button.pf-sec span { font-size: 16px !important; }
 }
+
+/* v4.0 - hide / show the side HUD */
+#owl-hud-eye { position: absolute; right: 12px; top: 254px; z-index: 46; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1.5px solid #c9a35a; background: radial-gradient(circle at 50% 30%, #3a2a63, #120c20); color: #f3d28d; font-size: 15px; line-height: 1; cursor: pointer; box-shadow: 0 3px 10px #000a; opacity: .92; }
+@media (min-width: 821px) { #owl-hud-eye { top: 112px; right: 10px; } }
+html[data-hud-side="hidden"] #bf-party-slot, html[data-hud-side="hidden"] #bf-target-slot, html[data-hud-side="hidden"] #bf-controls-slot { display: none !important; }
+html[data-hud-side="hidden"] #owl-hud-eye { opacity: .6; }

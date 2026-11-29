@@ -1,7 +1,8 @@
 # GRIDBREAKERS v4.1.0
-- Combate: barras cinematográficas + banner na ULT, zoom (FOV) de impacto em ULT/crítico/boss, números de dano mais legíveis com animação de crítico, vibração opcional.
-- Configurações: visual novo, tamanho do texto (normal/grande/XL), vibração on/off, rever tutorial.
-- Tutorial de primeiro acesso (5 passos).
-- PWA: manifest + ícones (instalável; sem service worker).
-- Microanimações de menu/botões (respeita prefers-reduced-motion).
-Não incluído: ícones SVG próprios no lugar dos emojis, música por Ato, hit-stop real, missões diárias, ranking.
+- Combat FX: cinematic letterbox + ULT banner, FOV punch on crit/ULT/boss intro, bolder crit damage numbers.
+- Vibration on crit/ULT (toggle in Settings, only after user interaction).
+- Settings: new Accessibility section (text size normal/large/XL, vibration, replay tutorial) and refreshed card styling.
+- First-run tutorial (5 steps, localStorage `owl_tut_v410`).
+- PWA: manifest + icons + mobile meta tags (no service worker).
+- Menu micro-animations; reduced-motion respected.
+Not included: SVG icon replacement, per-Act music, painted textures, hit-stop, talent tree, missions, ranking.

@@ -30,3 +30,7 @@ html[data-owl-text="lg"]{font-size:112%}html[data-owl-text="xl"]{font-size:125%}
 #owl-daily-btn{position:absolute;right:12px;top:212px;z-index:46;width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid #c9a35a;background:radial-gradient(circle at 50% 30%,#3a2a63,#120c20);color:#f3d28d;display:flex;align-items:center;justify-content:center}
 #owl-daily-btn em{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#e5484d;color:#fff;font:700 10px/16px system-ui;align-items:center;justify-content:center;font-style:normal}
 @media (min-width:821px){#owl-daily-btn{top:70px;right:10px}}
+.owl-forge-banner{padding:14px 16px;margin-bottom:10px;border-radius:14px;border:1px solid #f5c45166;background:radial-gradient(120% 140% at 0 0,#3b2a1a,#14102a 70%);box-shadow:inset 0 0 0 1px #ffffff0d}
+.owl-forge-banner b{display:block;font-size:1.25em;letter-spacing:.18em;color:#f5c451}.owl-forge-banner small{opacity:.8}
+button.owl-slot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;text-transform:capitalize;color:#f3d28d}
+button.owl-slot:disabled{opacity:.45}

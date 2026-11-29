@@ -14,6 +14,7 @@
     T.burst=ctex(256,256,function(g){g.translate(128,128);for(var i=0;i<16;i++){g.save();g.rotate(i*Math.PI/8);var gr=g.createLinearGradient(0,0,126,0);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;var w=i%2?2:5;g.beginPath();g.moveTo(8,-w);g.lineTo(126,0);g.lineTo(8,w);g.closePath();g.fill();g.restore()}
       var c=g.createRadialGradient(0,0,0,0,0,40);c.addColorStop(0,'rgba(255,255,255,.9)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.beginPath();g.arc(0,0,40,0,7);g.fill()});
     T.feather=ctex(64,192,function(g,w,h){var gr=g.createLinearGradient(0,h,0,0);gr.addColorStop(0,'rgba(255,255,255,.15)');gr.addColorStop(.45,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=gr;g.beginPath();g.moveTo(w/2,2);g.bezierCurveTo(w-2,h*.2,w-4,h*.7,w/2,h-2);g.bezierCurveTo(4,h*.7,2,h*.2,w/2,2);g.closePath();g.fill();g.strokeStyle='rgba(255,255,255,1)';g.lineWidth=2;g.beginPath();g.moveTo(w/2,6);g.lineTo(w/2,h-6);g.stroke()});
+    T.cres=ctex(256,256,function(g){g.translate(128,128);for(var k=0;k<3;k++){g.beginPath();g.arc(0,0,100-k*6,-2.3,-.2);g.arc(-22+k*8,12,92-k*4,-.2,-2.3,true);g.closePath();var gr=g.createLinearGradient(-100,-60,100,-40);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.6,'rgba(255,255,255,'+(.5+k*.2)+')');gr.addColorStop(1,'rgba(255,255,255,1)');g.fillStyle=gr;g.fill()}});
     T.pillar=ctex(64,256,function(g,w,h){var gx=g.createLinearGradient(0,0,w,0);gx.addColorStop(0,'rgba(255,255,255,0)');gx.addColorStop(.35,'rgba(255,255,255,.55)');gx.addColorStop(.5,'rgba(255,255,255,1)');gx.addColorStop(.65,'rgba(255,255,255,.55)');gx.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gx;g.fillRect(0,0,w,h);
       g.globalCompositeOperation='destination-in';var gy=g.createLinearGradient(0,0,0,h);gy.addColorStop(0,'rgba(0,0,0,0)');gy.addColorStop(.25,'rgba(0,0,0,.9)');gy.addColorStop(.8,'rgba(0,0,0,1)');gy.addColorStop(1,'rgba(0,0,0,.2)');g.fillStyle=gy;g.fillRect(0,0,w,h)});
     return T}
@@ -47,6 +48,23 @@
   /* SKILL BURST: starburst + embers behind targets */
   function burst(v,c,s,d){if(!ok()||!v)return;tex();var b=sprite(T.burst,c,s||3,v.x,1.1,v.z);addFx(b,d||.5,function(p){var k=(s||3)*(.5+ease(p)*.9);b.scale.set(k,k,1);b.material.opacity=(1-p)*.95;b.material.rotation=p*.6})}
   var hl=0;
+  /* crescent slash swipe */
+  function crescent(v,c,sz,rot,d){if(!ok()||!v)return;tex();var m=sprite(T.cres,c,sz,v.x,1.1,v.z);d=d||.32;addFx(m,d,function(p){var k=sz*(.7+ease(p)*.5);m.scale.set(k,k,1);m.material.rotation=rot+p*.9;m.material.opacity=Math.sin(Math.PI*Math.min(1,p*1.15))*.95})}
+  /* ground shockwave (heavy) */
+  function quake(v,c,r){if(!ok()||!v)return;var w=flat(TX.wave,c,v.x,v.z,.1);addFx(w,.75,function(p){var s=.6+ease(p)*r;w.scale.set(s,s,s);w.material.opacity=(1-p)*.95});var w2=flat(TX.wave,0xffffff,v.x,v.z,.11);addFx(w2,.5,function(p){var s=.4+ease(p)*r*.65;w2.scale.set(s,s,s);w2.material.opacity=(1-p)*.6})}
+  /* embers rising */
+  function embers(v,c,n,h){if(!ok()||!v)return;n=Math.round(n*K());for(var i=0;i<n;i++)(function(){var a=Math.random()*6.28,r=Math.random()*1.1,d=.7+Math.random()*.6,sz=.12+Math.random()*.14,s=sprite(TX.flare,c,sz,v.x,.1,v.z);addFx(s,d,function(p){s.position.set(v.x+Math.cos(a)*r*(1+p),.1+p*(h||2.4),v.z+Math.sin(a)*r*(1+p));s.material.opacity=Math.sin(Math.PI*p)*.9})})()}
+  /* void vortex: particles spiral inward + dark rune */
+  function vortex(v,c){if(!ok()||!v)return;tex();var f=flat(TX.rune,c,v.x,v.z,.1);addFx(f,.9,function(p){var s=2.6-p*1.6;f.scale.set(s,s,s);f.rotation.z=-p*5;f.material.opacity=Math.sin(Math.PI*p)*.85});
+    var n=Math.round(12*K());for(var i=0;i<n;i++)(function(i){var a0=i/n*6.28,d=.8;var s=sprite(TX.flare,c,.2,v.x,.5,v.z);addFx(s,d,function(p){var a=a0+p*5,r=1.8*(1-p);s.position.set(v.x+Math.cos(a)*r,.4+p*1.3,v.z+Math.sin(a)*r);s.material.opacity=Math.sin(Math.PI*p)*.95})})(i)}
+  /* per-hero premium layer (called after the original skill effect) */
+  function heroLayer(u,v,big,foes){var c=HC[u.id]||0xffffff,t0=foes[0]&&V[foes[0].uid],tg=(big?foes:foes.slice(0,1)).map(function(e){return V[e.uid]}).filter(Boolean);
+    switch(u.id){
+      case 'titan':tg.forEach(function(w){quake(w,0xff8a2a,big?7:5);embers(w,0xffb347,big?14:9,2.8);burst(w,0xff8a2a,3,.45)});break;
+      case 'vex':tg.forEach(function(w){vortex(w,0xb25cff);burst(w,0xd9a6ff,2.6,.5)});break;
+      case 'aeon':tg.forEach(function(w){burst(w,0x7ff6ff,big?4:3,.35);crescent(w,0xffffff,2.2,-.4,.25)});break;
+      case 'jax':tg.forEach(function(w){crescent(w,0xff4fd8,big?3.6:2.8,.2,.34);crescent(w,0xffffff,big?2.8:2.1,2.6,.28)});break;
+      case 'kira':tg.forEach(function(w){crescent(w,0xa46bff,3,-.6,.3);crescent(w,0x38e8ff,2.3,2.2,.26)});embers(v,0xa46bff,6,1.6);break}}
   /* Feathered glow wings (replaces the old flat white panels from the first VFX pass). */
   function wingsFx(v,c,big){if(!ok()||!v)return;tex();var g=new THREE.Group(),n=7,S0=big?1.25:1;
     [-1,1].forEach(function(sd){for(var i=0;i<n;i++){var a=sd*(.25+i*.2),len=(.9+Math.sin(i/(n-1)*Math.PI)*.7+i*.05)*S0,f=new THREE.Sprite(new THREE.SpriteMaterial({map:T.feather,color:i%2?0xffffff:c,transparent:true,blending:ADD(),depthWrite:false,opacity:0}));
@@ -65,13 +83,13 @@
       else if(f.k==='d'&&f.c)burst(v,0xffd34a,2.4,.4)}catch(e){}};xFx.__v410v=1}
     if(typeof ultFx==='function'&&!ultFx.__v410v){var uf=ultFx;ultFx=function(u){uf.apply(this,arguments);try{if(reduce)return;var v=V[u.uid];if(!v)return;var c=HC[u.id]||0xffffff;burst(v,c,5,.8);hideOldWings();if(u.id==='lyra'||u.id==='orion')wingsFx(v,u.id==='orion'?0xffe08a:c,true)
       var foes=alive(u.team==0?B.enemies:B.allies),fr=alive(u.team==0?B.allies:B.enemies);
-      if(['jax','kira','aeon','titan','vex','orion'].indexOf(u.id)>=0)foes.forEach(function(e){var w=V[e.uid];if(w)burst(w,c,3.6,.6)});
+      if(['jax','kira','aeon','titan','vex','orion'].indexOf(u.id)>=0){foes.forEach(function(e){var w=V[e.uid];if(w)burst(w,c,3.6,.6)});heroLayer(u,v,true,foes)}
       if(['lyra','kai','orion'].indexOf(u.id)>=0)fr.forEach(function(a){var w=V[a.uid];if(w){healFx(w,true);if(u.id==='lyra')shieldGain(w,true)}})}catch(e){}};ultFx.__v410v=1}
     if(typeof castFx==='function'&&!castFx.__v410v){var cf=castFx;castFx=function(u){cf.apply(this,arguments);try{if(reduce||!u.sk)return;var v=V[u.uid];if(!v)return;var c=HC[u.id]||0xffffff;
       var foes=alive(u.team==0?B.enemies:B.allies),fr=alive(u.team==0?B.allies:B.enemies);
       hideOldWings();if(u.id==='lyra'||u.id==='orion')wingsFx(v,u.id==='orion'?0xffe08a:c,false);if(u.id==='orion'||u.id==='kai')fr.forEach(function(a){var w=V[a.uid];if(w)healFx(w,u.id==='orion')});if(u.id==='lyra'||u.id==='titan')shieldGain(u.id==='titan'?v:v,u.team==0);
       if(u.id==='lyra')fr.forEach(function(a){var w=V[a.uid];if(w)shieldGain(w,u.team==0)});
-      if(['jax','kira','titan','vex'].indexOf(u.id)>=0&&foes[0]){var w=V[foes[0].uid];if(w)burst(w,c,2.8,.4)}}catch(e){}};castFx.__v410v=1}
+      heroLayer(u,v,false,foes)}catch(e){}};castFx.__v410v=1}
   }
   /* shield absorb watcher */
   var prev={};

@@ -15,3 +15,4 @@ Not included: per-Act music, painted textures, hit-stop, talent tree, missions, 
 - Forge Fusion/Relics cards and all modals share the gold-border dark style.
 - Premium VFX (js/56-vfx-premium-v410.js): heal = ground rings + light column + rising "+" glyphs; shield = hexagonal dome + hex floor glyph + ripple when it absorbs damage; upright additive light pillars replace the old camera-tilted flat beam sheets (all beams); starburst on crits/skills/ULTs; Lyra feathered wings replace the flat white panels. Disabled with prefers-reduced-motion; scaled by graphics quality.
 - Orion: feathered golden wings + team heal glow; Kai: team heal glow; all old flat white panel rings (Lyra/Orion) hidden in favor of the new shield/heal visuals.
+- Per-hero premium layers: Titan (heavy quake + embers), Vex (void vortex), Aeon (cyan burst + flash), Jax and Kira (crescent slash swipes).

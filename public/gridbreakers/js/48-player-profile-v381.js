@@ -35,7 +35,7 @@
     var leadH = st.lead ? H[st.lead] : null, leadLine = leadH ? esc(leadH.n) + ' · Lv ' + (S.lv[st.lead] || 1) + (leadH.rarityName ? ' · ' + esc(leadH.rarityName) : '') : '';
     var img = avatarSrc(st), c = ring(st.lv);
     var av = '<span class="pf-av" style="--pf-ring:' + c + '">' + (img ? '<img src="' + esc(img) + '" alt="" draggable="false">' : '') + '<i class="pf-lv">' + st.lv + '</i></span>';
-    if (chip) return av + '<span class="pf-chip-t"><b>' + esc(prof.name) + '</b><small>Lv ' + st.lv + '</small></span>';
+    if (chip) return av + '<span class="pf-chip-t"><b>' + esc(prof.name) + '</b><small>Lv ' + st.lv + '<i class="pf-chip-ti"> \u00b7 ' + st.title + '</i></small><span class="pf-xp"><em style="width:' + st.pct + '%"></em></span></span>';
     return av + '<span class="pf-info"><b class="pf-name">' + esc(prof.name) + '</b><span class="pf-title">' + st.title + ' · Commander Lv ' + st.lv + '</span>' +
       '<span class="pf-xp" title="' + st.pct + '% to Lv ' + (st.lv + 1) + '"><em style="width:' + st.pct + '%"></em></span>' +
       (leadLine ? '<span class="pf-lead">' + leadLine + '</span>' : '') + '</span>' +

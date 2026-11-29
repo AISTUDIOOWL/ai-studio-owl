@@ -243,7 +243,7 @@ const head=segs[N-1];[-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.Sphere
 for(let i=0;i<6;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.045,.2,6),cy);c.rotation.x=Math.PI/2;c.position.set((i-2.5)*.09,-.03,.55);head.add(c)}
 return{g,segs,rings,bm,bm2}}
 
-function mkProps(){const lam=(c)=>new THREE.MeshLambertMaterial({color:c,flatShading:true}),M=(g,m)=>new THREE.Mesh(g,m),G=()=>new THREE.Group();
+function mkProps(){const lam=(c)=>new THREE.MeshLambertMaterial({color:c}),M=(g,m)=>new THREE.Mesh(g,m),G=()=>new THREE.Group();
 const mt={g1:lam(0x1d5a3c),g2:lam(0x27704a),g3:lam(0x2f8556),br:lam(0x4a3320),rk:lam(0x586878),dr:lam(0x8a5a3a),ru:lam(0x2a2038),ob:new THREE.MeshStandardMaterial({color:0x1a1030,emissive:0x2a1050,roughness:.35,metalness:.3,flatShading:true})},cy=new THREE.MeshBasicMaterial({color:0x7ff6ff});
 const shad=()=>{const s=M(new THREE.CircleGeometry(1,14),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.32,depthWrite:false}));s.rotation.x=-Math.PI/2;s.position.set(-.25,.03,.1);s.scale.set(.9,.55,1);return s};
 const glow=(c,s)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:c,transparent:true,blending:THREE.NormalBlending,depthWrite:false,opacity:.22}));sp.scale.set(s,s,1);return sp};

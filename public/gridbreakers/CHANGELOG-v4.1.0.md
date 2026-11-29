@@ -10,3 +10,4 @@ Not included: per-Act music, painted textures, hit-stop, talent tree, missions, 
 - Own SVG icons for the resource pills (diamonds, soul, gold, relics, keys, forge).
 - Enemy AI (campaign stage >100 only): chance to focus the lowest-HP% ally, 20% at stage 101 rising to 50% cap (stages 1-100 unchanged).
 - Daily missions (3 missions, claim rewards, resets at local midnight; button under the HUD, js/54-daily-v410.js; stored in S.daily).
+- Fix: removed ignored flatShading option on prop Lambert material (console warning; rendering unchanged).

@@ -197,7 +197,7 @@ function buildVerdanceLandscape(){
   }
 }
 function initScene(){if(R3!==undefined)return;if(typeof THREE=='undefined'){R3=0;return}
-try{R3=new THREE.WebGLRenderer({antialias:true});R3.setPixelRatio(Math.min(devicePixelRatio||1,2));SC=new THREE.Scene();SC.fog=new THREE.Fog(0x8a5a70,14,38);
+try{R3=new THREE.WebGLRenderer({antialias:!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)});R3.setPixelRatio(Math.min(devicePixelRatio||1,2));SC=new THREE.Scene();SC.fog=new THREE.Fog(0x8a5a70,14,38);
 BGK=SC.background=new THREE.CanvasTexture(cv(4,256,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#14072e');q.addColorStop(.55,'#5a2a7e');q.addColorStop(.85,'#d08a50');q.addColorStop(1,'#8a5a70');g.fillStyle=q;g.fillRect(0,0,w,h)}));
 CAM=new THREE.PerspectiveCamera(42,1,.1,200);GLOW=new THREE.CanvasTexture(cv(64,64,(g)=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.4,'rgba(255,255,255,.4)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}));
 RG=new THREE.RingGeometry(.85,1,48);CG=new THREE.CylinderGeometry(.1,.1,2.4,16,1,true);SG=new THREE.SphereGeometry(.85,16,12);BG=new THREE.BoxGeometry(.06,.06,1);PG=new THREE.PlaneGeometry(1,1);fxTex();

@@ -34,3 +34,9 @@ html[data-owl-text="lg"]{font-size:112%}html[data-owl-text="xl"]{font-size:125%}
 .owl-forge-banner b{display:block;font-size:1.25em;letter-spacing:.18em;color:#f5c451}.owl-forge-banner small{opacity:.8}
 button.owl-slot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;text-transform:capitalize;color:#f3d28d}
 button.owl-slot:disabled{opacity:.45}
+.owl-forge .card{border:1px solid #ffffff14;border-radius:14px;background:linear-gradient(180deg,#1a1634,#100c20);box-shadow:inset 0 0 0 1px #ffffff08}
+.owl-forge .card>b:first-child{color:#f5c451;letter-spacing:.08em;text-transform:uppercase;font-size:.85em}
+.owl-forge .row button[data-a=fuse]{border-radius:10px;font-weight:800;border-width:1.5px}
+.owl-forge .row button[data-a=relup]{border-radius:10px;font-weight:800;color:#f3d28d;border-color:#c9a35a}
+.owl-forge .row{padding:6px 0;border-top:1px solid #ffffff0d}.owl-forge .row:first-of-type{border-top:0}
+#modal>div{border:1px solid #f5c45155;border-radius:16px;background:linear-gradient(180deg,#1a1634,#0a0713);box-shadow:0 0 40px #000c}

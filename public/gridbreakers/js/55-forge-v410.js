@@ -12,6 +12,6 @@
   function icon(s){var d=IC[s];return d?'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>':''}
   function up(html){
     var out=html.replace(/<button data-a="craft" data-v="([a-z]+)"([^>]*)>([a-z]+)<\/button>/gi,function(m,v,rest,t){return '<button data-a="craft" data-v="'+v+'"'+rest+' class="owl-slot">'+icon(v)+'<span>'+t+'</span></button>'});
-    return '<div class="owl-forge-banner"><b>FORJA</b><small>Crie equipamentos Rare+ · funda 3 itens em 1 melhor · evolua relíquias</small></div>'+out}
+    return '<div class="owl-forge-banner"><b>FORJA</b><small>Crie equipamentos Rare+ · funda 3 itens em 1 melhor · evolua relíquias</small></div><div class="owl-forge">'+out+'</div>'}
   if(typeof forgeHTML==='function'&&!forgeHTML.__v410){var o=forgeHTML;forgeHTML=function(){var h=o.apply(this,arguments);try{return up(h)}catch(e){return h}};forgeHTML.__v410=1}
 })();

@@ -2,6 +2,7 @@
    text size + vibration settings, first-run tutorial. Wraps globals; fails safe. */
 (function(){
   'use strict';
+  var L=function(a,b){return /^pt/i.test(navigator.language||'')?a:b};
   var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   function vib(ms){if(LS('owl_vibrate')==='0'||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
@@ -32,10 +33,10 @@
   var mo;function injectSettings(){var card=document.querySelector('#gfx-settings-overlay .gfx-settings-card');if(!card||card.querySelector('.owl-v410-set'))return;
     var t=LS('owl_text')||'md',v=LS('owl_vibrate')!=='0';
     var s=document.createElement('section');s.className='gfx-setting-group owl-v410-set';
-    s.innerHTML='<div class="gfx-setting-label">Acessibilidade · v4.1</div><div class="gfx-choice-row">'+
-      ['md:Texto normal','lg:Texto grande','xl:Texto XL'].map(function(x){var p=x.split(':');return '<button type="button" class="gfx-choice'+(t===p[0]?' is-active':'')+'" data-owltext="'+p[0]+'">'+p[1]+'</button>'}).join('')+
-      '</div><label class="gfx-check-row"><input type="checkbox" id="owlvib" '+(v?'checked':'')+'> Vibração em críticos e ULT (celular)</label>'+
-      '<button type="button" class="gfx-choice" data-owltut="1">Rever tutorial</button>';
+    s.innerHTML='<div class="gfx-setting-label">'+L('Acessibilidade','Accessibility')+' · v4.1</div><div class="gfx-choice-row">'+
+      ['md:'+L('Texto normal','Normal text'),'lg:'+L('Texto grande','Large text'),'xl:'+L('Texto XL','XL text')].map(function(x){var p=x.split(':');return '<button type="button" class="gfx-choice'+(t===p[0]?' is-active':'')+'" data-owltext="'+p[0]+'">'+p[1]+'</button>'}).join('')+
+      '</div><label class="gfx-check-row"><input type="checkbox" id="owlvib" '+(v?'checked':'')+'> '+L('Vibração em críticos e ULT (celular)','Vibration on crits and ULTs (phone)')+'</label>'+
+      '<button type="button" class="gfx-choice" data-owltut="1">'+L('Rever tutorial','Replay tutorial')+'</button>';
     var anchor=card.querySelector('.gfx-save-group');card.insertBefore(s,anchor||card.lastElementChild)}
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-owltext]');if(b){setText(b.dataset.owltext);var sec=b.closest('.owl-v410-set');sec.querySelectorAll('[data-owltext]').forEach(function(x){x.classList.toggle('is-active',x===b)});return}
     if(e.target.id==='owlvib'){LS('owl_vibrate',e.target.checked?'1':'0');if(e.target.checked)vib(40);return}
@@ -43,13 +44,13 @@
   mo=new MutationObserver(injectSettings);
   function watch(){if(document.body)mo.observe(document.body,{childList:true,subtree:true});else document.addEventListener('DOMContentLoaded',watch)}watch();
   /* tutorial */
-  var STEPS=[['🦉','Bem-vindo, Comandante','Monte seu esquadrão, vença estágios e suba de nível. Este tour leva 30 segundos.'],
-    ['⚔️','Batalha','Toque no botão central para entrar em combate. Os heróis lutam sozinhos; use as ULTs na hora certa.'],
-    ['🗺️','Mapa global','Escolha a região e o estágio. A cada 100 estágios o cenário muda. São 1000 no total.'],
-    ['⭐','Nível da conta','EXP vem de vitórias (não de moedas) e dá bônus permanentes de ATK, HP, DEF, velocidade e crítico.'],
-    ['⚙️','Configurações','Qualidade, áudio, tamanho do texto e vibração ficam em Configurações. Boa jogada!']];
+  var STEPS=[['🦉',L('Bem-vindo, Comandante','Welcome, Commander'),L('Monte seu esquadrão, vença estágios e suba de nível. Este tour leva 30 segundos.','Build your squad, clear stages and level up. This tour takes 30 seconds.')],
+    ['⚔️',L('Batalha','Battle'),L('Toque no botão central para entrar em combate. Os heróis lutam sozinhos; use as ULTs na hora certa.','Tap the center button to fight. Heroes fight on their own; time your ULTs.')],
+    ['🗺️',L('Mapa global','World map'),L('Escolha a região e o estágio. A cada 100 estágios o cenário muda. São 1000 no total.','Pick a region and stage. The scenery changes every 100 stages. 1000 in total.')],
+    ['⭐',L('Nível da conta','Account level'),L('EXP vem de vitórias (não de moedas) e dá bônus permanentes de ATK, HP, DEF, velocidade e crítico.','EXP comes from wins (not coins) and gives permanent ATK, HP, DEF, speed and crit bonuses.')],
+    ['⚙️',L('Configurações','Settings'),L('Qualidade, áudio, tamanho do texto e vibração ficam em Configurações. Boa jogada!','Quality, audio, text size and vibration live in Settings. Have fun!')]];
   function tutorial(force){if(!force&&LS('owl_tut_v410')==='1')return;if(document.getElementById('owl-tut'))return;var i=0,el=document.createElement('div');el.id='owl-tut';
-    function draw(){var s=STEPS[i];el.innerHTML='<div class="c"><div style="font-size:42px">'+s[0]+'</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p><div class="d">'+STEPS.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><button class="s" data-x="skip">Pular</button><button data-x="next">'+(i==STEPS.length-1?'Começar':'Próximo')+'</button></div>'}
+    function draw(){var s=STEPS[i];el.innerHTML='<div class="c"><div style="font-size:42px">'+s[0]+'</div><h3>'+s[1]+'</h3><p>'+s[2]+'</p><div class="d">'+STEPS.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('')+'</div><button class="s" data-x="skip">'+L('Pular','Skip')+'</button><button data-x="next">'+(i==STEPS.length-1?L('Começar','Start'):L('Próximo','Next'))+'</button></div>'}
     el.addEventListener('click',function(e){var x=e.target.getAttribute&&e.target.getAttribute('data-x');if(!x)return;if(x==='skip'||i>=STEPS.length-1){LS('owl_tut_v410','1');el.remove()}else{i++;draw()}});
     draw();document.body.appendChild(el)}
   window.OWL_TUTORIAL=tutorial;

@@ -41,3 +41,5 @@ button.owl-slot:disabled{opacity:.45}
 .owl-forge .row{padding:6px 0;border-top:1px solid #ffffff0d}.owl-forge .row:first-of-type{border-top:0}
 #modal>div{border:1px solid #f5c45155;border-radius:16px;background:linear-gradient(180deg,#1a1634,#0a0713);box-shadow:0 0 40px #000c}
 #gfx-fps{left:8px!important;right:auto!important;top:112px!important}
+#gfx-fps{top:auto!important;bottom:104px!important;left:6px!important}
+.pf-more{opacity:.6}.pf-more:active{opacity:1}

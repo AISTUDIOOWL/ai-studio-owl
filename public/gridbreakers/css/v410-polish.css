@@ -43,3 +43,7 @@ button.owl-slot:disabled{opacity:.45}
 #gfx-fps{left:8px!important;right:auto!important;top:112px!important}
 #gfx-fps{top:auto!important;bottom:104px!important;left:6px!important}
 .pf-more{opacity:.6}.pf-more:active{opacity:1}
+/* v4.1.1 performance: no backdrop blur over the animated canvas on LOW/MEDIUM-on-touch */
+.gfx-low *,.gfx-low *::before,.gfx-low *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.gfx-low #owl-lbx{display:none}
+.gfx-low .owl-map-tint{display:none!important}

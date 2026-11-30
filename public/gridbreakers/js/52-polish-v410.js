@@ -17,7 +17,8 @@
   function hex(c){return '#'+('000000'+(c|0).toString(16)).slice(-6)}
   /* FOV punch */
   var baseFov=null,punchT=0;
-  function punch(a){if(reduce||typeof CAM==='undefined'||!CAM)return;if(baseFov===null)baseFov=CAM.fov;CAM.fov=baseFov-a;CAM.updateProjectionMatrix();var t0=performance.now();var my=++punchT;
+  function lowQ(){try{return window.GFX&&GFX.cfg().quality==='low'}catch(e){return false}}
+  function punch(a){if(reduce||lowQ()||typeof CAM==='undefined'||!CAM)return;if(baseFov===null)baseFov=CAM.fov;CAM.fov=baseFov-a;CAM.updateProjectionMatrix();var t0=performance.now();var my=++punchT;
     (function step(){if(my!==punchT)return;var k=Math.min(1,(performance.now()-t0)/380);CAM.fov=baseFov-a*(1-k);CAM.updateProjectionMatrix();if(k<1)requestAnimationFrame(step);else CAM.fov=baseFov})()}
   function hook(){
     if(typeof ultFx==='function'&&!ultFx.__v410){var o=ultFx;ultFx=function(u){try{
@@ -41,7 +42,7 @@
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-owltext]');if(b){setText(b.dataset.owltext);var sec=b.closest('.owl-v410-set');sec.querySelectorAll('[data-owltext]').forEach(function(x){x.classList.toggle('is-active',x===b)});return}
     if(e.target.id==='owlvib'){LS('owl_vibrate',e.target.checked?'1':'0');if(e.target.checked)vib(40);return}
     if(e.target.closest&&e.target.closest('[data-owltut]')){tutorial(true)}},true);
-  mo=new MutationObserver(injectSettings);
+  var moQ=0;mo=new MutationObserver(function(){if(moQ||!document.getElementById('gfx-settings-overlay'))return;moQ=1;requestAnimationFrame(function(){moQ=0;injectSettings()})});
   function watch(){if(document.body)mo.observe(document.body,{childList:true,subtree:true});else document.addEventListener('DOMContentLoaded',watch)}watch();
   /* tutorial */
   var STEPS=[['🦉',L('Bem-vindo, Comandante','Welcome, Commander'),L('Monte seu esquadrão, vença estágios e suba de nível. Este tour leva 30 segundos.','Build your squad, clear stages and level up. This tour takes 30 seconds.')],

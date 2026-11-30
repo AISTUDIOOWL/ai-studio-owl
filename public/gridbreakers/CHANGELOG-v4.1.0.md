@@ -23,3 +23,7 @@ Not included: per-Act music, painted textures, hit-stop, talent tree, missions, 
 - LOW/MEDIUM: fewer scenery props (js/57-perf-v411.js; ~20-30% fewer draw calls in headless count), no backdrop blur, premium VFX gated by quality and an active-effects cap, no FOV punch on LOW, settings observer made cheap.
 - Hero talents (js/58-talents-v411.js): 1 point per 5 hero levels (max 12 at Lv60), 3 branches x 5 ranks (Offense +2% ATK/+0.3 crit, Vitality +2% HP/+1.5% DEF, Tempo +0.8% speed), respec for 300 gold x hero level. Button in the hero modal. Stored in S.tal.
 - Boss mechanics, campaign stages >100 only (js/59-boss-v411.js): telegraphed Heavy Strike (red warning ring 1.4 s, undodgeable 3.2x hit, every ~9-11 s on the weakest ally), Barrier phase at 70% HP (Acts 2+, +12% max-HP shield), Frenzy at 25% HP (Acts 6+). Stages 1-100 unchanged. Balance not validated by real play.
+## v4.1.2 boss balance
+- Campaign bosses (every 10th stage) were barely stronger than a normal enemy (HP x1.3-1.75). New multipliers in OWL_CONFIG.difficulty.boss: hp [2.4, 0.25], atk [1.2, 0.06], def [1.1, 0.04] (about 2.3x HP and 1.1-1.3x ATK vs before). Boss HP is now roughly 2x longer to kill (headless: stage 10 boss 30s -> 67s with an ungeared Lv15 team).
+- Telegraphed Heavy Strike now applies to every campaign boss (2.4x damage before stage 100, 3.2x after). The post-100 duplicate Barrier phase was removed (the older Phase II shield already exists).
+- Knob: edit `boss` in js/00-config-v147.js to tune.

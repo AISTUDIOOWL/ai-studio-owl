@@ -21,3 +21,4 @@ Not included: per-Act music, painted textures, hit-stop, talent tree, missions, 
 - Fixes from phone screenshots: v4.1 texts (tutorial, settings, missions, achievements, forge banner) follow the device language (EN/PT); FPS counter moved to bottom-left above the nav; floating More button semi-transparent.
 ## v4.1.1 performance
 - LOW/MEDIUM: fewer scenery props (js/57-perf-v411.js; ~20-30% fewer draw calls in headless count), no backdrop blur, premium VFX gated by quality and an active-effects cap, no FOV punch on LOW, settings observer made cheap.
+- Hero talents (js/58-talents-v411.js): 1 point per 5 hero levels (max 12 at Lv60), 3 branches x 5 ranks (Offense +2% ATK/+0.3 crit, Vitality +2% HP/+1.5% DEF, Tempo +0.8% speed), respec for 300 gold x hero level. Button in the hero modal. Stored in S.tal.

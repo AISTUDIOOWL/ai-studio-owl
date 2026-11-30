@@ -15,4 +15,7 @@
     n.querySelectorAll('button[data-v]').forEach(function(b){var s=b.querySelector('span');if(!s||s.querySelector('svg'))return;var h=svg(b.getAttribute('data-v'));if(h)s.innerHTML=h})}
   if(typeof nav==='function'&&!nav.__v410){var o=nav;nav=function(){var r=o.apply(this,arguments);try{swap()}catch(e){}return r};nav.__v410=1}
   try{swap()}catch(e){}
+  /* other modules rewrite nav labels after nav() (e.g. localized names), so re-apply on any change */
+  function watch(){var n=document.getElementById('nav');if(!n){return setTimeout(watch,500)}new MutationObserver(function(){try{swap()}catch(e){}}).observe(n,{childList:true,subtree:true})}
+  watch();
 })();

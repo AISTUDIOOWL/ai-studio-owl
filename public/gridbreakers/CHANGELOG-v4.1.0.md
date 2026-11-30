@@ -17,3 +17,4 @@ Not included: per-Act music, painted textures, hit-stop, talent tree, missions, 
 - Orion: feathered golden wings + team heal glow; Kai: team heal glow; all old flat white panel rings (Lyra/Orion) hidden in favor of the new shield/heal visuals.
 - Per-hero premium layers: Titan (heavy quake + embers), Vex (void vortex), Aeon (cyan burst + flash), Jax and Kira (crescent slash swipes).
 - Achievements (7: wins/ULTs/crits milestones, gold rewards, toast) inside the daily-missions panel; stored in S.ach.
+- Fixes from real-device screenshot: Characters tab keeps its SVG icon (nav re-render observer), FPS counter moved off the resource pills, shield hex effect lighter/less cluttered (no floor glyph, dome opacity .38).

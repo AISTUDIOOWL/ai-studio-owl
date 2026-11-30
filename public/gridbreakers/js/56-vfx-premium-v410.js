@@ -37,8 +37,8 @@
   /* SHIELD: hex dome that pulses in, hex floor glyph, ring */
   function shieldGain(v,ally){
     if(!ok()||!v)return;tex();var c=ally?0x69dfff:0xff718b,hi=ally?0xe6fbff:0xffd0d8;
-    var dome=sprite(T.hex,c,2.2,v.x,.95,v.z);addFx(dome,1.1,function(p){var s=(1.4+ease(Math.min(1,p*2))*1.1)*(1+Math.sin(p*18)*.02*(1-p));dome.scale.set(s,s*1.15,1);dome.material.opacity=(p<.25?p/.25:Math.max(0,1-(p-.25)/.75))*.6;dome.material.rotation=p*.8});
-    var fl=flat(T.hex,hi,v.x,v.z,.07);addFx(fl,1.3,function(p){var s=1+ease(Math.min(1,p*2))*1.8;fl.scale.set(s,s,s);fl.rotation.z=p*1.2;fl.material.opacity=Math.sin(Math.PI*p)*.55});
+    var dome=sprite(T.hex,c,2.2,v.x,.95,v.z);addFx(dome,1.1,function(p){var s=(1.4+ease(Math.min(1,p*2))*1.1)*(1+Math.sin(p*18)*.02*(1-p));dome.scale.set(s,s*1.15,1);dome.material.opacity=(p<.25?p/.25:Math.max(0,1-(p-.25)/.75))*.38;dome.material.rotation=p*.8});
+    
     var rg=flat(TX.wave,c,v.x,v.z,.09);addFx(rg,.7,function(p){var s=.8+ease(p)*2.4;rg.scale.set(s,s,s);rg.material.opacity=(1-p)*.9});
     spark(v.x,1.2,v.z,hi,8)}
   /* SHIELD ABSORB: quick hex ripple on the hit side */
@@ -87,7 +87,7 @@
       if(['lyra','kai','orion'].indexOf(u.id)>=0)fr.forEach(function(a){var w=V[a.uid];if(w){healFx(w,true);if(u.id==='lyra')shieldGain(w,true)}})}catch(e){}};ultFx.__v410v=1}
     if(typeof castFx==='function'&&!castFx.__v410v){var cf=castFx;castFx=function(u){cf.apply(this,arguments);try{if(reduce||!u.sk)return;var v=V[u.uid];if(!v)return;var c=HC[u.id]||0xffffff;
       var foes=alive(u.team==0?B.enemies:B.allies),fr=alive(u.team==0?B.allies:B.enemies);
-      hideOldWings();if(u.id==='lyra'||u.id==='orion')wingsFx(v,u.id==='orion'?0xffe08a:c,false);if(u.id==='orion'||u.id==='kai')fr.forEach(function(a){var w=V[a.uid];if(w)healFx(w,u.id==='orion')});if(u.id==='lyra'||u.id==='titan')shieldGain(u.id==='titan'?v:v,u.team==0);
+      hideOldWings();if(u.id==='lyra'||u.id==='orion')wingsFx(v,u.id==='orion'?0xffe08a:c,false);if(u.id==='orion'||u.id==='kai')fr.forEach(function(a){var w=V[a.uid];if(w)healFx(w,u.id==='orion')});if(u.id==='titan')shieldGain(v,u.team==0);
       if(u.id==='lyra')fr.forEach(function(a){var w=V[a.uid];if(w)shieldGain(w,u.team==0)});
       heroLayer(u,v,false,foes)}catch(e){}};castFx.__v410v=1}
   }

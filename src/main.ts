@@ -43,7 +43,7 @@ function artFor(game: Game): string {
     return `
   <div class="game-art game-cover">
     <img src="${img(game.cover)}" alt="${esc(game.title)} cover art" loading="lazy" decoding="async"${game.coverPos ? ` style="object-position:${esc(game.coverPos)}"` : ""} />
-    <div class="game-art-tag">${esc(STATUS_LABEL[game.status])} // TEST BUILD</div>
+    <div class="game-art-tag">${esc(STATUS_LABEL[game.status])}</div>
   </div>`;
   }
   return slitherArt;
@@ -284,7 +284,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE AI UNIVERSE</div><h2>ONE PLATFORM. <span>MANY WORLDS.</span></h2></div><div class="section-note">DISCOVER WHAT'S NEXT<br/>ACROSS THE AI ECOSYSTEM</div></div>
         <p class="ai-intro">Explore the growing universe of AI STUDIO OWL — from games and short-form storytelling to virtual creators, internet culture, crypto and useful AI tools.</p>
         <div class="category-grid">
-          <a class="category-card is-live" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>PLAYABLE WORLDS, CHARACTERS AND EXPERIMENTS.</p><em>EXPLORE GAMES ↗</em></a>
+          <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>AI WORLD OWL — ACTION RPG IN DEVELOPMENT.</p><em>COMING SOON ↗</em></a>
           <article class="category-card"><span class="category-icon">📱</span><strong>TIKTOK SERIES</strong><p>SHORT EPISODES, ORIGINAL STORIES AND VERTICAL ENTERTAINMENT.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">🎬</span><strong>AI VIDEOS &amp; MEMES</strong><p>GENERATIVE CLIPS, INTERNET HUMOR AND CREATIVE EXPERIMENTS.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">✨</span><strong>AI INFLUENCERS</strong><p>VIRTUAL PERSONALITIES, DIGITAL AVATARS AND CREATOR WORLDS.</p><em>COMING SOON</em></article>
@@ -303,16 +303,12 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       </section>
 
       <section class="section games-section" id="games">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE ARCADE</div><h2>ENTER THE <span>PLAYGROUND</span></h2></div><div class="section-note">SMALL WORLDS.<br/>BIG ENERGY.</div></div>
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> FLAGSHIP PROJECT</div><h2>AI WORLD <span>OWL</span></h2></div><div class="section-note">IN DEVELOPMENT.<br/>COMING SOON.</div></div>
         <div class="games-list" id="gamesList"></div>
-        <div class="games-more"><a class="button button-ghost" href="#arcade">MORE GAMES <span>→</span></a></div>
+        
       </section>
 
-      <section class="section games-section" id="arcade">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE ARCADE</div><h2>MORE <span>GAMES</span></h2></div><div class="section-note">SMALL WORLDS.<br/>BIG ENERGY.</div></div>
-        <div class="games-list" id="arcadeList"></div>
-        <div class="games-more"><a class="button button-ghost" href="#top">← BACK TO HOME</a></div>
-      </section>
+
 
       <section class="nft-section" id="nfts">
         <div class="nft-bg" style="background-image:url(${img("banner-glow.webp")})"></div>
@@ -457,9 +453,9 @@ function initViews(): void {
     const hash = location.hash;
     const gameId = hash.startsWith("#game-") ? hash.slice(6) : "";
     const gameOnArcade = !!gameId && GAMES.some((g) => g.id === gameId && !g.home);
-    const arcade = hash === "#arcade" || gameOnArcade;
+    const arcade = gameOnArcade;
     document.body.classList.toggle("view-arcade", arcade);
-    if (hash === "#arcade") window.scrollTo(0, 0);
+    if (hash === "#arcade") document.getElementById("games")?.scrollIntoView();
     else if (gameOnArcade) document.getElementById(hash.slice(1))?.scrollIntoView();
     else if (!arcade && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   };

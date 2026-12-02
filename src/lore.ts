@@ -26,37 +26,37 @@ export const PROLOGUE = {
 };
 
 export const GROUP_LABEL: Record<Character["group"], string> = {
-  supreme: "SUPREME ENTITIES // GUARDIANS OF TIME",
+  supreme: "THE ARCHITECT & THE GUARDIAN",
   operator: "THE OPERATORS // RESISTANCE & UNDERWORLD",
 };
 
-/** Dossier order: supreme entities first, then operators. To add a character: drop the sprite in public/images and add an entry here. */
+/** Dossier order: Orion and Aeon first, then the Operators. */
 export const CHARACTERS: Character[] = [
   {
     id: "orion",
     name: "ORION",
-    role: "DIVINE // SUPREME ENTITY",
+    role: "THE ETERNAL GUARDIAN",
     group: "supreme",
     accent: "#f0cf7a",
     sprite: "sprite-orion.webp",
     thumb: "thumb-orion.webp",
     alt: "Orion, a golden and silver winged owl guardian holding a glowing staff",
     bio: [
-      "The supreme divinity of Aethelgard. Orion is the keeper of time and eternal code, holding the cosmic wisdom that binds the virtual worlds together.",
+      "The eternal guardian of Aethelgard and protagonist of AI World Owl. Orion is the keeper of time and eternal code, holding the cosmic wisdom that binds the virtual worlds together.",
       "They say his golden light is the only force able to hold back the total collapse of the network.",
     ],
   },
   {
     id: "aeon",
     name: "AEON",
-    role: "ANCESTRAL // GRID ARCHITECT",
+    role: "THE SUPREME ARCHITECT",
     group: "supreme",
     accent: "#3dffd0",
     sprite: "sprite-aeon.webp",
     thumb: "thumb-aeon.webp",
     alt: "Aeon, a cyan winged owl construct made of binary code holding two glowing staffs",
     bio: [
-      "The principal architect of The Grid. With cybernetic wings wrapped in pure energy and binary runes, Aeon designs the realities where the studio's games and worlds take place.",
+      "The supreme entity of Aethelgard and architect of The Grid. With cybernetic wings wrapped in pure energy and binary runes, Aeon designs the realities where the studio's games and worlds take place.",
       "He is the mentor behind the entire architecture of AI World Owl.",
     ],
   },

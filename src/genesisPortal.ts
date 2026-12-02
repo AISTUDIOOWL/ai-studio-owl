@@ -7,9 +7,16 @@ const releaseGraceMs = 1_500;
 type DecodeResult = "ready" | "error" | "timeout" | "cancelled";
 let sceneTeardown = Promise.resolve();
 
+const quantumStates = [
+  "|0⟩", "|1⟩", "|+⟩", "|−⟩", "|ψ⟩", "|φ⟩", "q₀", "q₁", "q₂",
+  "α|0⟩ + β|1⟩", "(|0⟩ + |1⟩)/√2", "(|00⟩ + |11⟩)/√2",
+];
+
 function qubits(count: number, rain: boolean): string {
-  return Array.from({ length: count }, (_, i) =>
-    `<i style="--x:${(i * 37 + 9) % 100}%;--y:${(i * 53 + 17) % 100}%;--delay:${i * -.73}s">${rain ? (i % 2 ? "0 1 1 0 0 1 0" : "1 0 0 1 1 0 1") : ""}</i>`).join("");
+  return Array.from({ length: count }, (_, i) => {
+    const state = rain ? quantumStates[i % quantumStates.length] : "";
+    return `<i style="--x:${(i * 37 + 9) % 100}%;--y:${(i * 53 + 17) % 100}%;--delay:${i * -.73}s;--glyph-width:${state.length + 1}ch">${state}</i>`;
+  }).join("");
 }
 
 export function welcomeEmblemMarkup(): string {
@@ -45,7 +52,7 @@ export function aeonHologramMarkup(): string {
         </details>
       </header>
       <div class="aeon-stage" aria-hidden="true">
-        <div class="aeon-rain">${qubits(22, true)}</div>
+        <div class="aeon-rain">${qubits(48, true)}</div>
         <div class="aeon-platform"><i></i><i></i><i></i></div>
         <div class="aeon-beam"></div>
         <img class="scene-fallback" src="${base}images/sprite-aeon.webp" alt="" loading="lazy" decoding="async">
@@ -89,6 +96,33 @@ function manageViewer(viewer: HTMLElement, source: string) {
   };
 }
 
+async function mountHologram(root: HTMLElement, host: HTMLElement, file: string, signal: AbortSignal) {
+  const { createHologram } = await import("./aeonHologramRenderer.js");
+  await sceneTeardown;
+  if (signal.aborted) return;
+  const blob = await downloadModel(file, signal);
+  if (signal.aborted) return;
+  const model = await blob.arrayBuffer();
+  if (signal.aborted) return;
+  const scene = createHologram(root, host, model);
+  let cancel!: () => void;
+  let deadline: number;
+  const result = Promise.race([
+    scene.ready.then<DecodeResult, DecodeResult>(() => "ready", () => "error"),
+    new Promise<DecodeResult>((resolve) => {
+      cancel = () => resolve("cancelled");
+      deadline = window.setTimeout(() => resolve("timeout"), decodeTimeoutMs);
+    }),
+  ]).finally(() => clearTimeout(deadline));
+  return {
+    result,
+    async release() {
+      cancel();
+      scene.dispose();
+    },
+  };
+}
+
 function makeScene(root: HTMLElement, hologram: boolean) {
   const host = root.querySelector<HTMLElement>(".scene-model")!;
   let requested: string | undefined;
@@ -96,13 +130,9 @@ function makeScene(root: HTMLElement, hologram: boolean) {
   let viewer: HTMLElement | undefined;
   let closeViewer: (() => Promise<void>) | undefined;
   let readyFile: string | undefined;
-  const speed = () => Number(root.querySelector<HTMLInputElement>('[data-holo-value="speed"]')?.value ?? 100);
-
   function applyRotation(): void {
     if (!viewer) return;
-    const rotate = !hologram || root.querySelector<HTMLInputElement>('[data-holo-effect="rotate"]')?.checked;
-    viewer.toggleAttribute("auto-rotate", root.dataset.running === "true" && !!rotate && speed() > 0);
-    viewer.setAttribute("rotation-per-second", `${(hologram ? 10 : 5) * speed() / 100}deg`);
+    viewer.toggleAttribute("auto-rotate", root.dataset.running === "true");
   }
 
   function release(): void {
@@ -116,6 +146,16 @@ function makeScene(root: HTMLElement, hologram: boolean) {
 
   async function mount(file: string, signal: AbortSignal): Promise<DecodeResult> {
     try {
+      if (hologram) {
+        const resource = await mountHologram(root, host, file, signal);
+        if (!resource) return "cancelled";
+        if (signal.aborted) {
+          await resource.release();
+          return "cancelled";
+        }
+        closeViewer = resource.release;
+        return await resource.result;
+      }
       await loadViewer();
       await sceneTeardown;
       if (signal.aborted) return "cancelled";
@@ -130,12 +170,13 @@ function makeScene(root: HTMLElement, hologram: boolean) {
       next.style.transform = `scale(${scale})`;
       next.style.transformOrigin = "top left";
       next.setAttribute("loading", "eager");
-      next.setAttribute("camera-orbit", hologram ? "0deg 82deg 115%" : "0deg 89deg 103%");
-      next.setAttribute("field-of-view", hologram ? "33deg" : "29deg");
-      next.setAttribute("environment-image", `${base}images/portal-${hologram ? "neon" : "desert"}.hdr`);
-      next.setAttribute("exposure", hologram ? "1.18" : "1.12");
+      next.setAttribute("camera-orbit", "0deg 89deg 103%");
+      next.setAttribute("field-of-view", "29deg");
+      next.setAttribute("environment-image", `${base}images/portal-desert.hdr`);
+      next.setAttribute("exposure", "1.12");
       next.setAttribute("interaction-prompt", "none");
       next.setAttribute("auto-rotate-delay", "0");
+      next.setAttribute("rotation-per-second", "5deg");
       const source = URL.createObjectURL(blob);
       const resource = manageViewer(next, source);
       closeViewer = resource.release;
@@ -169,7 +210,6 @@ function makeScene(root: HTMLElement, hologram: boolean) {
   }
 
   return {
-    applyRotation,
     select(file?: string, retain = false): void {
       root.dataset.running = String(!!file);
       if (!file) {
@@ -247,16 +287,16 @@ export function initGenesisScenes(): void {
     if (!(event.target instanceof HTMLInputElement)) return;
     const input = event.target;
     const effect = input.dataset.holoEffect;
-    if (effect) aeon.toggleAttribute(`data-no-${effect}`, !input.checked);
+    if (effect === "scan" || effect === "rain") aeon.toggleAttribute(`data-no-${effect}`, !input.checked);
     const value = input.dataset.holoValue;
     if (value) {
       const number = Number(input.value);
-      aeon.style.setProperty(`--holo-${value}`, String(number / 100));
       if (value === "speed") {
         aeon.style.setProperty("--holo-time", `${1 / Math.max(.1, number / 100)}`);
         aeon.toggleAttribute("data-no-motion", number === 0);
+      } else {
+        aeon.style.setProperty(`--holo-${value}`, String(number / 100));
       }
     }
-    aeonScene.applyRotation();
   });
 }

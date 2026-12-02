@@ -2,6 +2,15 @@ export type SiteLanguage = "en" | "pt-BR" | "es";
 
 const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> = {
   "pt-BR": {
+    "THE GENESIS PORTAL": "O PORTAL GÊNESIS",
+    "THE NEXT EVOLUTION": "A PRÓXIMA EVOLUÇÃO",
+    "BEYOND THE GRID.": "ALÉM DA GRID.",
+    "Artificial Intelligence. Infinite Worlds.": "Inteligência artificial. Mundos infinitos.",
+    "A new era of digital creation.": "Uma nova era de criação digital.",
+    "EXPLORE THE UNIVERSE": "EXPLORE O UNIVERSO",
+    "MEET ORION": "CONHEÇA ORION",
+    "GENESIS COLLECTION": "COLEÇÃO GÊNESIS",
+    "Explore AI Studio Owl": "Explore o AI Studio Owl",
     "DIVINE COLLECTION": "COLEÇÃO DIVINA",
     "OPERATOR COLLECTION": "COLEÇÃO DE OPERADORES",
     "OPERATOR": "OPERADOR",
@@ -97,6 +106,15 @@ const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> 
     "WEBSITE": "SITE", "YOUTUBE": "YOUTUBE", "X": "X"
   },
   "es": {
+    "THE GENESIS PORTAL": "EL PORTAL GÉNESIS",
+    "THE NEXT EVOLUTION": "LA PRÓXIMA EVOLUCIÓN",
+    "BEYOND THE GRID.": "MÁS ALLÁ DE THE GRID.",
+    "Artificial Intelligence. Infinite Worlds.": "Inteligencia artificial. Mundos infinitos.",
+    "A new era of digital creation.": "Una nueva era de creación digital.",
+    "EXPLORE THE UNIVERSE": "EXPLORA EL UNIVERSO",
+    "MEET ORION": "CONOCE A ORION",
+    "GENESIS COLLECTION": "COLECCIÓN GÉNESIS",
+    "Explore AI Studio Owl": "Explora AI Studio Owl",
     "DIVINE COLLECTION": "COLECCIÓN DIVINA",
     "OPERATOR COLLECTION": "COLECCIÓN DE OPERADORES",
     "OPERATOR": "OPERADOR",

@@ -1,5 +1,12 @@
 # Changelog — AI STUDIO OWL
 
+## [Unreleased] — The Genesis Portal
+
+- Replace the homepage carousel with an accessible cinematic portal in EN, PT-BR and ES.
+- Reveal the web owl emblem, activate the portal and transition to the original Orion model on supported devices. Ship Neon and Desert lighting presets with an immediate static composition.
+- Keep the trailer, comic, universe and lore accessible. Preserve the previous banners and the eight Genesis Collection GLBs.
+- Share the existing model viewer and load one portal model at a time. Cancel pending transfers and release models when leaving the introduction.
+
 ## [0.3.0] - 2026-11-18
 
 ### Visual identity — Desert Marble

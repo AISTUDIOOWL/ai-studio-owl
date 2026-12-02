@@ -4,7 +4,7 @@ import "./style.css";
 import "./comic-reader.css";
 import { GAMES, STATUS_LABEL, safeUrl, type Game } from "./games";
 import { NFT_COLLECTIONS } from "./nfts";
-import { spotlightMarkup, initSpotlight } from "./spotlight";
+import { genesisPortalMarkup, initGenesisPortal } from "./genesisPortal";
 import { initNftCards } from "./nftFx";
 import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT, TOKEN_SYMBOL } from "./config";
 import { FAQ, NEWS } from "./content";
@@ -178,7 +178,7 @@ const trailerSection = `
           </video>
           <i class="art-corner corner-a"></i><i class="art-corner corner-b"></i>
         </div>
-        <div class="trailer-actions"><a class="button button-ghost" href="/trailer/" target="_blank" rel="noopener noreferrer"><span class="play-icon">▶</span> OPEN FULL PAGE <span>↗</span></a>${youtubeUrl ? `<a class="button button-primary" href="${esc(youtubeUrl)}" target="_blank" rel="noopener noreferrer" data-social="youtube"><span class="play-icon yt">▶</span> SUBSCRIBE ON YOUTUBE <span>↗</span></a>` : ""}</div>
+        <div class="trailer-actions"><a class="button button-ghost" href="/trailer/" target="_blank" rel="noopener noreferrer"><span class="play-icon">▶</span> OPEN FULL PAGE <span>↗</span></a>${youtubeUrl ? `<a class="button button-primary" href="${esc(youtubeUrl)}" target="_blank" rel="noopener noreferrer" data-social="youtube"><span class="play-icon yt">▶</span> SUBSCRIBE ON YOUTUBE <span>↗</span></a>` : ""}<a class="button button-ghost" href="#comic">READ THE SAGA</a></div>
       </section>`;
 
 function comicEpisodeRow(ep: ComicEpisode): string {
@@ -278,7 +278,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
     </header>
 
     <main id="top">
-      ${spotlightMarkup()}
+      ${genesisPortalMarkup()}
 
       <section class="ai-categories section" id="ai-universe">
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE AI UNIVERSE</div><h2>ONE PLATFORM. <span>MANY WORLDS.</span></h2></div><div class="section-note">DISCOVER WHAT'S NEXT<br/>ACROSS THE AI ECOSYSTEM</div></div>
@@ -347,7 +347,7 @@ ${faqSection}
 
 renderGames();
 initViews();
-initSpotlight();
+initGenesisPortal();
 renderLore();
 initNftCards();
 initComicReader(img);

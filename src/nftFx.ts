@@ -3,7 +3,7 @@ import { track } from "./analytics";
 
 const modelUrl = (file: string) => `${import.meta.env.BASE_URL}models/${file}`;
 
-async function downloadModel(file: string, signal: AbortSignal): Promise<Blob> {
+export async function downloadModel(file: string, signal: AbortSignal): Promise<Blob> {
   const response = await fetch(modelUrl(file), { signal });
   if (!response.ok) throw new Error(`Model download failed (${response.status})`);
 
@@ -46,7 +46,7 @@ function initTilt(): void {
 
 let viewerLoaded: Promise<unknown> | null = null;
 /** Load the renderer on first use. Keep the meshopt decoder for Orion and Aeon. */
-function loadViewer(): Promise<unknown> {
+export function loadViewer(): Promise<unknown> {
   viewerLoaded ??= import("@google/model-viewer").then(({ ModelViewerElement }) => {
     ModelViewerElement.modelCacheSize = 0;
     ModelViewerElement.meshoptDecoderLocation = `${import.meta.env.BASE_URL}vendor/meshopt_decoder.js`;

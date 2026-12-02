@@ -1,5 +1,6 @@
 import "./spotlight.css";
 import { GAMES, safeUrl } from "./games";
+import { welcomeEmblemMarkup } from "./genesisPortal";
 
 /**
  * SPOTLIGHT: the rotating banner at the top of the home page.
@@ -32,16 +33,13 @@ interface Slide {
 
 const SLIDES: Slide[] = [
   {
-    tag: "WELCOME TO AI STUDIO OWL",
+    tag: "",
     nav: "AI UNIVERSE",
-    kicker: "THE UNIVERSE OF AI",
+    kicker: "WELCOME TO",
     title: "AI STUDIO OWL",
-    text: "Games, short-form series, AI videos, virtual creators, crypto and AI tools — all part of one expanding platform.",
-    image: "brand-owl-banner.webp",
-    pos: "50% 50%",
-    alt: "AI STUDIO OWL banner: the marble owl guardian in a steampunk city, Play Beyond the Grid",
+    text: "Artificial Intelligence. Infinite Worlds.",
     href: "#ai-universe",
-    cta: "EXPLORE NOW",
+    cta: "EXPLORE THE UNIVERSE",
   },
   {
     tag: "COMING SOON",
@@ -106,20 +104,20 @@ export function spotlightMarkup(): string {
     const { href, newTab, locked } = linkFor(s);
     const first = i === 0;
     return `
-    <article class="sp-slide${first ? " is-active is-brand-banner" : ""}${s.widePoster ? " has-wide-poster" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}"${first ? "" : " inert"}>
-      ${s.image
+    <article class="sp-slide${first ? " is-active is-owl-welcome" : ""}${s.widePoster ? " has-wide-poster" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}"${first ? "" : " inert"}>
+      ${first ? welcomeEmblemMarkup() : s.image
         ? `<div class="sp-bg"><img src="${esc(asset(s.image))}" alt="${esc(s.alt ?? "")}" width="${s.alt ? 1584 : 1920}" height="${s.alt ? 672 : 1080}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${s.pos ? ` style="object-position:${esc(s.pos)}"` : ""} /></div>`
         : `<div class="sp-bg is-css" aria-hidden="true"><i></i></div>`}
-      <div class="sp-shade"></div>
+      ${first ? "" : '<div class="sp-shade"></div>'}
       ${s.poster ? `<div class="sp-poster"><img src="${esc(asset(s.poster))}" alt="${esc(s.title)} cover"${s.widePoster ? ' width="1376" height="768"' : ""} loading="lazy" decoding="async" /></div>` : ""}
       <div class="sp-content">
-        <span class="sp-tag"><i></i>${locked ? "COMING SOON" : esc(s.tag)}</span>
+        ${s.tag ? `<span class="sp-tag"><i></i>${locked ? "COMING SOON" : esc(s.tag)}</span>` : ""}
         <div class="sp-kicker">${esc(s.kicker)}</div>
         <h2 class="sp-title">${esc(s.title)}</h2>
         <p class="sp-text">${esc(s.text)}</p>
         <div class="sp-cta">${locked
           ? `<span class="button button-ghost is-disabled" role="link" aria-disabled="true">COMING SOON</span>`
-          : `<a class="button button-primary" href="${esc(href)}"${newTab ? ' target="_blank" rel="noopener noreferrer"' : ""}${s.game ? ` data-play="${esc(s.game)}"` : ""}>${esc(s.cta)} <span>↗</span></a>`}</div>
+          : `<a class="button button-primary" href="${esc(href)}"${newTab ? ' target="_blank" rel="noopener noreferrer"' : ""}${s.game ? ` data-play="${esc(s.game)}"` : ""}>${esc(s.cta)}${first ? "" : " <span>↗</span>"}</a>`}</div>
       </div>
     </article>`;
   }).join("");

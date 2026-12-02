@@ -1,5 +1,13 @@
 # Changelog — AI STUDIO OWL
 
+## [Unreleased] — OWL Welcome & Aeon — The Holographic Genesis
+
+- Keep the five-slide spotlight and replace only its first banner with the official web OWL emblem.
+- Place Aeon’s holographic scene between the Aethelgard prologue and the dossiers. Recreate the Quantum Demo effects and expose graphics controls in EN, PT-BR and ES.
+- Render Aeon with the Quantum Demo V2 shader, including a translucent surface, cyan edge light and a scanner that follows the armor. The rain drops 12 horizontally written quantum states and expressions.
+- Identify Aeon as the Supreme Architect and Orion as the Eternal Guardian and AI World Owl protagonist in the three supported languages.
+- Use one viewport-managed 3D scene at a time, with abortable transfers, bounded decoder cleanup and a static fallback.
+
 ## [0.3.0] - 2026-11-18
 
 ### Visual identity — Desert Marble

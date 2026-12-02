@@ -5,6 +5,7 @@ import "./comic-reader.css";
 import { GAMES, STATUS_LABEL, safeUrl, type Game } from "./games";
 import { NFT_COLLECTIONS } from "./nfts";
 import { spotlightMarkup, initSpotlight } from "./spotlight";
+import { aeonHologramMarkup, initGenesisScenes } from "./genesisPortal";
 import { initNftCards } from "./nftFx";
 import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT, TOKEN_SYMBOL } from "./config";
 import { FAQ, NEWS } from "./content";
@@ -63,6 +64,7 @@ function renderLore(): void {
       <h3>${esc(PROLOGUE.title)}</h3>
       <div class="lore-text">${PROLOGUE.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
     </div>
+    ${aeonHologramMarkup()}
     <div class="dossier" id="dossier" aria-live="polite"></div>
     <div class="roster" role="tablist" aria-label="Characters of ${esc(UNIVERSE)}">
       ${groups.map((g) => `<div class="roster-group"><div class="roster-label">${esc(GROUP_LABEL[g])}</div><div class="roster-row">${CHARACTERS.filter((c) => c.group === g).map((c) => `<button class="roster-btn" role="tab" id="tab-${esc(c.id)}" data-char="${esc(c.id)}" aria-selected="false" aria-controls="dossier" style="--accent:${esc(c.accent)}"><img src="${img(c.thumb)}" alt="" width="120" height="150" loading="lazy" decoding="async" /><span>${esc(c.name)}</span></button>`).join("")}</div></div>`).join("")}
@@ -312,7 +314,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 
       <section class="nft-section" id="nfts">
         <div class="nft-bg" style="background-image:url(${img("banner-glow.webp")})"></div>
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE GENESIS COLLECTION</h2></div><div class="section-note">SUPREME ENTITIES &amp; OPERATORS</div></div>
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE GENESIS COLLECTION</h2></div><div class="section-note">THE DIVINE &amp; OPERATORS</div></div>
         ${NFT_COLLECTIONS.map(({ id, label, cards }) => `<section class="nft-collection nft-collection--${id}" aria-labelledby="nft-collection-${id}">
           <h3 id="nft-collection-${id}">${esc(label)}</h3>
           <div class="nft-grid">
@@ -349,6 +351,7 @@ renderGames();
 initViews();
 initSpotlight();
 renderLore();
+initGenesisScenes();
 initNftCards();
 initComicReader(img);
 initAnalytics();

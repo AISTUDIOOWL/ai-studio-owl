@@ -3,6 +3,25 @@ import { track } from "./analytics";
 
 const modelUrl = (file: string) => `${import.meta.env.BASE_URL}models/${file}`;
 
+async function downloadModel(file: string, signal: AbortSignal): Promise<Blob> {
+  const response = await fetch(modelUrl(file), { signal });
+  if (!response.ok) throw new Error(`Model download failed (${response.status})`);
+
+  const model = await response.blob();
+  if (model.size < 20) throw new Error("Incomplete GLB");
+  const header = new DataView(await model.slice(0, 20).arrayBuffer());
+  const magic = 0x46546c67; // glTF
+  const jsonChunk = 0x4e4f534a; // JSON
+  if (
+    header.getUint32(0, true) !== magic ||
+    header.getUint32(4, true) !== 2 ||
+    header.getUint32(8, true) !== model.size ||
+    header.getUint32(12, true) > model.size - 20 ||
+    header.getUint32(16, true) !== jsonChunk
+  ) throw new Error("Invalid GLB header");
+  return model;
+}
+
 /** Pointer tilt + foil glare on the NFT cards. Only for fine pointers and when the visitor has not asked for less motion. */
 function initTilt(): void {
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -26,14 +45,14 @@ function initTilt(): void {
 }
 
 let viewerLoaded: Promise<unknown> | null = null;
-/**
- * The <model-viewer> library is code-split and only downloaded the first time someone opens a 3D model.
- * The models are meshopt-compressed (about 3 MB instead of 23 MB), so the decoder is served from /vendor
- * instead of the default CDN.
- */
+/** Load the renderer on first use. Keep the meshopt decoder for Orion and Aeon. */
 function loadViewer(): Promise<unknown> {
   viewerLoaded ??= import("@google/model-viewer").then(({ ModelViewerElement }) => {
+    ModelViewerElement.modelCacheSize = 0;
     ModelViewerElement.meshoptDecoderLocation = `${import.meta.env.BASE_URL}vendor/meshopt_decoder.js`;
+  }).catch((error) => {
+    viewerLoaded = null;
+    throw error;
   });
   return viewerLoaded;
 }
@@ -44,30 +63,51 @@ function initViewer(): void {
   overlay.hidden = true;
   overlay.innerHTML = `
     <div class="nft-modal-box" role="dialog" aria-modal="true" aria-labelledby="nftModalTitle">
-      <div class="nft-modal-head"><h3 id="nftModalTitle"></h3><button type="button" class="nft-modal-close" aria-label="Close 3D viewer">&times;</button></div>
+      <div class="nft-modal-head"><h3 id="nftModalTitle"><span data-viewer-name></span> // <span>3D MODEL</span></h3><button type="button" class="nft-modal-close" aria-label="Close 3D viewer">&times;</button></div>
       <div class="nft-modal-stage"><p class="nft-modal-status" role="status">LOADING 3D MODEL…</p></div>
       <p class="nft-modal-hint">DRAG TO ROTATE // SCROLL OR PINCH TO ZOOM</p>
     </div>`;
   document.body.appendChild(overlay);
 
-  const title = overlay.querySelector<HTMLElement>("#nftModalTitle")!;
+  const title = overlay.querySelector<HTMLElement>("[data-viewer-name]")!;
   const stage = overlay.querySelector<HTMLElement>(".nft-modal-stage")!;
   const status = overlay.querySelector<HTMLElement>(".nft-modal-status")!;
   const closeBtn = overlay.querySelector<HTMLButtonElement>(".nft-modal-close")!;
   let opener: HTMLElement | null = null;
+  let session = 0;
+  let download: AbortController | undefined;
+  let releaseModel: (() => void) | undefined;
+
+  function cancelPendingModel(): void {
+    download?.abort();
+    download = undefined;
+    releaseModel?.();
+    releaseModel = undefined;
+  }
+
+  function showError(): void {
+    status.hidden = false;
+    status.textContent = "COULD NOT LOAD THE 3D MODEL.";
+  }
 
   function close(): void {
+    session++;
     overlay.hidden = true;
     document.body.classList.remove("nft-modal-open");
-    stage.querySelector("model-viewer")?.remove(); // frees the GPU memory
+    cancelPendingModel();
     opener?.focus();
+    opener = null;
   }
 
   async function open(id: string, from: HTMLElement): Promise<void> {
     const nft = NFTS.find((n) => n.id === id);
     if (!nft) return;
+    const request = ++session;
+    cancelPendingModel();
+    const controller = new AbortController();
+    download = controller;
     opener = from;
-    title.textContent = `${nft.name} // 3D MODEL`;
+    title.textContent = nft.name;
     status.hidden = false;
     status.textContent = "LOADING 3D MODEL…";
     overlay.hidden = false;
@@ -75,21 +115,53 @@ function initViewer(): void {
     closeBtn.focus();
     track("NFT 3D View", { card: nft.id });
     try {
-      await loadViewer();
+      const [model] = await Promise.all([downloadModel(nft.model, controller.signal), loadViewer()]);
+      if (request !== session) return;
       const mv = document.createElement("model-viewer");
-      mv.setAttribute("src", modelUrl(nft.model));
+      const source = URL.createObjectURL(model);
+      mv.setAttribute("src", source);
       mv.setAttribute("alt", `3D model of ${nft.name}`);
+      mv.setAttribute("loading", "eager");
       mv.setAttribute("camera-controls", "");
       mv.setAttribute("auto-rotate", "");
       mv.setAttribute("shadow-intensity", "1");
       mv.setAttribute("exposure", "1.1");
-      mv.addEventListener("load", () => { status.hidden = true; });
-      mv.addEventListener("error", () => { status.hidden = false; status.textContent = "COULD NOT LOAD THE 3D MODEL."; });
-      stage.querySelector("model-viewer")?.remove();
+      let finished = false;
+      function dispose(): void {
+        mv.remove();
+        URL.revokeObjectURL(source);
+      }
+      function finish(failed: boolean): void {
+        finished = true;
+        if (request !== session) {
+          dispose();
+          return;
+        }
+        if (failed) {
+          dispose();
+          releaseModel = undefined;
+          showError();
+        } else {
+          status.hidden = true;
+        }
+      }
+      mv.addEventListener("load", () => finish(false), { once: true });
+      mv.addEventListener("error", () => finish(true), { once: true });
+      releaseModel = () => {
+        if (finished) {
+          dispose();
+        } else {
+          // Let the loader settle before disconnecting so its decoded model is released.
+          mv.hidden = true;
+          mv.setAttribute("inert", "");
+        }
+      };
       stage.appendChild(mv);
     } catch {
-      status.hidden = false;
-      status.textContent = "COULD NOT LOAD THE 3D MODEL.";
+      controller.abort();
+      if (request === session) showError();
+    } finally {
+      if (download === controller) download = undefined;
     }
   }
 
@@ -103,7 +175,7 @@ function initViewer(): void {
     if (overlay.hidden) return;
     if (e.key === "Escape") close();
     if (e.key === "Tab") { // keep the focus inside the dialog
-      const focusable = overlay.querySelectorAll<HTMLElement>("button, model-viewer");
+      const focusable = overlay.querySelectorAll<HTMLElement>("button, model-viewer:not([hidden])");
       const first = focusable[0], last = focusable[focusable.length - 1];
       if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
       else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }

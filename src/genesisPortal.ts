@@ -2,252 +2,261 @@ import "./genesisPortal.css";
 import { downloadModel, loadViewer } from "./nftFx";
 
 const base = import.meta.env.BASE_URL;
-const sequenceKey = "aiowl.genesis-portal-seen";
+const decodeTimeoutMs = 30_000;
+const releaseGraceMs = 1_500;
+type DecodeResult = "ready" | "error" | "timeout" | "cancelled";
+let sceneTeardown = Promise.resolve();
 
-export function genesisPortalMarkup(): string {
-  const particles = Array.from({ length: 24 }, (_, i) =>
-    `<i style="--x:${(i * 41 + 11) % 100}%;--y:${(i * 67 + 23) % 100}%;--offset:${i * -.47}s;--size:${i % 3 + 1}px"></i>`).join("");
+function qubits(count: number, rain: boolean): string {
+  return Array.from({ length: count }, (_, i) =>
+    `<i style="--x:${(i * 37 + 9) % 100}%;--y:${(i * 53 + 17) % 100}%;--delay:${i * -.73}s">${rain ? (i % 2 ? "0 1 1 0 0 1 0" : "1 0 0 1 1 0 1") : ""}</i>`).join("");
+}
+
+export function welcomeEmblemMarkup(): string {
   return `
-    <section id="spotlight" class="genesis-portal" aria-labelledby="portal-title">
-      <div class="portal-grid">
-        <div class="portal-copy">
-          <p class="portal-name">THE GENESIS PORTAL</p>
-          <p class="portal-eyebrow">THE NEXT EVOLUTION</p>
-          <h1 id="portal-title">BEYOND THE GRID.</h1>
-          <p class="portal-subtitle">Artificial Intelligence. Infinite Worlds.</p>
-          <p class="portal-description">A new era of digital creation.</p>
-          <div class="portal-actions">
-            <a href="#ai-universe" class="portal-primary">EXPLORE THE UNIVERSE</a>
-            <a href="#lore" class="portal-secondary" data-bio="orion">MEET ORION</a>
+    <div class="welcome-scene" data-scene="emblem" aria-hidden="true">
+      <div class="welcome-particles">${qubits(16, false)}</div>
+      <img class="scene-fallback" src="${base}images/logo-badge.webp" alt="" decoding="async">
+      <div class="scene-model"></div>
+    </div>`;
+}
+
+export function aeonHologramMarkup(): string {
+  return `
+    <section class="aeon-hologram" data-scene="aeon" aria-labelledby="aeon-hologram-title">
+      <header class="aeon-hologram-head">
+        <h3 id="aeon-hologram-title">AEON — THE SUPREME ARCHITECT</h3>
+        <details class="aeon-settings">
+          <summary aria-label="Hologram graphics settings"><span aria-hidden="true">⚙</span><span class="sr-only">Hologram graphics settings</span></summary>
+          <div class="aeon-settings-body">
+            <label>Hologram quality <select data-holo-quality>
+              <option value="auto">Automatic</option><option value="web">Detailed</option><option value="lite">Lightweight</option><option value="static">Static</option>
+            </select></label>
+            <label>Glow <input type="range" data-holo-value="glow" min="0" max="100" value="50"></label>
+            <label>Opacity <input type="range" data-holo-value="opacity" min="25" max="100" value="86"></label>
+            <label>Motion speed <input type="range" data-holo-value="speed" min="0" max="200" value="100"></label>
+            <div class="aeon-settings-toggles">
+              <label><input type="checkbox" data-holo-effect="scan" checked> Scanner</label>
+              <label><input type="checkbox" data-holo-effect="rain" checked> Qubit rain</label>
+              <label><input type="checkbox" data-holo-effect="float" checked> Float</label>
+              <label><input type="checkbox" data-holo-effect="rotate" checked> Rotation</label>
+            </div>
           </div>
-          <nav class="portal-links" aria-label="Explore AI Studio Owl">
-            <a href="#games">AI WORLD OWL</a><a href="#roadmap">OWL_AI</a><a href="#nfts">GENESIS COLLECTION</a>
-          </nav>
-        </div>
-        <div class="portal-scene" aria-hidden="true">
-          <div class="portal-haze"></div>
-          <div class="portal-rings"><i></i><i></i><i></i></div>
-          <div class="portal-particles">${particles}</div>
-          <img class="portal-poster" src="${base}images/sprite-orion.webp" alt="" decoding="async">
-          <img class="portal-crest" src="${base}images/logo-badge.webp" alt="" decoding="async">
-          <div class="portal-model"></div>
-        </div>
+        </details>
+      </header>
+      <div class="aeon-stage" aria-hidden="true">
+        <div class="aeon-rain">${qubits(22, true)}</div>
+        <div class="aeon-platform"><i></i><i></i><i></i></div>
+        <div class="aeon-beam"></div>
+        <img class="scene-fallback" src="${base}images/sprite-aeon.webp" alt="" loading="lazy" decoding="async">
+        <div class="scene-model"></div>
+        <div class="aeon-scanner"></div>
       </div>
     </section>`;
 }
 
-type PortalViewer = HTMLElement & {
-  availableAnimations: string[];
-  animationName: string;
-  play(): void;
-};
-
-function wait(ms: number, signal: AbortSignal): Promise<void> {
-  if (signal.aborted) return Promise.resolve();
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", done);
-      resolve();
+function manageViewer(viewer: HTMLElement, source: string) {
+  const events = new AbortController();
+  let settled = false;
+  let finish!: (outcome: DecodeResult) => void;
+  let grace: number | undefined;
+  const result = new Promise<DecodeResult>((resolve) => {
+    finish = (outcome) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(deadline);
+      clearTimeout(grace);
+      resolve(outcome);
     };
-    const timer = window.setTimeout(done, ms);
-    signal.addEventListener("abort", done, { once: true });
   });
+  const deadline = window.setTimeout(() => finish("timeout"), decodeTimeoutMs);
+  const options = { signal: events.signal, once: true };
+  viewer.addEventListener("load", () => finish("ready"), options);
+  viewer.addEventListener("error", () => finish("error"), options);
+  return {
+    result,
+    async release(): Promise<void> {
+      viewer.hidden = true;
+      if (!settled) {
+        clearTimeout(deadline);
+        grace = window.setTimeout(() => finish("cancelled"), releaseGraceMs);
+      }
+      await result;
+      events.abort();
+      viewer.remove();
+      URL.revokeObjectURL(source);
+    },
+  };
 }
 
-export function initGenesisPortal(): void {
-  const root = document.querySelector<HTMLElement>(".genesis-portal");
-  if (!root || !("IntersectionObserver" in window)) return;
-  const stage = root.querySelector<HTMLElement>(".portal-model")!;
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const budget = navigator as Navigator & { deviceMemory?: number; connection?: EventTarget & { saveData?: boolean; effectiveType?: string } };
-  const lowBudget = () => motion.matches || budget.connection?.saveData ||
-    /^(slow-2g|2g|3g)$/.test(budget.connection?.effectiveType ?? "") ||
-    (budget.deviceMemory ?? 4) <= 2 || (navigator.hardwareConcurrency || 4) <= 2;
-  let visible = false;
-  let navigating = false;
-  let failed = false;
-  let started = false;
-  let active: AbortController | undefined;
-  let teardown = Promise.resolve();
-  let stopViewer: (() => Promise<void>) | undefined;
-  try { started = sessionStorage.getItem(sequenceKey) === "1"; } catch { /* Storage is optional. */ }
+function makeScene(root: HTMLElement, hologram: boolean) {
+  const host = root.querySelector<HTMLElement>(".scene-model")!;
+  let requested: string | undefined;
+  let operation: AbortController | undefined;
+  let viewer: HTMLElement | undefined;
+  let closeViewer: (() => Promise<void>) | undefined;
+  let readyFile: string | undefined;
+  const speed = () => Number(root.querySelector<HTMLInputElement>('[data-holo-value="speed"]')?.value ?? 100);
 
-  function applyLight(viewer: HTMLElement): void {
-    const desert = document.documentElement.dataset.theme === "desert";
-    viewer.setAttribute("environment-image", `${base}images/portal-${desert ? "desert" : "neon"}.hdr`);
-    viewer.setAttribute("exposure", desert ? "1.05" : "1.15");
+  function applyRotation(): void {
+    if (!viewer) return;
+    const rotate = !hologram || root.querySelector<HTMLInputElement>('[data-holo-effect="rotate"]')?.checked;
+    viewer.toggleAttribute("auto-rotate", root.dataset.running === "true" && !!rotate && speed() > 0);
+    viewer.setAttribute("rotation-per-second", `${(hologram ? 10 : 5) * speed() / 100}deg`);
   }
 
-  function release(): Promise<void> {
-    if (stopViewer) {
-      teardown = stopViewer();
-      stopViewer = undefined;
-    }
-    root!.removeAttribute("data-model");
-    return teardown;
+  function release(): void {
+    operation?.abort();
+    operation = undefined;
+    if (closeViewer) sceneTeardown = Promise.all([sceneTeardown, closeViewer()]).then(() => undefined);
+    closeViewer = undefined;
+    viewer = undefined;
+    readyFile = undefined;
   }
 
-  async function mount(file: string, mode: "emblem" | "orion", signal: AbortSignal): Promise<boolean> {
+  async function mount(file: string, signal: AbortSignal): Promise<DecodeResult> {
     try {
       await loadViewer();
-      await teardown;
-      if (signal.aborted) return false;
+      await sceneTeardown;
+      if (signal.aborted) return "cancelled";
       const Viewer = customElements.get("model-viewer");
-      if (!Viewer) return false;
-      // Construct explicitly so an unavailable WebGL context fails before the model transfer.
-      const viewer = new Viewer() as PortalViewer;
-      const model = await downloadModel(file, signal);
-      if (signal.aborted) return false;
-      // Scale the portal canvas independently of the shared collection renderer.
+      if (!Viewer) return "error";
+      const next = new Viewer();
+      const blob = await downloadModel(file, signal);
+      if (signal.aborted) return "cancelled";
       const cap = matchMedia("(pointer: coarse)").matches ? 1.25 : 1.5;
       const scale = Math.max(1, window.devicePixelRatio / cap);
-      viewer.style.width = viewer.style.height = `${100 / scale}%`;
-      viewer.style.transform = `scale(${scale})`;
-      viewer.style.transformOrigin = "top left";
-      const source = URL.createObjectURL(model);
-      viewer.setAttribute("src", source);
-      viewer.setAttribute("loading", "eager");
-      viewer.setAttribute("camera-orbit", mode === "orion" ? "0deg 84deg 104%" : "0deg 89deg 103%");
-      viewer.setAttribute("field-of-view", mode === "orion" ? "32deg" : "31deg");
-      viewer.setAttribute("auto-rotate", "");
-      viewer.setAttribute("auto-rotate-delay", "0");
-      viewer.setAttribute("rotation-per-second", mode === "orion" ? "5deg" : "11deg");
-      viewer.setAttribute("interaction-prompt", "none");
-      applyLight(viewer);
-      let settled = false;
-      const result = new Promise<boolean>((resolve) => {
-        const done = (ok: boolean) => { settled = true; resolve(ok); };
-        viewer.addEventListener("load", () => done(true), { once: true });
-        viewer.addEventListener("error", () => done(false), { once: true });
-      });
-      stopViewer = async () => {
-        viewer.hidden = true;
-        if (!settled) await result;
-        viewer.remove();
-        URL.revokeObjectURL(source);
-      };
-      stage.append(viewer);
-      const ok = await result;
-      if (signal.aborted) return false;
-      if (!ok) {
-        await release();
-        return false;
-      }
-      if (mode === "orion") {
-        const idle = viewer.availableAnimations.find((name) => /^idle(?:\b|_)/i.test(name));
-        if (idle) {
-          viewer.animationName = idle;
-          viewer.play();
-        }
-      }
-      root!.dataset.model = mode;
-      return true;
+      next.style.width = next.style.height = `${100 / scale}%`;
+      next.style.transform = `scale(${scale})`;
+      next.style.transformOrigin = "top left";
+      next.setAttribute("loading", "eager");
+      next.setAttribute("camera-orbit", hologram ? "0deg 82deg 115%" : "0deg 89deg 103%");
+      next.setAttribute("field-of-view", hologram ? "33deg" : "29deg");
+      next.setAttribute("environment-image", `${base}images/portal-${hologram ? "neon" : "desert"}.hdr`);
+      next.setAttribute("exposure", hologram ? "1.18" : "1.12");
+      next.setAttribute("interaction-prompt", "none");
+      next.setAttribute("auto-rotate-delay", "0");
+      const source = URL.createObjectURL(blob);
+      const resource = manageViewer(next, source);
+      closeViewer = resource.release;
+      viewer = next;
+      next.setAttribute("src", source);
+      host.append(next);
+      return await resource.result;
     } catch {
-      return false;
+      return signal.aborted ? "cancelled" : "error";
     }
   }
 
-  function reduceEffects(signal: AbortSignal): void {
-    let start = 0;
-    let frames = 0;
-    function sample(now: number): void {
-      if (signal.aborted) return;
-      start ||= now;
-      if (now - start < 1350) {
-        frames++;
-        requestAnimationFrame(sample);
-      } else if (frames < 35) {
-        root!.dataset.budget = "low";
+  async function begin(file: string): Promise<void> {
+    root.dataset.state = "loading";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      operation = controller;
+      const result = await mount(file, controller.signal);
+      if (controller.signal.aborted) return;
+      operation = undefined;
+      if (result === "ready") {
+        readyFile = file;
+        root.dataset.state = "ready";
+        applyRotation();
+        return;
       }
+      release();
+      if (result !== "timeout") break;
     }
-    requestAnimationFrame(sample);
+    root.dataset.state = "static";
   }
 
-  async function play(controller: AbortController): Promise<void> {
-    const { signal } = controller;
-    await wait(450, signal);
-    if (signal.aborted) return;
-    if (!started) {
-      started = true;
-      try { sessionStorage.setItem(sequenceKey, "1"); } catch { /* Keep the in-memory flag. */ }
-      root!.dataset.phase = "emblem";
-      if (await mount("owl-emblem-web.glb", "emblem", signal)) {
-        await wait(1250, signal);
-        if (signal.aborted) return;
-        root!.dataset.phase = "activation";
-        await wait(240, signal);
-        if (signal.aborted) return;
-        await release();
+  return {
+    applyRotation,
+    select(file?: string, retain = false): void {
+      root.dataset.running = String(!!file);
+      if (!file) {
+        requested = undefined;
+        if (retain && readyFile && viewer) {
+          viewer.hidden = true;
+          applyRotation();
+        } else {
+          release();
+          root.dataset.state = "static";
+        }
+        return;
       }
-    }
-    if (signal.aborted) return;
-    root!.dataset.phase = "orion";
-    const ok = await mount("orion.glb", "orion", signal);
-    if (signal.aborted) return;
-    if (ok) reduceEffects(signal);
-    else {
-      failed = true;
-      root!.dataset.phase = "static";
-      controller.abort();
-    }
-  }
+      if (file === readyFile && viewer) {
+        requested = file;
+        viewer.hidden = false;
+        applyRotation();
+        return;
+      }
+      if (file === requested) return;
+      release();
+      requested = file;
+      void begin(file);
+    },
+  };
+}
+
+export function initGenesisScenes(): void {
+  const emblem = document.querySelector<HTMLElement>('[data-scene="emblem"]');
+  const aeon = document.querySelector<HTMLElement>('[data-scene="aeon"]');
+  const banner = emblem?.closest(".sp-slide");
+  const spotlight = emblem?.closest(".spotlight");
+  if (!emblem || !aeon || !banner || !spotlight || !("IntersectionObserver" in window)) return;
+  const logoScene = makeScene(emblem, false);
+  const aeonScene = makeScene(aeon, true);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: EventTarget & { saveData?: boolean; effectiveType?: string } };
+  const graphics = aeon.querySelector<HTMLSelectElement>("[data-holo-quality]")!;
+  let logoNear = false;
+  let aeonNear = false;
+  let pageShown = true;
+  const low = () => (nav.deviceMemory ?? 4) <= 4 || (nav.hardwareConcurrency || 4) <= 4 || matchMedia("(pointer: coarse)").matches;
 
   function sync(): void {
-    const reduced = lowBudget();
-    if (reduced) root!.dataset.budget = "low";
-    const enabled = visible && !navigating && !document.hidden && !reduced &&
-      !failed && !!window.WebGL2RenderingContext && !document.body.classList.contains("nft-modal-open");
-    root!.dataset.paused = String(!enabled);
-    if (enabled && !active) {
-      active = new AbortController();
-      void play(active);
-    } else if (!enabled && active) {
-      active.abort();
-      active = undefined;
-      void release();
-      root!.dataset.phase = "static";
-    }
+    const allowed = pageShown && !document.hidden && !motion.matches && !!window.WebGL2RenderingContext &&
+      !nav.connection?.saveData && !/^(slow-2g|2g)$/.test(nav.connection?.effectiveType ?? "") &&
+      !document.body.classList.contains("nft-modal-open");
+    const logoOn = allowed && logoNear && banner!.classList.contains("is-active");
+    const aeonOn = allowed && aeonNear && !logoOn && graphics.value !== "static";
+    const full = graphics.value === "web" || (graphics.value === "auto" && !low());
+    aeon!.dataset.lite = String(!full);
+    logoScene.select(logoOn ? "owl-emblem-web.glb" : undefined, allowed && logoNear && !aeonOn);
+    aeonScene.select(aeonOn ? `aeon-hologram-${full ? "web" : "lite"}.glb` : undefined);
   }
 
   new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= 0.08;
-    if (!visible) navigating = false;
+    logoNear = entry.isIntersecting && entry.intersectionRatio >= 0.08;
     sync();
-  }, { threshold: 0.08 }).observe(root);
-  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-  new MutationObserver(() => {
-    const viewer = stage.querySelector<HTMLElement>("model-viewer:not([hidden])");
-    if (viewer) applyLight(viewer);
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  motion.addEventListener("change", sync);
-  budget.connection?.addEventListener("change", sync);
+  }, { threshold: 0.08 }).observe(spotlight);
+  new IntersectionObserver(([entry]) => {
+    aeonNear = entry.isIntersecting;
+    sync();
+  }, { rootMargin: "160px 0px" }).observe(aeon);
+  const observer = new MutationObserver(sync);
+  observer.observe(banner, { attributes: true, attributeFilter: ["class"] });
+  observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", sync);
-  window.addEventListener("pagehide", () => {
-    active?.abort();
-    active = undefined;
-    void release();
-  });
-  window.addEventListener("pageshow", sync);
-  root.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest("a[href^='#']")) return;
-    if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
-    navigating = true;
-    sync();
-  });
-  root.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || root.dataset.paused === "true" || root.dataset.budget === "low") return;
-    const rect = root.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    root.style.setProperty("--portal-x", `${x * 13}px`);
-    root.style.setProperty("--portal-y", `${y * 10}px`);
-    const viewer = stage.querySelector("model-viewer:not([hidden])");
-    if (root.dataset.model === "orion") viewer?.setAttribute("camera-orbit", `${x * 12}deg ${84 + y * 6}deg 104%`);
-  });
-  root.addEventListener("pointerleave", () => {
-    root.style.removeProperty("--portal-x");
-    root.style.removeProperty("--portal-y");
-    if (root.dataset.model === "orion") stage.querySelector("model-viewer:not([hidden])")?.setAttribute("camera-orbit", "0deg 84deg 104%");
+  motion.addEventListener("change", sync);
+  nav.connection?.addEventListener("change", sync);
+  window.addEventListener("pagehide", () => { pageShown = false; sync(); });
+  window.addEventListener("pageshow", () => { pageShown = true; sync(); });
+  graphics.addEventListener("change", sync);
+
+  aeon.addEventListener("input", (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    const input = event.target;
+    const effect = input.dataset.holoEffect;
+    if (effect) aeon.toggleAttribute(`data-no-${effect}`, !input.checked);
+    const value = input.dataset.holoValue;
+    if (value) {
+      const number = Number(input.value);
+      aeon.style.setProperty(`--holo-${value}`, String(number / 100));
+      if (value === "speed") {
+        aeon.style.setProperty("--holo-time", `${1 / Math.max(.1, number / 100)}`);
+        aeon.toggleAttribute("data-no-motion", number === 0);
+      }
+    }
+    aeonScene.applyRotation();
   });
 }

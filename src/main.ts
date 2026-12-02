@@ -4,7 +4,8 @@ import "./style.css";
 import "./comic-reader.css";
 import { GAMES, STATUS_LABEL, safeUrl, type Game } from "./games";
 import { NFT_COLLECTIONS } from "./nfts";
-import { genesisPortalMarkup, initGenesisPortal } from "./genesisPortal";
+import { spotlightMarkup, initSpotlight } from "./spotlight";
+import { aeonHologramMarkup, initGenesisScenes } from "./genesisPortal";
 import { initNftCards } from "./nftFx";
 import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT, TOKEN_SYMBOL } from "./config";
 import { FAQ, NEWS } from "./content";
@@ -63,6 +64,7 @@ function renderLore(): void {
       <h3>${esc(PROLOGUE.title)}</h3>
       <div class="lore-text">${PROLOGUE.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
     </div>
+    ${aeonHologramMarkup()}
     <div class="dossier" id="dossier" aria-live="polite"></div>
     <div class="roster" role="tablist" aria-label="Characters of ${esc(UNIVERSE)}">
       ${groups.map((g) => `<div class="roster-group"><div class="roster-label">${esc(GROUP_LABEL[g])}</div><div class="roster-row">${CHARACTERS.filter((c) => c.group === g).map((c) => `<button class="roster-btn" role="tab" id="tab-${esc(c.id)}" data-char="${esc(c.id)}" aria-selected="false" aria-controls="dossier" style="--accent:${esc(c.accent)}"><img src="${img(c.thumb)}" alt="" width="120" height="150" loading="lazy" decoding="async" /><span>${esc(c.name)}</span></button>`).join("")}</div></div>`).join("")}
@@ -178,7 +180,7 @@ const trailerSection = `
           </video>
           <i class="art-corner corner-a"></i><i class="art-corner corner-b"></i>
         </div>
-        <div class="trailer-actions"><a class="button button-ghost" href="/trailer/" target="_blank" rel="noopener noreferrer"><span class="play-icon">▶</span> OPEN FULL PAGE <span>↗</span></a>${youtubeUrl ? `<a class="button button-primary" href="${esc(youtubeUrl)}" target="_blank" rel="noopener noreferrer" data-social="youtube"><span class="play-icon yt">▶</span> SUBSCRIBE ON YOUTUBE <span>↗</span></a>` : ""}<a class="button button-ghost" href="#comic">READ THE SAGA</a></div>
+        <div class="trailer-actions"><a class="button button-ghost" href="/trailer/" target="_blank" rel="noopener noreferrer"><span class="play-icon">▶</span> OPEN FULL PAGE <span>↗</span></a>${youtubeUrl ? `<a class="button button-primary" href="${esc(youtubeUrl)}" target="_blank" rel="noopener noreferrer" data-social="youtube"><span class="play-icon yt">▶</span> SUBSCRIBE ON YOUTUBE <span>↗</span></a>` : ""}</div>
       </section>`;
 
 function comicEpisodeRow(ep: ComicEpisode): string {
@@ -278,7 +280,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
     </header>
 
     <main id="top">
-      ${genesisPortalMarkup()}
+      ${spotlightMarkup()}
 
       <section class="ai-categories section" id="ai-universe">
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE AI UNIVERSE</div><h2>ONE PLATFORM. <span>MANY WORLDS.</span></h2></div><div class="section-note">DISCOVER WHAT'S NEXT<br/>ACROSS THE AI ECOSYSTEM</div></div>
@@ -347,8 +349,9 @@ ${faqSection}
 
 renderGames();
 initViews();
-initGenesisPortal();
+initSpotlight();
 renderLore();
+initGenesisScenes();
 initNftCards();
 initComicReader(img);
 initAnalytics();

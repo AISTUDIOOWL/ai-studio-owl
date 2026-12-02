@@ -1,18 +1,20 @@
-# The Genesis Portal
+# OWL Welcome and Aeon Hologram
 
-The homepage introduces AI STUDIO OWL through a static HTML composition enhanced with optional 3D. The calls to action and links are available as soon as the page renders. The trailer remains accessible from the primary navigation, and its section links to the comic.
+The homepage spotlight retains all five slides and its existing controls. Slide 1 uses the approved OWL emblem. The Aeon hologram appears between the Aethelgard prologue and the character dossiers.
 
-## Scene lifecycle
+## Scene behavior
 
-- The portal starts when it is visible and the browser has a suitable motion and network budget. Save-Data, slow network hints, hardware with at most two reported cores or 2 GB, and reduced motion keep the static artwork and links.
-- The first eligible visit attempts the emblem sequence. It releases the emblem before fetching Orion and keeps a session flag so later visits can open directly on Orion.
-- Both stages share the existing collection's lazy model-viewer module and renderer. The portal caps its canvas density independently and reduces particles when the frame sample slows down.
-- Off-screen, hidden-tab, and NFT viewer transitions abort in-flight model transfers. A model already handed to the decoder is hidden while decoding settles and then disconnected. Each model's object URL is revoked when released.
-- Neon and Desert use separate small RGBE environment maps. Theme changes update the environment of the existing element. Orion plays an idle clip only when the official GLB provides one.
-- The fallback uses the existing transparent Orion artwork and owl badge. The original emblem stays outside the site repository and all eight Genesis models remain as delivered.
+- The welcome emblem loads while its slide is active and in view. Switching slides hides the ready viewer and stops its rotation. Returning resumes the same model. Leaving the spotlight or opening the NFT viewer releases the welcome scene.
+- Aeon loads when the viewport approaches the hologram. Automatic quality picks the lightweight model on touch or lower-capacity devices. The gear offers both models, a static view, glow, opacity, movement speed and individual controls for the scanner, qubit rain, float and rotation.
+- The two scenes share the existing model-viewer renderer. Fetches can be cancelled, decode attempts have a 30-second deadline with one automatic retry, and closing a pending viewer gives it up to 1.5 seconds to settle. Cleanup removes the element and revokes its temporary URL.
+- Reduced motion, data saving and unavailable WebGL keep a static image. The cyan tint, scanner, quantum platform and rain adapt the local Quantum Demo V2 and Aeon Hologram Demo for the site's existing renderer. The stage floats and rotates as one object, with the master model and wing geometry left intact.
 
-## Emblem derivative
+## Verified assets
 
-The source was 68,650,276 bytes with 1,984,114 triangles. The deployed derivative contains 33,720 triangles and 23,819 vertices in 1,430,020 bytes. Its SHA-256 is `cc8d7699bc37254a9afab21e1832617409d1559da90b21956add6ee4e42d9590`. The original SHA-256 remained `1df3b01299595becae8d0c59271c2ab352a03de99720afa553b533b84177d59a`.
+| File | Bytes | Triangles |
+|---|---:|---:|
+| `public/models/owl-emblem-web.glb` | 1,430,020 | 33,720 |
+| `public/models/aeon-hologram-web.glb` | 2,026,868 | 25,672 |
+| `public/models/aeon-hologram-lite.glb` | 860,704 | 10,852 |
 
-The offline pipeline used glTF Transform 4.5.1, meshoptimizer 1.3.0 and Sharp 0.35.6. It welded shared vertices, simplified with ratio 0.017 and error 0.035, pruned unused data and encoded the three textures as WebP at up to 1024 × 1024 with quality 90. These tools are outside the site's dependency tree.
+The emblem retains SHA-256 `cc8d7699bc37254a9afab21e1832617409d1559da90b21956add6ee4e42d9590`. The 50,469,456-byte Aeon master retains SHA-256 `4d0e728ce410e697c6669692ab42ec266d4d78030450072fc1034efd28e68144` and stays outside the repository. The Aeon derivatives were produced offline with glTF Transform, meshoptimizer and Sharp, with WebP textures at up to 1536 px and 768 px respectively. No runtime dependency was added.

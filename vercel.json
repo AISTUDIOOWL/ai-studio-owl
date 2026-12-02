@@ -13,5 +13,27 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/gridbreakers/:path*",
+      "destination": "/#games",
+      "permanent": false
+    },
+    {
+      "source": "/bomber-idle/:path*",
+      "destination": "/#games",
+      "permanent": false
+    },
+    {
+      "source": "/slither-idle/:path*",
+      "destination": "/#games",
+      "permanent": false
+    },
+    {
+      "source": "/rpg.html",
+      "destination": "/#games",
+      "permanent": false
+    }
   ]
 }

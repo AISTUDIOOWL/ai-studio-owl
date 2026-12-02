@@ -59,7 +59,7 @@ const ALL_GAMES: Game[] = [
     status: "soon",
     kind: "external",
     url: "",
-    cover: "ai-world-owl-coming-soon.svg",
+    cover: "ai-world-owl-coming-soon.webp",
     home: true,
     meta: ["ACTION RPG", "IN DEVELOPMENT"],
   },

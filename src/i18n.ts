@@ -2,6 +2,21 @@ export type SiteLanguage = "en" | "pt-BR" | "es";
 
 const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> = {
   "pt-BR": {
+    "FLAGSHIP PROJECT": "PROJETO PRINCIPAL",
+    "FLAGSHIP PROJECT // ACTION RPG": "PROJETO PRINCIPAL // RPG DE AÇÃO",
+    "ACTION RPG": "RPG DE AÇÃO",
+    "IN DEVELOPMENT": "EM DESENVOLVIMENTO",
+    "IN DEVELOPMENT.": "EM DESENVOLVIMENTO.",
+    "COMING SOON.": "EM BREVE.",
+    "COMING SOON ↗": "EM BREVE ↗",
+    "AI WORLD OWL — ACTION RPG IN DEVELOPMENT.": "AI WORLD OWL — RPG DE AÇÃO EM DESENVOLVIMENTO.",
+    "DISCOVER AI WORLD OWL": "CONHEÇA AI WORLD OWL",
+    "A fantasy action RPG in development. Follow Orion's journey through the world of AI WORLD OWL.": "Um RPG de ação e fantasia em desenvolvimento. Acompanhe a jornada de Orion pelo mundo de AI WORLD OWL.",
+    "Follow Orion's journey. Our new fantasy action RPG is in development.": "Acompanhe a jornada de Orion. Nosso novo RPG de ação e fantasia está em desenvolvimento.",
+    "AI WORLD OWL — Coming soon": "AI WORLD OWL — Em breve",
+    "Our game development focus is now AI WORLD OWL, a fantasy action RPG in development.": "Nosso foco é AI WORLD OWL, um RPG de ação e fantasia em desenvolvimento.",
+    "AI WORLD OWL cover": "Banner de AI WORLD OWL",
+    "AI WORLD OWL cover art": "Arte de capa de AI WORLD OWL",
     "THE UNIVERSE OF AI": "O UNIVERSO DA IA", "EXPLORE": "EXPLORAR", "AI UNIVERSE": "UNIVERSO IA",
     "GAMES": "JOGOS", "TRAILER": "TRAILER", "COMIC": "QUADRINHOS", "LORE": "UNIVERSO", "VIDEO": "VÍDEO", "AI WORLD": "MUNDO IA", "STUDIO": "ESTÚDIO",
     "THE STUDIO": "O ESTÚDIO", "JOIN": "PARTICIPE", "CONNECT WALLET": "CONECTAR CARTEIRA",
@@ -34,6 +49,21 @@ const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> 
     "WEBSITE": "SITE", "YOUTUBE": "YOUTUBE", "X": "X"
   },
   "es": {
+    "FLAGSHIP PROJECT": "PROYECTO PRINCIPAL",
+    "FLAGSHIP PROJECT // ACTION RPG": "PROYECTO PRINCIPAL // RPG DE ACCIÓN",
+    "ACTION RPG": "RPG DE ACCIÓN",
+    "IN DEVELOPMENT": "EN DESARROLLO",
+    "IN DEVELOPMENT.": "EN DESARROLLO.",
+    "COMING SOON.": "MUY PRONTO.",
+    "COMING SOON ↗": "MUY PRONTO ↗",
+    "AI WORLD OWL — ACTION RPG IN DEVELOPMENT.": "AI WORLD OWL — RPG DE ACCIÓN EN DESARROLLO.",
+    "DISCOVER AI WORLD OWL": "DESCUBRE AI WORLD OWL",
+    "A fantasy action RPG in development. Follow Orion's journey through the world of AI WORLD OWL.": "Un RPG de acción y fantasía en desarrollo. Sigue la aventura de Orión por el mundo de AI WORLD OWL.",
+    "Follow Orion's journey. Our new fantasy action RPG is in development.": "Sigue la aventura de Orión. Nuestro nuevo RPG de acción y fantasía está en desarrollo.",
+    "AI WORLD OWL — Coming soon": "AI WORLD OWL — Muy pronto",
+    "Our game development focus is now AI WORLD OWL, a fantasy action RPG in development.": "Nuestro foco es AI WORLD OWL, un RPG de acción y fantasía en desarrollo.",
+    "AI WORLD OWL cover": "Banner de AI WORLD OWL",
+    "AI WORLD OWL cover art": "Ilustración de portada de AI WORLD OWL",
     "THE UNIVERSE OF AI": "EL UNIVERSO DE LA IA", "EXPLORE": "EXPLORAR", "AI UNIVERSE": "UNIVERSO IA",
     "GAMES": "JUEGOS", "TRAILER": "TRÁILER", "COMIC": "CÓMIC", "LORE": "UNIVERSO", "VIDEO": "VÍDEO", "AI WORLD": "MUNDO IA", "STUDIO": "ESTUDIO",
     "THE STUDIO": "EL ESTUDIO", "JOIN": "ÚNETE", "CONNECT WALLET": "CONECTAR BILLETERA",
@@ -125,7 +155,7 @@ const originalText = new WeakMap<Text, { original: string; rendered: string }>()
 const originalAttributes = new WeakMap<Element, Map<string, { original: string; rendered: string }>>();
 let activeLanguage: SiteLanguage = "en";
 let observer: MutationObserver | null = null;
-const textAttributes = ["aria-label", "title", "placeholder"] as const;
+const textAttributes = ["aria-label", "title", "placeholder", "alt"] as const;
 
 function translateTree(root: ParentNode): void {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

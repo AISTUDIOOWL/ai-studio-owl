@@ -31,7 +31,7 @@ img.brand-mark{border-radius:50%;object-fit:cover;background:#141a2b;filter:none
 .nft-frame{position:relative;aspect-ratio:1084/1451;border-radius:14px;overflow:hidden;background:#0b0e16;transition:transform .15s ease-out;will-change:transform}
 .nft-frame img{display:block;width:100%;height:100%;object-fit:cover}
 .nft-info{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 4px 4px}
-.nft-info h3{font:800 24px 'Barlow Condensed',sans-serif;letter-spacing:1.2px;margin:6px 0 0}
+.nft-info h4{font:800 24px 'Barlow Condensed',sans-serif;letter-spacing:1.2px;margin:6px 0 0}
 .nft-info small{display:block;font-size:8px;letter-spacing:1px;color:#858a98;margin-top:6px}
 .nft-price{font:700 11px 'Space Mono',monospace;color:var(--green);border:1px solid #4a6b1d;padding:7px 9px;white-space:nowrap}
 .nft-note{text-align:center;font-size:8px;letter-spacing:1.2px;color:#737987;margin:34px 0 0}
@@ -380,6 +380,7 @@ a.ep-row.is-live .ep-num{color:var(--green)}
 .nft-modal-close:focus-visible,.nft-3d:focus-visible,.nft-modal model-viewer:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .nft-modal-stage{position:relative;height:min(62vh,520px)}
 .nft-modal-stage model-viewer{width:100%;height:100%;background:radial-gradient(circle at 50% 40%,#1a2233,#0b0e16 70%);--poster-color:transparent}
+.nft-modal-stage model-viewer[hidden]{display:none}
 .nft-modal-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-size:9px;letter-spacing:1.4px;color:#8b90a0;pointer-events:none;z-index:1}
 .nft-modal-status[hidden]{display:none}
 .nft-modal-hint{margin:0;padding:10px;text-align:center;font-size:8px;letter-spacing:1.2px;color:#737987;border-top:1px solid var(--line)}
@@ -469,3 +470,11 @@ footer .brand-mark{width:38px;height:38px}
 
 #game-ai-world-owl .game-cover { aspect-ratio: 1376 / 768; height: auto; min-height: 0; }
 #game-ai-world-owl .game-cover img { object-fit: contain; }
+
+.nft-collection + .nft-collection { margin-top: clamp(42px, 6vw, 84px); }
+.nft-collection > h3 { margin: 0 0 22px; text-align: center; font: 800 clamp(24px, 3vw, 36px) 'Barlow Condensed', sans-serif; letter-spacing: .06em; }
+.nft-collection--operator .nft-frame { aspect-ratio: 896 / 1200; }
+.nft-collection--operator .nft-frame img { object-fit: contain; }
+@media (min-width: 1051px) {
+  .nft-collection--operator .nft-grid { max-width: 1120px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+}

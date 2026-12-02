@@ -3,7 +3,7 @@ import { initWallet } from "./wallet";
 import "./style.css";
 import "./comic-reader.css";
 import { GAMES, STATUS_LABEL, safeUrl, type Game } from "./games";
-import { NFTS } from "./nfts";
+import { NFT_COLLECTIONS } from "./nfts";
 import { spotlightMarkup, initSpotlight } from "./spotlight";
 import { initNftCards } from "./nftFx";
 import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT, TOKEN_SYMBOL } from "./config";
@@ -313,13 +313,18 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       <section class="nft-section" id="nfts">
         <div class="nft-bg" style="background-image:url(${img("banner-glow.webp")})"></div>
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE GENESIS COLLECTION</h2></div><div class="section-note">SUPREME ENTITIES &amp; OPERATORS</div></div>
-        <div class="nft-grid">
-          ${NFTS.map((n) => `<article class="nft-card${n.accent ? " nft-" + n.accent : ""}" id="nft-${esc(n.id)}">
-            <div class="nft-frame" data-tilt><img src="${img(n.image)}" alt="${esc(n.alt)}" loading="lazy" decoding="async" width="1084" height="1451" /><span class="nft-glare" aria-hidden="true"></span></div>
-            <div class="nft-info"><div><div class="game-kicker">${esc(n.kicker)}</div><h3>${esc(n.name)}</h3><small>${esc(n.role)}</small></div><span class="nft-price">${esc(n.price)}</span></div>
+        ${NFT_COLLECTIONS.map(({ id, label, cards }) => `<section class="nft-collection nft-collection--${id}" aria-labelledby="nft-collection-${id}">
+          <h3 id="nft-collection-${id}">${esc(label)}</h3>
+          <div class="nft-grid">
+          ${cards.map((n) => {
+            const [width, height] = n.imageSize ?? [1084, 1451];
+            return `<article class="nft-card${n.accent ? " nft-" + n.accent : ""}" id="nft-${esc(n.id)}">
+            <div class="nft-frame" data-tilt><img src="${img(n.image)}" alt="${esc(n.alt)}" loading="lazy" decoding="async" width="${width}" height="${height}" /><span class="nft-glare" aria-hidden="true"></span></div>
+            <div class="nft-info"><div><div class="game-kicker">${esc(n.kicker)}</div><h4>${esc(n.name)}</h4><small>${esc(n.role)}</small></div>${n.price ? `<span class="nft-price">${esc(n.price)}</span>` : ""}</div>
             <div class="nft-actions"><button class="button button-primary nft-3d" type="button" data-3d="${esc(n.id)}">VIEW IN 3D <span>◆</span></button><a class="button button-ghost nft-bio" href="#lore" data-bio="${esc(n.id)}">READ BIO <span>→</span></a></div>
-          </article>`).join("")}
-        </div>
+          </article>`; }).join("")}
+          </div>
+        </section>`).join("")}
         <p class="nft-note">CONCEPT ART // PREVIEW ONLY // MINTING IS NOT LIVE</p>
       </section>
 

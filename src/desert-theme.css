@@ -295,7 +295,7 @@ footer { color: #69553c; border-top: 1px solid #cdbb9c; background: rgba(235,226
 .nft-card { background: rgba(249,244,234,.96); }
 .nft-card:hover { border-color: #ae8955; box-shadow: 0 14px 34px rgba(91,68,39,.14); }
 .nft-frame { background: #e6dac6; border: 1px solid #d0bea0; }
-.nft-info h3 { color: #4a3927; }
+.nft-info h4 { color: #4a3927; }
 .nft-info small, .nft-note { color: #86745a; }
 .nft-price { color: #8c6337; border-color: #c4aa81; background: #f6eddd; }
 .nft-gold { border-color: #b18b55; box-shadow: 0 7px 22px rgba(143,104,54,.10); }

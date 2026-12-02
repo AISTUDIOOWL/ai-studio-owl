@@ -312,7 +312,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 
       <section class="nft-section" id="nfts">
         <div class="nft-bg" style="background-image:url(${img("banner-glow.webp")})"></div>
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE <span>DIVINE</span> CARDS</h2></div><div class="section-note">TWO CARDS.<br/>ONE GRID.</div></div>
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE GENESIS COLLECTION</h2></div><div class="section-note">SUPREME ENTITIES &amp; OPERATORS</div></div>
         <div class="nft-grid">
           ${NFTS.map((n) => `<article class="nft-card${n.accent ? " nft-" + n.accent : ""}" id="nft-${esc(n.id)}">
             <div class="nft-frame" data-tilt><img src="${img(n.image)}" alt="${esc(n.alt)}" loading="lazy" decoding="async" width="1084" height="1451" /><span class="nft-glare" aria-hidden="true"></span></div>

@@ -22,6 +22,7 @@ interface Slide {
   text: string;
   image?: string;
   poster?: string;
+  widePoster?: boolean;
   pos?: string;
   alt?: string;
   game?: string;
@@ -48,7 +49,8 @@ const SLIDES: Slide[] = [
     kicker: "FLAGSHIP PROJECT // ACTION RPG",
     title: "AI WORLD OWL",
     text: "Follow Orion's journey. Our new fantasy action RPG is in development.",
-    poster: "ai-world-owl-coming-soon.svg",
+    poster: "ai-world-owl-coming-soon.webp",
+    widePoster: true,
     href: "#games",
     cta: "DISCOVER AI WORLD OWL",
   },
@@ -104,12 +106,12 @@ export function spotlightMarkup(): string {
     const { href, newTab, locked } = linkFor(s);
     const first = i === 0;
     return `
-    <article class="sp-slide${first ? " is-active is-brand-banner" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}"${first ? "" : " inert"}>
+    <article class="sp-slide${first ? " is-active is-brand-banner" : ""}${s.widePoster ? " has-wide-poster" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}"${first ? "" : " inert"}>
       ${s.image
         ? `<div class="sp-bg"><img src="${esc(asset(s.image))}" alt="${esc(s.alt ?? "")}" width="${s.alt ? 1584 : 1920}" height="${s.alt ? 672 : 1080}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${s.pos ? ` style="object-position:${esc(s.pos)}"` : ""} /></div>`
         : `<div class="sp-bg is-css" aria-hidden="true"><i></i></div>`}
       <div class="sp-shade"></div>
-      ${s.poster ? `<div class="sp-poster"><img src="${esc(asset(s.poster))}" alt="${esc(s.title)} cover" loading="lazy" decoding="async" /></div>` : ""}
+      ${s.poster ? `<div class="sp-poster"><img src="${esc(asset(s.poster))}" alt="${esc(s.title)} cover"${s.widePoster ? ' width="1376" height="768"' : ""} loading="lazy" decoding="async" /></div>` : ""}
       <div class="sp-content">
         <span class="sp-tag"><i></i>${locked ? "COMING SOON" : esc(s.tag)}</span>
         <div class="sp-kicker">${esc(s.kicker)}</div>

@@ -466,3 +466,6 @@ footer .brand-mark{width:38px;height:38px}
 @media(max-width:950px){.topbar{gap:12px}.nav-links{gap:14px}.language-switch button{width:27px;height:25px}}
 @media(max-width:700px){.topbar{gap:10px}.language-switch{margin-left:auto}.language-switch button{width:28px;height:27px}.wallet-btn{padding:0 8px}.brand-mark{width:36px;height:36px}.brand-type{font-size:14px}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category-card{min-height:190px;padding:18px}.category-card strong{font-size:18px}.ai-categories{padding:58px 5%}.aso-section{padding:60px 5%}.aso-card{padding:22px 18px}.aso-status{font-size:7px;padding:7px 8px}.aso-facts b{font-size:15px}}
 @media(max-width:420px){.brand{gap:7px}.brand-mark{width:31px;height:31px}.brand-type{font-size:12px;letter-spacing:.8px}.brand-type small{font-size:6px;margin-top:5px}.language-switch{gap:3px}.language-switch button{width:25px;height:24px;font-size:14px}.wallet-btn{font-size:7px;min-width:0}.category-grid{grid-template-columns:1fr}.category-card{min-height:160px}}
+
+#game-ai-world-owl .game-cover { aspect-ratio: 1376 / 768; height: auto; min-height: 0; }
+#game-ai-world-owl .game-cover img { object-fit: contain; }

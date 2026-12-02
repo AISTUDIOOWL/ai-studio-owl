@@ -3,6 +3,25 @@ import { track } from "./analytics";
 
 const modelUrl = (file: string) => `${import.meta.env.BASE_URL}models/${file}`;
 
+async function downloadModel(file: string, signal: AbortSignal): Promise<Blob> {
+  const response = await fetch(modelUrl(file), { signal });
+  if (!response.ok) throw new Error(`Model download failed (${response.status})`);
+
+  const model = await response.blob();
+  if (model.size < 20) throw new Error("Incomplete GLB");
+  const header = new DataView(await model.slice(0, 20).arrayBuffer());
+  const magic = 0x46546c67; // glTF
+  const jsonChunk = 0x4e4f534a; // JSON
+  if (
+    header.getUint32(0, true) !== magic ||
+    header.getUint32(4, true) !== 2 ||
+    header.getUint32(8, true) !== model.size ||
+    header.getUint32(12, true) > model.size - 20 ||
+    header.getUint32(16, true) !== jsonChunk
+  ) throw new Error("Invalid GLB header");
+  return model;
+}
+
 /** Pointer tilt + foil glare on the NFT cards. Only for fine pointers and when the visitor has not asked for less motion. */
 function initTilt(): void {
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -56,23 +75,37 @@ function initViewer(): void {
   const closeBtn = overlay.querySelector<HTMLButtonElement>(".nft-modal-close")!;
   let opener: HTMLElement | null = null;
   let session = 0;
+  let download: AbortController | undefined;
   let releaseModel: (() => void) | undefined;
+
+  function cancelPendingModel(): void {
+    download?.abort();
+    download = undefined;
+    releaseModel?.();
+    releaseModel = undefined;
+  }
+
+  function showError(): void {
+    status.hidden = false;
+    status.textContent = "COULD NOT LOAD THE 3D MODEL.";
+  }
 
   function close(): void {
     session++;
     overlay.hidden = true;
     document.body.classList.remove("nft-modal-open");
-    releaseModel?.();
-    releaseModel = undefined;
+    cancelPendingModel();
     opener?.focus();
+    opener = null;
   }
 
   async function open(id: string, from: HTMLElement): Promise<void> {
     const nft = NFTS.find((n) => n.id === id);
     if (!nft) return;
     const request = ++session;
-    releaseModel?.();
-    releaseModel = undefined;
+    cancelPendingModel();
+    const controller = new AbortController();
+    download = controller;
     opener = from;
     title.textContent = nft.name;
     status.hidden = false;
@@ -82,10 +115,11 @@ function initViewer(): void {
     closeBtn.focus();
     track("NFT 3D View", { card: nft.id });
     try {
-      await loadViewer();
+      const [model] = await Promise.all([downloadModel(nft.model, controller.signal), loadViewer()]);
       if (request !== session) return;
       const mv = document.createElement("model-viewer");
-      mv.setAttribute("src", modelUrl(nft.model));
+      const source = URL.createObjectURL(model);
+      mv.setAttribute("src", source);
       mv.setAttribute("alt", `3D model of ${nft.name}`);
       mv.setAttribute("loading", "eager");
       mv.setAttribute("camera-controls", "");
@@ -93,20 +127,29 @@ function initViewer(): void {
       mv.setAttribute("shadow-intensity", "1");
       mv.setAttribute("exposure", "1.1");
       let finished = false;
+      function dispose(): void {
+        mv.remove();
+        URL.revokeObjectURL(source);
+      }
       function finish(failed: boolean): void {
         finished = true;
         if (request !== session) {
-          mv.remove();
+          dispose();
           return;
         }
-        status.hidden = !failed;
-        if (failed) status.textContent = "COULD NOT LOAD THE 3D MODEL.";
+        if (failed) {
+          dispose();
+          releaseModel = undefined;
+          showError();
+        } else {
+          status.hidden = true;
+        }
       }
       mv.addEventListener("load", () => finish(false), { once: true });
       mv.addEventListener("error", () => finish(true), { once: true });
       releaseModel = () => {
         if (finished) {
-          mv.remove();
+          dispose();
         } else {
           // Let the loader settle before disconnecting so its decoded model is released.
           mv.hidden = true;
@@ -115,9 +158,10 @@ function initViewer(): void {
       };
       stage.appendChild(mv);
     } catch {
-      if (request !== session) return;
-      status.hidden = false;
-      status.textContent = "COULD NOT LOAD THE 3D MODEL.";
+      controller.abort();
+      if (request === session) showError();
+    } finally {
+      if (download === controller) download = undefined;
     }
   }
 

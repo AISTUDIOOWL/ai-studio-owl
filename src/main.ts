@@ -43,8 +43,8 @@ function artFor(game: Game): string {
   if (game.cover) {
     return `
   <div class="game-art game-cover">
-    <img src="${img(game.cover)}" alt="${esc(game.title)} cover art" loading="lazy" decoding="async"${game.coverPos ? ` style="object-position:${esc(game.coverPos)}"` : ""} />
-    <div class="game-art-tag">${esc(STATUS_LABEL[game.status])}</div>
+    <img src="${img(game.cover)}" alt="" loading="lazy" decoding="async"${game.coverPos ? ` style="object-position:${esc(game.coverPos)}"` : ""} />
+    ${game.status === "alpha" ? "" : `<div class="game-art-tag">${esc(STATUS_LABEL[game.status])}</div>`}
   </div>`;
   }
   return slitherArt;
@@ -120,7 +120,7 @@ function actionFor(game: Game): string {
   if (!href) {
     return `<span class="button button-ghost launch-btn is-disabled" role="link" aria-disabled="true">COMING SOON</span>`;
   }
-  return `<a class="button button-primary launch-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-play="${esc(game.id)}">PLAY ${esc(game.title)} <span>↗</span></a>`;
+  return `<a class="button button-primary launch-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-play="${esc(game.id)}">${game.status === "alpha" ? "PLAY ALPHA" : `PLAY ${esc(game.title)}`} <span aria-hidden="true">↗</span></a>`;
 }
 
 function gameCard(game: Game): string {
@@ -148,7 +148,7 @@ function renderGames(): void {
 }
 
 /** The newest game that already has a public link: used by the hero button and the top bar. */
-const featured = [...GAMES].reverse().find((g) => g.home && safeUrl(g.url));
+const featured = [...GAMES].reverse().find((g) => g.home && g.status !== "alpha" && safeUrl(g.url));
 const featuredHref = featured ? safeUrl(featured.url) : null;
 
 const announceLink = featured && featuredHref
@@ -286,7 +286,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE AI UNIVERSE</div><h2>ONE PLATFORM. <span>MANY WORLDS.</span></h2></div><div class="section-note">DISCOVER WHAT'S NEXT<br/>ACROSS THE AI ECOSYSTEM</div></div>
         <p class="ai-intro">Explore the growing universe of AI STUDIO OWL — from games and short-form storytelling to virtual creators, internet culture, crypto and useful AI tools.</p>
         <div class="category-grid">
-          <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>AI WORLD OWL — ACTION RPG IN DEVELOPMENT.</p><em>COMING SOON ↗</em></a>
+          <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>AI WORLD OWL / OWL GRIDBREAKERS</p><em>PLAY ALPHA <span aria-hidden="true">↗</span></em></a>
           <article class="category-card"><span class="category-icon">📱</span><strong>TIKTOK SERIES</strong><p>SHORT EPISODES, ORIGINAL STORIES AND VERTICAL ENTERTAINMENT.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">🎬</span><strong>AI VIDEOS &amp; MEMES</strong><p>GENERATIVE CLIPS, INTERNET HUMOR AND CREATIVE EXPERIMENTS.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">✨</span><strong>AI INFLUENCERS</strong><p>VIRTUAL PERSONALITIES, DIGITAL AVATARS AND CREATOR WORLDS.</p><em>COMING SOON</em></article>
@@ -305,7 +305,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       </section>
 
       <section class="section games-section" id="games">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> FLAGSHIP PROJECT</div><h2>AI WORLD <span>OWL</span></h2></div><div class="section-note">IN DEVELOPMENT.<br/>COMING SOON.</div></div>
+        <div class="section-heading"><div><h2>GAMES</h2></div></div>
         <div class="games-list" id="gamesList"></div>
         
       </section>

@@ -478,3 +478,24 @@ footer .brand-mark{width:38px;height:38px}
 @media (min-width: 1051px) {
   .nft-collection--operator .nft-grid { max-width: 1120px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 }
+
+.games-section .game-card:has(.is-alpha) {
+  border-color: #534879;
+  background: linear-gradient(125deg, #181827, #10121a 68%);
+}
+.games-section .game-cover:has(+ .game-info .is-alpha) {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+.games-section .is-alpha {
+  color: #e1d9ff;
+  border-color: #7f6caf;
+  white-space: normal;
+  line-height: 1.4;
+}
+.games-section .is-alpha i { flex: 0 0 5px; }
+.games-section .game-card:has(.is-alpha) .game-meta { margin-top: auto; }
+.games-section .game-card:has(.is-alpha) .launch-btn { min-height: 44px; }
+@media (max-width: 420px) {
+  .games-section .game-card:has(.is-alpha) .game-info-top { flex-wrap: wrap; }
+}

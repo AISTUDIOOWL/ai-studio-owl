@@ -1,4 +1,4 @@
-export type GameStatus = "experiment" | "prototype" | "live" | "soon";
+export type GameStatus = "experiment" | "alpha" | "prototype" | "live" | "soon";
 /** 'external' opens another site in a new tab. 'local' is playable on this page. */
 export type GameKind = "external" | "local";
 
@@ -27,6 +27,7 @@ export interface Game {
 
 export const STATUS_LABEL: Record<GameStatus, string> = {
   experiment: "EXPERIMENT",
+  alpha: "PROTOTYPE — ALPHA TEST",
   prototype: "PROTOTYPE",
   live: "LIVE",
   soon: "COMING SOON",
@@ -52,16 +53,29 @@ export const BOMBER_IDLE_URL = "/bomber-idle/";
 const ALL_GAMES: Game[] = [
   {
     id: "ai-world-owl",
-    open: false,
+    open: true,
     kicker: "FLAGSHIP PROJECT // ACTION RPG",
     title: "AI WORLD OWL",
-    summary: "A fantasy action RPG in development. Follow Orion's journey through the world of AI WORLD OWL.",
-    status: "soon",
+    summary: "Explore a fantasy world in the AI STUDIO OWL action RPG prototype.",
+    status: "alpha",
     kind: "external",
-    url: "",
-    cover: "ai-world-owl-coming-soon.webp",
+    url: "https://ai-world-owl.vercel.app/",
+    cover: "games/ai-world-owl.webp",
     home: true,
-    meta: ["ACTION RPG", "IN DEVELOPMENT"],
+    meta: ["ACTION RPG"],
+  },
+  {
+    id: "owl-gridbreakers",
+    open: true,
+    kicker: "TACTICAL IDLE RPG",
+    title: "OWL GRIDBREAKERS",
+    summary: "Assemble your party and take on tactical battles across the Grid.",
+    status: "alpha",
+    kind: "external",
+    url: "https://owl-gridbreakers.vercel.app/",
+    cover: "games/owl-gridbreakers.webp",
+    home: true,
+    meta: ["IDLE RPG"],
   },
 ];
 

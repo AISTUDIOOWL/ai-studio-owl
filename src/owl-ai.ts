@@ -64,7 +64,8 @@ export function initOwlAi(): void {
   fab.setAttribute("aria-controls", "owlAiPanel");
   const emblem = (cls: string): HTMLImageElement => {
     const img = el("img", cls);
-    img.src = `${import.meta.env.BASE_URL}images/logo-badge.webp`; // official AI STUDIO OWL emblem (already used by the site brand)
+    img.addEventListener("error", () => { img.src = `${import.meta.env.BASE_URL}images/logo-badge.webp`; }, { once: true });
+    img.src = `${import.meta.env.BASE_URL}images/owl-ai-logo.webp`; // dedicated OWL_AI identity
     img.alt = "";
     img.decoding = "async";
     img.width = 256; img.height = 256;

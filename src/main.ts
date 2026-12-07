@@ -5,7 +5,7 @@ import "./comic-reader.css";
 import { GAMES, STATUS_LABEL, safeUrl, type Game } from "./games";
 import { NFT_COLLECTIONS } from "./nfts";
 import { spotlightMarkup, initSpotlight } from "./spotlight";
-import { aeonHologramMarkup, initGenesisScenes } from "./genesisPortal";
+import { initGenesisScenes } from "./genesisPortal";
 import { initNftCards } from "./nftFx";
 import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT, TOKEN_SYMBOL } from "./config";
 import { FAQ, NEWS } from "./content";
@@ -64,7 +64,6 @@ function renderLore(): void {
       <h3>${esc(PROLOGUE.title)}</h3>
       <div class="lore-text">${PROLOGUE.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
     </div>
-    ${aeonHologramMarkup()}
     <div class="dossier" id="dossier" aria-live="polite"></div>
     <div class="roster" role="tablist" aria-label="Characters of ${esc(UNIVERSE)}">
       ${groups.map((g) => `<div class="roster-group"><div class="roster-label">${esc(GROUP_LABEL[g])}</div><div class="roster-row">${CHARACTERS.filter((c) => c.group === g).map((c) => `<button class="roster-btn" role="tab" id="tab-${esc(c.id)}" data-char="${esc(c.id)}" aria-selected="false" aria-controls="dossier" style="--accent:${esc(c.accent)}"><img src="${img(c.thumb)}" alt="" width="120" height="150" loading="lazy" decoding="async" /><span>${esc(c.name)}</span></button>`).join("")}</div></div>`).join("")}

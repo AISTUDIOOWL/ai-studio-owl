@@ -15,6 +15,7 @@ import { initOwlAi } from "./owl-ai";
 import { initOwlAiRoadmap } from "./owl-ai-roadmap";
 import "./owl-ai.css";
 import "./neon-theme.css";
+import { owlTwinsMarkup } from "./owl-twins";
 
 /** Images live in /public/images and respect the Vite base path. */
 const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
@@ -236,11 +237,13 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>AI WORLD OWL / OWL GRIDBREAKERS</p><em>PLAY ALPHA <span aria-hidden="true">↗</span></em></a>
           <article class="category-card"><span class="category-icon">📱</span><strong>TIKTOK SERIES</strong><p>SHORT EPISODES, ORIGINAL STORIES AND VERTICAL ENTERTAINMENT.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">🎬</span><strong>AI VIDEOS &amp; MEMES</strong><p>GENERATIVE CLIPS, INTERNET HUMOR AND CREATIVE EXPERIMENTS.</p><em>COMING SOON</em></article>
-          <article class="category-card"><span class="category-icon">✨</span><strong>AI INFLUENCERS</strong><p>VIRTUAL PERSONALITIES, DIGITAL AVATARS AND CREATOR WORLDS.</p><em>COMING SOON</em></article>
+          <a class="category-card is-live" href="#ai-influencers"><span class="category-icon">✨</span><strong>AI INFLUENCERS</strong><p>VIRTUAL PERSONALITIES, DIGITAL AVATARS AND CREATOR WORLDS.</p><em>MEET THE OWL TWINS <span aria-hidden="true">↗</span></em></a>
           <article class="category-card"><span class="category-icon">₿</span><strong>CRYPTO &amp; BLOCKCHAIN</strong><p>AI, DIGITAL ASSETS AND EMERGING BLOCKCHAIN CULTURE.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">🧠</span><strong>AI TOOLS &amp; TECHNOLOGY</strong><p>DISCOVER USEFUL SYSTEMS, CREATIVE WORKFLOWS AND NEW AI TECHNOLOGY.</p><em>COMING SOON</em></article>
         </div>
       </section>
+
+      ${owlTwinsMarkup()}
 
       ${trailerSection}
 

@@ -1,6 +1,5 @@
 import "./spotlight.css";
 import { GAMES, safeUrl } from "./games";
-import { welcomeEmblemMarkup } from "./genesisPortal";
 
 /**
  * SPOTLIGHT: the rotating banner at the top of the home page.
@@ -87,6 +86,22 @@ const DURATION = 7000; // ms per slide
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const asset = (file: string) => (file.startsWith("/") ? file : `${import.meta.env.BASE_URL}images/${file}`);
+
+/** Lightweight 2D welcome scene; no model-viewer, GLB, or WebGL initialization. */
+function welcomeEmblemMarkup(): string {
+  const sparks = Array.from({ length: 18 }, (_, i) =>
+    `<i style="--x:${(i * 37 + 9) % 100}%;--y:${(i * 53 + 17) % 100}%;--delay:${i * -.47}s"></i>`).join("");
+  return `<div class="owl-welcome-art" aria-hidden="true">
+    <div class="owl-welcome-grid"></div>
+    <div class="owl-welcome-aura"></div>
+    <div class="owl-welcome-orbit owl-welcome-orbit-outer"></div>
+    <div class="owl-welcome-orbit owl-welcome-orbit-inner"></div>
+    <div class="owl-welcome-orbit owl-welcome-orbit-dashed"></div>
+    <div class="owl-welcome-sparks">${sparks}</div>
+    <div class="owl-welcome-emblem"><img src="${esc(asset("logo-badge.webp"))}" alt="" width="480" height="480" fetchpriority="high" decoding="async"></div>
+    <div class="owl-welcome-sweep"></div>
+  </div>`;
+}
 
 function linkFor(s: Slide): { href: string; newTab: boolean; locked: boolean } {
   if (s.game) {

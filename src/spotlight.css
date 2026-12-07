@@ -129,3 +129,61 @@
   .has-wide-poster .sp-content { max-width: 84%; bottom: 74px; }
   .has-wide-poster .sp-title { font-size: clamp(30px, 8vw, 50px); }
 }
+
+/* Welcome: original brand emblem in a lightweight animated 2D composition. */
+.sp-slide.is-owl-welcome {
+  --welcome-gold:#f2d29e;
+  --welcome-cyan:#55e9f5;
+  --welcome-violet:#a88aff;
+  background:radial-gradient(ellipse at 73% 48%,#242335 0%,#11131d 32%,#080a0e 70%);
+}
+[data-theme="desert"] .sp-slide.is-owl-welcome { --welcome-gold:#ffd18b; background:radial-gradient(ellipse at 73% 48%,#523b24,#21160f 42%,#120e0c 76%); }
+.is-owl-welcome .sp-content { bottom:clamp(84px,15%,145px); max-width:min(48%,650px); }
+.is-owl-welcome .sp-kicker { color:var(--welcome-gold); letter-spacing:.24em; font-size:clamp(10px,1vw,15px); }
+.is-owl-welcome .sp-title { color:#fff8ec; font-size:clamp(48px,6.25vw,100px); line-height:.95; letter-spacing:-.035em; text-shadow:0 0 40px #f2d29e18; }
+.is-owl-welcome .sp-text { color:#e7ddcc; font-size:clamp(15px,1.45vw,24px); line-height:1.4; }
+.is-owl-welcome a.button-primary { min-height:44px; color:#241709; background:var(--welcome-gold); border-color:var(--welcome-gold); letter-spacing:.08em; }
+.owl-welcome-art { position:absolute; inset:5% 5% 12% 45%; pointer-events:none; isolation:isolate; display:grid; place-items:center; }
+.owl-welcome-grid { position:absolute; inset:-8%; background-image:linear-gradient(#8fa9bf14 1px,transparent 1px),linear-gradient(90deg,#8fa9bf14 1px,transparent 1px); background-size:42px 42px; mask-image:radial-gradient(ellipse,#000 12%,transparent 72%); opacity:.7; }
+.owl-welcome-aura { position:absolute; width:94%; aspect-ratio:1; max-height:100%; border-radius:50%; background:radial-gradient(ellipse at 39% 42%,#55e9f523,transparent 45%),radial-gradient(ellipse at 64% 56%,#a88aff30,transparent 48%),radial-gradient(ellipse,#efbd672a,transparent 68%); }
+.owl-welcome-orbit { position:absolute; aspect-ratio:1; width:min(80%,480px); max-height:90%; border-radius:50%; border:1px solid #f2d29e35; }
+.owl-welcome-orbit-outer { border-top:2px solid var(--welcome-gold); border-right:2px solid transparent; transform:rotate(-30deg); box-shadow:0 0 24px #f2d29e10; }
+.owl-welcome-orbit-inner { width:min(66%,400px); max-height:76%; border-left:2px solid var(--welcome-cyan); border-bottom:2px solid var(--welcome-violet); border-top-color:transparent; transform:rotate(25deg); }
+.owl-welcome-orbit-dashed { width:min(91%,540px); max-height:100%; border-style:dashed; border-color:#b1d5ff2e; }
+.owl-welcome-emblem { position:relative; z-index:2; width:min(55%,320px); max-height:68%; aspect-ratio:1; display:grid; place-items:center; }
+.owl-welcome-emblem img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 12px 22px #0008) drop-shadow(0 0 14px #f2d29e25); }
+.owl-welcome-sparks { position:absolute; inset:7%; }
+.owl-welcome-sparks i { position:absolute; left:var(--x); top:var(--y); width:3px; height:3px; border-radius:50%; background:var(--welcome-gold); opacity:.42; }
+.owl-welcome-sparks i:nth-child(3n) { background:var(--welcome-cyan); }
+.owl-welcome-sweep { position:absolute; z-index:1; width:74%; height:1px; background:linear-gradient(90deg,transparent,#55e9f560,transparent); opacity:0; }
+.sp-slide.is-active .owl-welcome-orbit-outer { animation:owl-orbit 28s linear infinite; }
+.sp-slide.is-active .owl-welcome-orbit-inner { animation:owl-orbit 21s linear infinite reverse; }
+.sp-slide.is-active .owl-welcome-orbit-dashed { animation:owl-orbit 55s linear infinite; }
+.sp-slide.is-active .owl-welcome-emblem { animation:owl-float 5s ease-in-out infinite; }
+.sp-slide.is-active .owl-welcome-aura { animation:owl-breathe 6s ease-in-out infinite; }
+.sp-slide.is-active .owl-welcome-sparks i { animation:owl-spark 5s ease-in-out var(--delay) infinite alternate; }
+.sp-slide.is-active .owl-welcome-sweep { animation:owl-scan 7s ease-in-out infinite; }
+@keyframes owl-orbit { to { transform:rotate(360deg); } }
+@keyframes owl-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-12px); } }
+@keyframes owl-breathe { 0%,100% { opacity:.65; transform:scale(.97); } 50% { opacity:1; transform:scale(1.04); } }
+@keyframes owl-spark { to { transform:translate(8px,-12px); opacity:.9; } }
+@keyframes owl-scan { 0%,100% { transform:translateY(-95px); opacity:0; } 20%,70% { opacity:.7; } 85% { transform:translateY(95px); opacity:0; } }
+.language-switch .language-flag { opacity:.9; overflow:hidden; }
+.language-switch .language-flag svg { display:block; width:21px; height:14px; border-radius:1px; box-shadow:0 0 0 1px #ffffff24; }
+.language-switch .language-flag.is-active { opacity:1; }
+@media(max-width:900px) {
+  .sp-slide.is-owl-welcome { display:grid; grid-template-rows:minmax(0,1fr) auto; padding:12px 7% 66px; }
+  .owl-welcome-art { position:relative; inset:auto; min-height:0; }
+  .owl-welcome-orbit { width:auto; height:90%; max-width:90%; }
+  .owl-welcome-orbit-inner { height:75%; }
+  .owl-welcome-orbit-dashed { height:99%; }
+  .owl-welcome-emblem { width:auto; height:65%; max-width:55%; }
+  .is-owl-welcome .sp-content { position:relative; inset:auto; max-width:none; text-align:center; }
+  .is-owl-welcome .sp-kicker { margin-top:0; }
+  .is-owl-welcome .sp-title { font-size:clamp(36px,9vw,68px); }
+  .is-owl-welcome .sp-text { margin:12px auto 0; }
+  .is-owl-welcome .sp-cta { margin-top:14px; }
+  .sp-viewport:has(.is-owl-welcome.is-active) { height:clamp(440px,72svh,620px); }
+}
+@media(max-width:420px) { .language-switch .language-flag svg { width:18px; height:12px; } }
+@media(prefers-reduced-motion:reduce) { .sp-slide.is-active .owl-welcome-art * { animation:none!important; } }

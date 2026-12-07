@@ -34,19 +34,6 @@ export const STATUS_LABEL: Record<GameStatus, string> = {
 };
 
 /**
- * Paste the public address of the Slither.Idle site here (https only),
- * for example "https://slitheridle.example.com".
- * While it is empty, the card shows "LINK COMING SOON" instead of a play button.
- */
-export const SLITHER_IDLE_URL = "/slither-idle/";
-
-/** OWL: Gridbreakers, hosted on this same site (files live in public/gridbreakers/). The old /rpg.html redirects here. */
-export const GRIDBREAKERS_URL = "/gridbreakers/index.html";
-
-/** Bomber Idle, hosted on this same site (files live in public/bomber-idle/). */
-export const BOMBER_IDLE_URL = "/bomber-idle/";
-
-/**
  * Every game on the platform is one entry in this list.
  * To launch a new game: add an object here, and (for artwork) a case in artFor() in main.ts.
  */
@@ -85,7 +72,7 @@ export const GAMES: Game[] = ALL_GAMES.map((game) => (game.open ? game : { ...ga
 /** Returns a safe https address or same-site path, or null when the link is empty or invalid. */
 export function safeUrl(raw: string): string | null {
   if (!raw) return null;
-  if (/^\/[^/\\]/.test(raw)) return raw; // same-site path such as "/gridbreakers/"
+  if (/^\/[^/\\]/.test(raw)) return raw; // same-site path such as "/trailer/"
   try {
     const parsed = new URL(raw);
     return parsed.protocol === "https:" ? parsed.href : null;

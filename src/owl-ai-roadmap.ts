@@ -165,6 +165,32 @@ const LABELS: Record<string, UiLabels> = {
   }
 };
 
+// The visual groups are editorial summaries of existing source phases, not new commitments.
+const NEXUS_GROUPS = [
+  { id: "genesis", phases: ["foundation"], names: ["Genesis", "Gênese", "Génesis"], icon: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><rect x="10" y="10" width="4" height="4"/>' },
+  { id: "neural", phases: ["server-architecture", "reasoning-creative"], names: ["Neural core", "Núcleo neural", "Núcleo neural"], icon: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="16" r="2.5"/><circle cx="19" cy="16" r="2.5"/><circle cx="12" cy="20" r="2"/><path d="m10.5 7-4 7m7-7 4 7M7.5 16h9m-9 2 3 2m3 0 3-2"/>' },
+  { id: "knowledge", phases: ["game-knowledge"], names: ["Knowledge", "Conhecimento", "Conocimiento"], icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>' },
+  { id: "experience", phases: ["experience-quality"], names: ["Experience", "Experiência", "Experiencia"], icon: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M7 10l3 3 7-6"/>' },
+  { id: "ascension", phases: ["production-security", "release-maintenance"], names: ["Ascension", "Ascensão", "Ascensión"], icon: '<path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM8 12l3 3 5-6"/>' }
+];
+const NEXUS_UI = {
+  en: { details: "Explore milestones", all: "All milestones", model: "Model & technical details", history: "Update history", hint: "Select a core to explore", progress: "Evolution progress", extra: "More milestones", close: "Hide details" },
+  "pt-BR": { details: "Explorar marcos", all: "Todos os marcos", model: "Modelo e detalhes técnicos", history: "Histórico de atualizações", hint: "Selecione um núcleo para explorar", progress: "Progresso da evolução", extra: "Mais marcos", close: "Ocultar detalhes" },
+  es: { details: "Explorar hitos", all: "Todos los hitos", model: "Modelo y detalles técnicos", history: "Historial de actualizaciones", hint: "Selecciona un núcleo para explorar", progress: "Progreso de evolución", extra: "Más hitos", close: "Ocultar detalles" }
+};
+function nexusIcon(markup: string): SVGSVGElement {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("fill", "none");
+  icon.setAttribute("stroke", "currentColor");
+  icon.setAttribute("stroke-width", "1.5");
+  icon.setAttribute("stroke-linecap", "round");
+  icon.setAttribute("stroke-linejoin", "round");
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML = markup;
+  return icon;
+}
+
 function currentLanguage(): string {
   const language = (document.documentElement.lang || "pt-BR").toLowerCase();
   if (language.startsWith("es")) return "es";
@@ -226,7 +252,7 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   const existing = mount.querySelector<HTMLElement>(".oar-root");
   if (existing) existing.remove();
 
-  const root = el("section", "oar-root");
+  const root = el("section", "oar-root oar-nexus");
   root.setAttribute("aria-label", "OWL_AI development roadmap");
   mount.append(root);
 
@@ -238,17 +264,23 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   let intervalId: number | undefined;
   const lang = currentLanguage();
   const t = LABELS[lang] || LABELS["pt-BR"];
+  const ui = NEXUS_UI[lang as keyof typeof NEXUS_UI] || NEXUS_UI.en;
+  const languageIndex = lang === "pt-BR" ? 1 : lang === "es" ? 2 : 0;
+  let selectedCore: string | null = null;
+  let selectedPhaseIds: string[] | null = null;
+  let lastSnapshot = "";
+  const coreButtons = new Map<string, HTMLButtonElement>();
 
   const header = el("div", "oar-header");
   const headingGroup = el("div", "oar-heading-group");
   const eyebrow = el("div", "oar-eyebrow", t.eyebrow);
-  const title = el("h2", "oar-title", t.title);
+  const title = el("h2", "oar-title", "OWL_AI EVOLUTION");
   title.id = "owl-ai-roadmap-title";
   const intro = el("p", "oar-intro");
   const headerMeta = el("div", "oar-header-meta");
   const releasePill = el("span", "oar-pill oar-pill-release");
   const versionPill = el("span", "oar-pill oar-pill-version");
-  headingGroup.append(eyebrow, title, intro);
+  headingGroup.append(eyebrow, title);
   headerMeta.append(releasePill, versionPill);
   header.append(headingGroup, headerMeta);
 
@@ -261,14 +293,29 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   const modelStatus = el("span", "oar-model-status");
   modelInfo.append(modelLabel, modelName, modelRuntime);
   modelCard.append(modelIcon, modelInfo, modelStatus);
+  const modelDetails = el("details", "oar-nexus-disclosure");
+  const modelSummary = el("summary", "oar-nexus-summary", ui.model);
+  const modelNote = el("p", "oar-model-note");
+  modelDetails.append(modelSummary, intro, modelCard, modelNote);
 
   const progressCard = el("div", "oar-progress-card");
   const progressTop = el("div", "oar-progress-top");
-  const progressTitle = el("strong", "oar-progress-title", t.progress);
+  const progressTitle = el("strong", "oar-progress-title", ui.progress);
   const progressValue = el("strong", "oar-progress-value", "0%");
-  progressTop.append(progressTitle, progressValue);
+  const core = el("div", "oar-nexus-core");
+  const ring = el("div", "oar-nexus-ring");
+  const emblem = el("img", "oar-nexus-emblem");
+  emblem.src = `${import.meta.env.BASE_URL}images/logo-badge.webp`;
+  emblem.alt = "";
+  emblem.width = 112;
+  emblem.height = 112;
+  emblem.loading = "lazy";
+  ring.append(emblem);
+  core.append(ring, progressValue, progressTitle);
+  progressTop.append(core);
   const progressTrack = el("div", "oar-progress-track");
   progressTrack.setAttribute("role", "progressbar");
+  progressTrack.setAttribute("aria-label", ui.progress);
   progressTrack.setAttribute("aria-valuemin", "0");
   progressTrack.setAttribute("aria-valuemax", "100");
   const progressFill = el("div", "oar-progress-fill");
@@ -276,6 +323,21 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   const stats = el("div", "oar-stats");
   progressCard.append(progressTop, progressTrack, stats);
 
+  const nexus = el("div", "oar-nexus-map");
+  nexus.setAttribute("role", "group");
+  nexus.setAttribute("aria-label", ui.hint);
+  const hint = el("p", "oar-nexus-hint", ui.hint);
+  const detail = el("details", "oar-nexus-disclosure oar-nexus-milestones");
+  detail.id = "oar-nexus-milestones";
+  const detailSummary = el("summary", "oar-nexus-summary", ui.details);
+  const allCores = el("button", "oar-filter oar-nexus-all", ui.all);
+  allCores.type = "button";
+  allCores.addEventListener("click", () => {
+    selectedCore = null;
+    selectedPhaseIds = null;
+    updateCoreSelection();
+    renderPhases();
+  });
   const controls = el("div", "oar-controls");
   const filters = el("div", "oar-filters");
   filters.setAttribute("role", "group");
@@ -311,14 +373,14 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   const refreshButton = el("button", "oar-refresh", t.refresh);
   refreshButton.type = "button";
   refreshButton.addEventListener("click", () => { void loadData(); });
-  controls.append(filters, searchInput, refreshButton);
+  controls.append(allCores, filters, searchInput);
 
   const errorMessage = el("div", "oar-error");
   errorMessage.setAttribute("role", "status");
   errorMessage.hidden = true;
   const phasesContainer = el("div", "oar-phases");
-  const historySection = el("section", "oar-history");
-  const historyTitle = el("h3", "oar-history-title", t.history);
+  const historySection = el("details", "oar-history oar-nexus-disclosure");
+  const historyTitle = el("summary", "oar-nexus-summary", ui.history);
   const historyList = el("div", "oar-history-list");
   historySection.append(historyTitle, historyList);
   const footer = el("div", "oar-footer");
@@ -326,7 +388,75 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   const footerRefresh = el("span", "oar-footer-refresh", `${t.auto} 60 ${t.seconds}`);
   footer.append(footerSource, footerRefresh);
 
-  root.append(header, modelCard, progressCard, controls, errorMessage, phasesContainer, historySection, footer);
+  detail.append(detailSummary, controls, phasesContainer);
+  footer.append(refreshButton);
+  root.append(header, progressCard, nexus, hint, errorMessage, detail, modelDetails, historySection, footer);
+
+  function updateCoreSelection() {
+    for (const [id, button] of coreButtons) {
+      button.setAttribute("aria-pressed", String(id === selectedCore));
+    }
+    allCores.setAttribute("aria-pressed", String(selectedCore === null));
+    if (selectedCore === null) detailSummary.textContent = ui.details;
+  }
+
+  function renderNexus() {
+    if (!data) return;
+    const sourcePhases = data.phases;
+    const knownIds = new Set(NEXUS_GROUPS.flatMap(group => group.phases));
+    const groups = [...NEXUS_GROUPS];
+    const extra = sourcePhases.filter(phase => !knownIds.has(phase.id));
+    if (extra.length) groups.push({
+      id: "extra", phases: extra.map(phase => phase.id), names: [ui.extra, ui.extra, ui.extra],
+      icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>'
+    });
+    nexus.replaceChildren();
+    coreButtons.clear();
+    for (const group of groups) {
+      const phases = sourcePhases.filter(phase => group.phases.includes(phase.id));
+      if (!phases.length) continue;
+      const items = phases.flatMap(phase => phase.items);
+      const completed = items.filter(item => item.status === "completed").length;
+      const total = items.length;
+      const status: RoadmapStatus = total > 0 && completed === total ? "completed"
+        : items.some(item => item.status === "blocked") ? "blocked"
+        : completed > 0 || items.some(item => item.status === "in_progress") ? "in_progress" : "planned";
+      const button = el("button", `oar-nexus-node oar-nexus-${status}`);
+      button.type = "button";
+      button.setAttribute("aria-controls", detail.id);
+      button.setAttribute("aria-label", `${group.names[languageIndex]} · ${completed}/${total} · ${t.status[status]}`);
+      const medallion = el("span", "oar-nexus-node-icon");
+      medallion.append(nexusIcon(group.icon));
+      const name = el("strong", "oar-nexus-node-name", group.names[languageIndex]);
+      const count = el("span", "oar-nexus-node-count", `${completed}/${total} · ${t.status[status]}`);
+      const track = el("span", "oar-nexus-mini-track");
+      const fill = el("span", "oar-nexus-mini-fill");
+      fill.style.width = `${total ? completed / total * 100 : 0}%`;
+      track.append(fill);
+      button.append(medallion, name, count, track);
+      button.addEventListener("click", () => {
+        selectedCore = group.id;
+        selectedPhaseIds = group.phases;
+        activeFilter = "all";
+        searchTerm = "";
+        searchInput.value = "";
+        detail.open = true;
+        detailSummary.textContent = `${ui.details} · ${group.names[languageIndex]}`;
+        updateFilterButtons();
+        updateCoreSelection();
+        renderPhases();
+      });
+      coreButtons.set(group.id, button);
+      nexus.append(button);
+      if (selectedCore === group.id) selectedPhaseIds = group.phases;
+    }
+    if (selectedCore && !coreButtons.has(selectedCore)) {
+      selectedCore = null;
+      selectedPhaseIds = null;
+      detailSummary.textContent = ui.details;
+    }
+    updateCoreSelection();
+  }
 
   function updateFilterButtons() {
     for (const [id, button] of filterButtons) button.setAttribute("aria-pressed", String(id === activeFilter));
@@ -337,6 +467,7 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
     const counts = countTasks(data);
     const percent = counts.total ? Math.round((counts.completed / counts.total) * 100) : 0;
     progressValue.textContent = `${percent}%`;
+    ring.style.setProperty("--nexus-progress", `${percent}%`);
     progressFill.style.width = `${percent}%`;
     progressTrack.setAttribute("aria-valuenow", String(percent));
     stats.replaceChildren();
@@ -361,7 +492,8 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
     versionPill.textContent = `${t.version} v${data.roadmapVersion}`;
     modelName.textContent = data.currentModel.name;
     modelRuntime.textContent = `${data.currentModel.runtime} · ${data.currentModel.endpoint}`;
-    modelStatus.textContent = t.modelOnline;
+    modelStatus.textContent = data.currentModel.status === "verified-local" ? t.modelOnline : data.currentModel.status;
+    modelNote.textContent = data.currentModel.note || "";
     modelStatus.dataset.status = data.currentModel.status;
     const refreshSeconds = Math.min(300, Math.max(30, Number(data.refreshIntervalSeconds) || 60));
     footerRefresh.textContent = `${t.updated} ${formatDate(data.updatedAt, lang)} · ${t.auto} ${refreshSeconds} ${t.seconds}`;
@@ -374,12 +506,14 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   function renderPhases() {
     phasesContainer.replaceChildren();
     if (!data) return;
-    const filtered = data.phases.map((phase) => ({
+    const filtered = data.phases.filter(phase => !selectedPhaseIds || selectedPhaseIds.includes(phase.id)).map((phase) => ({
       ...phase,
       items: phase.items.filter((item) => {
         const statusMatch = activeFilter === "all" || item.status === activeFilter;
         const query = searchTerm.trim().toLocaleLowerCase();
-        const textMatch = !query || `${item.title} ${item.description} ${phase.title}`.toLocaleLowerCase().includes(query);
+        const locale = item.translations?.[lang as "en" | "es"];
+        const phaseLocale = phase.translations?.[lang as "en" | "es"];
+        const textMatch = !query || `${item.title} ${item.description} ${phase.title} ${locale?.title || ""} ${locale?.description || ""} ${phaseLocale?.title || ""}`.toLocaleLowerCase().includes(query);
         return statusMatch && textMatch;
       })
     })).filter((phase) => phase.items.length > 0);
@@ -447,17 +581,24 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
       const next = await response.json() as unknown;
       if (disposed) return;
       if (!validateData(next)) throw new Error("Invalid roadmap schema");
-      data = next;
       errorMessage.hidden = true;
+      const snapshot = JSON.stringify(next);
+      if (snapshot === lastSnapshot && data) return;
+      lastSnapshot = snapshot;
+      data = next;
       renderHeader();
       renderStats();
+      renderNexus();
       renderPhases();
       renderHistory();
     } catch (error) {
       console.error("[OWL_AI Roadmap] Failed to refresh:", error);
       errorMessage.textContent = t.error;
       errorMessage.hidden = false;
-      if (!data) phasesContainer.append(el("button", "oar-retry", t.retry));
+      if (!data && !phasesContainer.querySelector(".oar-retry")) {
+        detail.open = true;
+        phasesContainer.append(el("button", "oar-retry", t.retry));
+      }
       const retry = phasesContainer.querySelector<HTMLButtonElement>(".oar-retry");
       retry?.addEventListener("click", () => { void loadData(); });
     } finally {

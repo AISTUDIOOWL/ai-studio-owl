@@ -239,40 +239,27 @@ function makeScene(root: HTMLElement, hologram: boolean) {
 
 export function initGenesisScenes(): void {
   const emblem = document.querySelector<HTMLElement>('[data-scene="emblem"]');
-  const aeon = document.querySelector<HTMLElement>('[data-scene="aeon"]');
   const banner = emblem?.closest(".sp-slide");
   const spotlight = emblem?.closest(".spotlight");
-  if (!emblem || !aeon || !banner || !spotlight || !("IntersectionObserver" in window)) return;
+  if (!emblem || !banner || !spotlight || !("IntersectionObserver" in window)) return;
   const logoScene = makeScene(emblem, false);
-  const aeonScene = makeScene(aeon, true);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const nav = navigator as Navigator & { deviceMemory?: number; connection?: EventTarget & { saveData?: boolean; effectiveType?: string } };
-  const graphics = aeon.querySelector<HTMLSelectElement>("[data-holo-quality]")!;
+  const nav = navigator as Navigator & { connection?: EventTarget & { saveData?: boolean; effectiveType?: string } };
   let logoNear = false;
-  let aeonNear = false;
   let pageShown = true;
-  const low = () => (nav.deviceMemory ?? 4) <= 4 || (nav.hardwareConcurrency || 4) <= 4 || matchMedia("(pointer: coarse)").matches;
 
   function sync(): void {
     const allowed = pageShown && !document.hidden && !motion.matches && !!window.WebGL2RenderingContext &&
       !nav.connection?.saveData && !/^(slow-2g|2g)$/.test(nav.connection?.effectiveType ?? "") &&
       !document.body.classList.contains("nft-modal-open");
     const logoOn = allowed && logoNear && banner!.classList.contains("is-active");
-    const aeonOn = allowed && aeonNear && !logoOn && graphics.value !== "static";
-    const full = graphics.value === "web" || (graphics.value === "auto" && !low());
-    aeon!.dataset.lite = String(!full);
-    logoScene.select(logoOn ? "owl-emblem-web.glb" : undefined, allowed && logoNear && !aeonOn);
-    aeonScene.select(aeonOn ? `aeon-hologram-${full ? "web" : "lite"}.glb` : undefined);
+    logoScene.select(logoOn ? "owl-emblem-web.glb" : undefined, allowed && logoNear);
   }
 
   new IntersectionObserver(([entry]) => {
     logoNear = entry.isIntersecting && entry.intersectionRatio >= 0.08;
     sync();
   }, { threshold: 0.08 }).observe(spotlight);
-  new IntersectionObserver(([entry]) => {
-    aeonNear = entry.isIntersecting;
-    sync();
-  }, { rootMargin: "160px 0px" }).observe(aeon);
   const observer = new MutationObserver(sync);
   observer.observe(banner, { attributes: true, attributeFilter: ["class"] });
   observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
@@ -281,22 +268,4 @@ export function initGenesisScenes(): void {
   nav.connection?.addEventListener("change", sync);
   window.addEventListener("pagehide", () => { pageShown = false; sync(); });
   window.addEventListener("pageshow", () => { pageShown = true; sync(); });
-  graphics.addEventListener("change", sync);
-
-  aeon.addEventListener("input", (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    const input = event.target;
-    const effect = input.dataset.holoEffect;
-    if (effect === "scan" || effect === "rain") aeon.toggleAttribute(`data-no-${effect}`, !input.checked);
-    const value = input.dataset.holoValue;
-    if (value) {
-      const number = Number(input.value);
-      if (value === "speed") {
-        aeon.style.setProperty("--holo-time", `${1 / Math.max(.1, number / 100)}`);
-        aeon.toggleAttribute("data-no-motion", number === 0);
-      } else {
-        aeon.style.setProperty(`--holo-${value}`, String(number / 100));
-      }
-    }
-  });
 }

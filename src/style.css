@@ -37,7 +37,7 @@ img.brand-mark{border-radius:50%;object-fit:cover;background:#141a2b;filter:none
 .nft-note{text-align:center;font-size:8px;letter-spacing:1.2px;color:#737987;margin:34px 0 0}
 
 .manifesto-coin{margin:0;position:relative;z-index:1;text-align:center}
-.manifesto-coin img{display:block;width:170px;height:170px;object-fit:cover;border-radius:50%;border:1px solid #51477f;box-shadow:0 0 34px #8a72ff30;transform:rotate(-4deg);margin:0 auto}
+.manifesto-coin img{display:block;width:170px;height:170px;object-fit:contain;padding:14%;border-radius:50%;border:1px solid #51477f;box-shadow:0 0 34px #8a72ff30;margin:0 auto}
 .manifesto-coin figcaption{margin-top:14px;color:#9b8cff;font:700 12px/1.4 'Barlow Condensed',sans-serif;letter-spacing:1px}
 .manifesto-coin figcaption b{color:var(--green)}
 

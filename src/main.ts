@@ -1,7 +1,6 @@
 import { tokenSection } from "./tokenomics";
 import { initWallet } from "./wallet";
 import "./style.css";
-import "./comic-reader.css";
 import { GAMES, STATUS_LABEL, safeUrl, type Game } from "./games";
 import { NFT_COLLECTIONS } from "./nfts";
 import { spotlightMarkup, initSpotlight } from "./spotlight";
@@ -10,8 +9,6 @@ import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT, TOKEN_SYMBOL } fro
 import { FAQ, NEWS } from "./content";
 import { initAnalytics, track } from "./analytics";
 import { CHARACTERS, GROUP_LABEL, PROLOGUE, UNIVERSE, type Character } from "./lore";
-import { initComicReader } from "./comicReader";
-import { COMIC_VOLUME, COMIC_STATUS_LABEL, NEXT_VOLUME, type ComicEpisode } from "./comic";
 import { initLanguageSwitcher } from "./i18n";
 import { initThemeToggle } from "./theme";
 import { initOwlAi } from "./owl-ai";
@@ -25,19 +22,6 @@ const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
 const logo = `<img class="brand-mark" src="${img("logo-badge.webp")}" alt="AI STUDIO OWL emblem" width="64" height="64" decoding="async" />`;
 
 
-const slitherArt = `
-  <div class="game-art slither-art">
-    <div class="game-sky"></div>
-    <svg class="slither-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="slitherGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8a72ff"/><stop offset="1" stop-color="#b6ff3b"/></linearGradient></defs>
-      <path d="M-10 232 C60 232 70 120 140 130 S225 242 292 196 S330 104 352 100" fill="none" stroke="url(#slitherGrad)" stroke-width="18" stroke-linecap="round"/>
-      <circle cx="352" cy="100" r="12" fill="#b6ff3b"/><circle cx="356" cy="95" r="3" fill="#10131b"/><circle cx="356" cy="106" r="3" fill="#10131b"/>
-      <circle cx="96" cy="64" r="5" fill="#ff4fd8"/><circle cx="210" cy="82" r="5" fill="#b6ff3b"/><circle cx="250" cy="268" r="5" fill="#ff4fd8"/><circle cx="48" cy="150" r="4" fill="#b6ff3b"/><circle cx="330" cy="220" r="4" fill="#ff4fd8"/>
-    </svg>
-    <div class="game-art-tag">EXPERIMENT // TEST BUILD</div>
-    <div class="game-art-title">SLITHER<br/><b>.IDLE</b></div>
-  </div>`;
-
 function artFor(game: Game): string {
   if (game.cover) {
     return `
@@ -46,7 +30,7 @@ function artFor(game: Game): string {
     ${game.status === "alpha" ? "" : `<div class="game-art-tag">${esc(STATUS_LABEL[game.status])}</div>`}
   </div>`;
   }
-  return slitherArt;
+  return `<div class="game-art game-cover"><span class="game-art-tag">${esc(STATUS_LABEL[game.status])}</span></div>`;
 }
 
 function esc(value: string): string {
@@ -170,7 +154,7 @@ const youtubeUrl = safeUrl(SOCIALS.find((x) => x.id === "youtube")?.url ?? "");
 
 const trailerSection = `
       <section class="trailer-section" id="trailer">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> OFFICIAL TRAILER</div><h2>WATCH THE <span>TRAILER</span></h2></div><div class="section-note">AI WORLD OWL<br/>VOL. 01 // THE OBSIDIAN SANCTUM</div></div>
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> OFFICIAL TRAILER</div><h2>WATCH THE <span>TRAILER</span></h2></div><div class="section-note">AI WORLD OWL<br/>CINEMATIC SERIES</div></div>
         <div class="trailer-frame">
           <video id="trailerVideo" class="trailer-video" controls playsinline preload="none" poster="${trailerUrl("poster.jpg")}" aria-label="AI World Owl official trailer">
             <source src="${trailerUrl("trailer.mp4")}" type="video/mp4" />
@@ -179,41 +163,6 @@ const trailerSection = `
           <i class="art-corner corner-a"></i><i class="art-corner corner-b"></i>
         </div>
         <div class="trailer-actions"><a class="button button-ghost" href="/trailer/" target="_blank" rel="noopener noreferrer"><span class="play-icon">▶</span> OPEN FULL PAGE <span>↗</span></a>${youtubeUrl ? `<a class="button button-primary" href="${esc(youtubeUrl)}" target="_blank" rel="noopener noreferrer" data-social="youtube"><span class="play-icon yt">▶</span> SUBSCRIBE ON YOUTUBE <span>↗</span></a>` : ""}</div>
-      </section>`;
-
-function comicEpisodeRow(ep: ComicEpisode): string {
-  const pill = `<span class="status-pill ${ep.status === "live" ? "is-live" : "is-soon"}"><i></i> ${COMIC_STATUS_LABEL[ep.status]}</span>`;
-  const inner = `<span class="ep-num">EP ${esc(ep.number)}</span><span class="ep-body"><b>${esc(ep.title)}</b><em>${esc(ep.tagline)}</em></span>${pill}`;
-  if (ep.status === "live" && ep.page !== undefined) return `<li><button type="button" class="ep-row is-live" data-read="${ep.page}">${inner}</button></li>`;
-  const href = ep.status === "live" && ep.url ? safeUrl(ep.url) : null;
-  return href
-    ? `<li><a class="ep-row is-live" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a></li>`
-    : `<li><div class="ep-row">${inner}</div></li>`;
-}
-
-const comicSection = `
-      <section class="comic-section" id="comic">
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE GRAPHIC NOVEL</div><h2>THE <span>SAGA</span></h2></div><div class="section-note">AI WORLD OWL<br/>EVERY CHOICE IS A THREAD.</div></div>
-        <div class="comic-grid">
-          <figure class="comic-cover" data-read="0" title="Read Vol. 01">
-            <img src="${img(COMIC_VOLUME.cover)}" alt="${esc(COMIC_VOLUME.coverAlt)}" width="687" height="1024" loading="lazy" decoding="async" />
-            <i class="art-corner corner-a"></i><i class="art-corner corner-b"></i>
-          </figure>
-          <div class="comic-info">
-            <div class="comic-kicker">VOLUME ${esc(COMIC_VOLUME.number)} <span>/</span> EPISODES 001 - 004</div>
-            <h3>${esc(COMIC_VOLUME.title)}</h3>
-            <p class="comic-blurb">${esc(COMIC_VOLUME.blurb)}</p>
-            <ul class="comic-episodes" aria-label="Episodes of Volume ${esc(COMIC_VOLUME.number)}">
-              ${COMIC_VOLUME.episodes.map(comicEpisodeRow).join("")}
-              <li><div class="ep-row ep-next"><span class="ep-num">VOL ${esc(NEXT_VOLUME.number)}</span><span class="ep-body"><b>THE SAGA CONTINUES</b><em>The threads are still being pulled.</em></span><span class="status-pill is-soon"><i></i> ${esc(NEXT_VOLUME.label)}</span></div></li>
-            </ul>
-            <div class="comic-actions">
-              <button type="button" class="button button-primary" data-read="0">READ VOL. 01 <span>→</span></button>
-              <a class="button button-ghost" href="#join">GET NOTIFIED ON VOL. 02 <span>↗</span></a>
-              <a class="button button-ghost" href="#lore"><span class="play-icon">▶</span> MEET THE LEGENDS</a>
-            </div>
-          </div>
-        </div>
       </section>`;
 
 const logSection = `
@@ -295,7 +244,6 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 
       ${trailerSection}
 
-      ${comicSection}
 
       <section class="lore-section" id="lore">
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE UNIVERSE</div><h2>AI WORLD <span>OWL</span></h2></div><div class="section-note">ONE GRID.<br/>EIGHT LEGENDS.</div></div>
@@ -350,7 +298,6 @@ initViews();
 initSpotlight();
 renderLore();
 initNftCards();
-initComicReader(img);
 initAnalytics();
 initGrowth();
 initLanguageSwitcher();

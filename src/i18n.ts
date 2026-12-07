@@ -85,12 +85,12 @@ const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> 
     "DISCOVER AI WORLD OWL": "CONHEÇA AI WORLD OWL",
     "A fantasy action RPG in development. Follow Orion's journey through the world of AI WORLD OWL.": "Um RPG de ação e fantasia em desenvolvimento. Acompanhe a jornada de Orion pelo mundo de AI WORLD OWL.",
     "Follow Orion's journey. Our new fantasy action RPG is in development.": "Acompanhe a jornada de Orion. Nosso novo RPG de ação e fantasia está em desenvolvimento.",
-    "AI WORLD OWL — Coming soon": "AI WORLD OWL — Em breve",
+    
     "Our game development focus is now AI WORLD OWL, a fantasy action RPG in development.": "Nosso foco é AI WORLD OWL, um RPG de ação e fantasia em desenvolvimento.",
     "AI WORLD OWL cover": "Banner de AI WORLD OWL",
     "AI WORLD OWL cover art": "Arte de capa de AI WORLD OWL",
     "THE UNIVERSE OF AI": "O UNIVERSO DA IA", "EXPLORE": "EXPLORAR", "AI UNIVERSE": "UNIVERSO IA",
-    "GAMES": "JOGOS", "TRAILER": "TRAILER", "COMIC": "QUADRINHOS", "LORE": "UNIVERSO", "VIDEO": "VÍDEO", "AI WORLD": "MUNDO IA", "STUDIO": "ESTÚDIO",
+    "GAMES": "JOGOS", "TRAILER": "TRAILER",  "LORE": "UNIVERSO", "VIDEO": "VÍDEO", "AI WORLD": "MUNDO IA", "STUDIO": "ESTÚDIO",
     "THE STUDIO": "O ESTÚDIO", "JOIN": "PARTICIPE", "CONNECT WALLET": "CONECTAR CARTEIRA",
     "AI-POWERED WORLDS. HUMAN IMAGINATION.": "MUNDOS COM IA. IMAGINAÇÃO HUMANA.",
     "ONE PLATFORM.": "UMA PLATAFORMA.", "MANY WORLDS.": "MUITOS UNIVERSOS.",
@@ -116,7 +116,7 @@ const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> 
     "GOOD TO KNOW": "BOM SABER", "STRAIGHT ANSWERS.": "RESPOSTAS DIRETAS.", "NO HYPE.": "SEM HYPE.",
     "BACK TO HOME": "VOLTAR AO INÍCIO", "OFFICIAL LINKS": "LINKS OFICIAIS", "STAY SAFE.": "MANTENHA-SE SEGURO.",
     "OFFICIAL TRAILER": "TRAILER OFICIAL", "SUBSCRIBE ON YOUTUBE": "INSCREVA-SE NO YOUTUBE", "OPEN FULL PAGE": "ABRIR PÁGINA COMPLETA",
-    "READ THE SAGA": "LER A SAGA", "PLAY NOW": "JOGAR AGORA", "WATCH NOW": "ASSISTIR AGORA",
+     "PLAY NOW": "JOGAR AGORA", "WATCH NOW": "ASSISTIR AGORA",
     "THE COMMUNITY TOKEN": "TOKEN DA COMUNIDADE", "DARK MODE": "MODO ESCURO", "LIGHT MODE": "MODO CLARO", "Toggle dark / light mode": "Alternar modo escuro / claro", "DESERT MODE": "MODO DESERTO", "NEON MODE": "MODO NEON", "Switch theme": "Alternar tema", "AI STUDIO OWL MAKES AI-POWERED EXPERIENCES AND CONTENT ACROSS THE DIGITAL UNIVERSE.": "O AI STUDIO OWL CRIA EXPERIÊNCIAS E CONTEÚDOS COM IA EM TODO O UNIVERSO DIGITAL.",
     "WEBSITE": "SITE", "YOUTUBE": "YOUTUBE", "X": "X"
   },
@@ -204,12 +204,12 @@ const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> 
     "DISCOVER AI WORLD OWL": "DESCUBRE AI WORLD OWL",
     "A fantasy action RPG in development. Follow Orion's journey through the world of AI WORLD OWL.": "Un RPG de acción y fantasía en desarrollo. Sigue la aventura de Orión por el mundo de AI WORLD OWL.",
     "Follow Orion's journey. Our new fantasy action RPG is in development.": "Sigue la aventura de Orión. Nuestro nuevo RPG de acción y fantasía está en desarrollo.",
-    "AI WORLD OWL — Coming soon": "AI WORLD OWL — Muy pronto",
+    
     "Our game development focus is now AI WORLD OWL, a fantasy action RPG in development.": "Nuestro foco es AI WORLD OWL, un RPG de acción y fantasía en desarrollo.",
     "AI WORLD OWL cover": "Banner de AI WORLD OWL",
     "AI WORLD OWL cover art": "Ilustración de portada de AI WORLD OWL",
     "THE UNIVERSE OF AI": "EL UNIVERSO DE LA IA", "EXPLORE": "EXPLORAR", "AI UNIVERSE": "UNIVERSO IA",
-    "GAMES": "JUEGOS", "TRAILER": "TRÁILER", "COMIC": "CÓMIC", "LORE": "UNIVERSO", "VIDEO": "VÍDEO", "AI WORLD": "MUNDO IA", "STUDIO": "ESTUDIO",
+    "GAMES": "JUEGOS", "TRAILER": "TRÁILER",  "LORE": "UNIVERSO", "VIDEO": "VÍDEO", "AI WORLD": "MUNDO IA", "STUDIO": "ESTUDIO",
     "THE STUDIO": "EL ESTUDIO", "JOIN": "ÚNETE", "CONNECT WALLET": "CONECTAR BILLETERA",
     "AI-POWERED WORLDS. HUMAN IMAGINATION.": "MUNDOS CON IA. IMAGINACIÓN HUMANA.",
     "ONE PLATFORM.": "UNA PLATAFORMA.", "MANY WORLDS.": "MUCHOS UNIVERSOS.",
@@ -234,18 +234,18 @@ const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> 
     "GOOD TO KNOW": "BUENO SABERLO", "STRAIGHT ANSWERS.": "RESPUESTAS DIRECTAS.", "NO HYPE.": "SIN HUMO.",
     "BACK TO HOME": "VOLVER AL INICIO", "OFFICIAL LINKS": "ENLACES OFICIALES", "STAY SAFE.": "MANTENTE A SALVO.",
     "OFFICIAL TRAILER": "TRÁILER OFICIAL", "SUBSCRIBE ON YOUTUBE": "SUSCRÍBETE EN YOUTUBE", "OPEN FULL PAGE": "ABRIR PÁGINA COMPLETA",
-    "READ THE SAGA": "LEER LA SAGA", "PLAY NOW": "JUGAR AHORA", "WATCH NOW": "VER AHORA",
+     "PLAY NOW": "JUGAR AHORA", "WATCH NOW": "VER AHORA",
     "WEBSITE": "SITIO WEB", "YOUTUBE": "YOUTUBE", "X": "X"
   }
 };
 
 
 Object.assign(dictionaries["pt-BR"], {
-  "AI WORLD": "MUNDO IA", "VIDEO": "VÍDEO", "THE GRAPHIC NOVEL": "A HQ", "THE SAGA": "A SAGA",
-  "EVERY CHOICE IS A THREAD.": "CADA ESCOLHA É UM FIO.", "OPEN FULL PAGE": "ABRIR PÁGINA COMPLETA", "SUBSCRIBE ON YOUTUBE": "INSCREVA-SE NO YOUTUBE",
-  "VOL. 01 // THE OBSIDIAN SANCTUM": "VOL. 01 // O SANTUÁRIO OBSIDIANA", "READ VOL. 01": "LER VOL. 01",
-  "GET NOTIFIED ON VOL. 02": "AVISE-ME SOBRE O VOL. 02", "MEET THE LEGENDS": "CONHEÇA AS LENDAS",
-  "THE SAGA CONTINUES": "A SAGA CONTINUA", "THE VAULT": "O COFRE", "THE GENESIS COLLECTION": "A COLEÇÃO GÊNESIS", "THE DIVINE & OPERATORS": "DIVINDADES E OPERADORES", "THE DIVINE": "AS DIVINDADES",
+  "AI WORLD": "MUNDO IA", "VIDEO": "VÍDEO",  
+   "OPEN FULL PAGE": "ABRIR PÁGINA COMPLETA", "SUBSCRIBE ON YOUTUBE": "INSCREVA-SE NO YOUTUBE",
+   
+   "MEET THE LEGENDS": "CONHEÇA AS LENDAS",
+   "THE VAULT": "O COFRE", "THE GENESIS COLLECTION": "A COLEÇÃO GÊNESIS", "THE DIVINE & OPERATORS": "DIVINDADES E OPERADORES", "THE DIVINE": "AS DIVINDADES",
   "VIEW IN 3D": "VER EM 3D", "READ BIO": "LER BIOGRAFIA", "CONCEPT ART // PREVIEW ONLY // MINTING IS NOT LIVE": "ARTE CONCEITUAL // APENAS PRÉVIA // MINT AINDA NÃO DISPONÍVEL",
   "WHAT'S NEW": "NOVIDADES", "THE STUDIO LOG": "DIÁRIO DO ESTÚDIO", "SHIPPING": "PUBLICANDO", "IN PUBLIC.": "EM PÚBLICO.",
   "THE COMMUNITY": "A COMUNIDADE", "JOIN": "PARTICIPE", "THE OWL UNIVERSE": "DO UNIVERSO OWL", "NEW IDEAS. NEW WORLDS.": "NOVAS IDEIAS. NOVOS MUNDOS.",
@@ -258,7 +258,7 @@ Object.assign(dictionaries["pt-BR"], {
   "The token has not launched. There is no official contract address, market price, liquidity pool, or trading link at this time. Beware of impersonators and unofficial tokens.": "O token ainda não foi lançado. Não há endereço oficial de contrato, preço de mercado, pool de liquidez ou link de negociação neste momento. Cuidado com imitadores e tokens não oficiais.",
   "TICKER": "TICKER", "LAUNCH STATUS": "STATUS DO LANÇAMENTO", "LAUNCH PLATFORM": "PLATAFORMA DE LANÇAMENTO", "CONTRACT ADDRESS (CA)": "ENDEREÇO DO CONTRATO (CA)",
   "CA: COMING SOON": "CA: EM BREVE", "ANNOUNCEMENT COMING SOON": "ANÚNCIO EM BREVE", "PUMP.FUN LAUNCH": "LANÇAMENTO NA PUMP.FUN", "EXPLORE GAMES ↗": "EXPLORAR GAMES ↗",
-  "EXPERIMENT": "EXPERIMENTO", "PROTOTYPE": "PROTÓTIPO", "LIVE": "AO VIVO", "COMING SOON": "EM BREVE", "READ NOW": "LER AGORA",
+  "EXPERIMENT": "EXPERIMENTO", "PROTOTYPE": "PROTÓTIPO", "LIVE": "AO VIVO", "COMING SOON": "EM BREVE", 
   "The studio's independent platform exploring the universe of artificial intelligence.": "A plataforma independente do estúdio que explora o universo da inteligência artificial.",
   "A snake game with an idle twist. Collect coins to grow, take down rivals, or let the Auto-Bot play while you are away. Opens in a new tab.": "Um jogo de cobrinha com mecânicas idle. Colete moedas para crescer, derrote rivais ou deixe o Auto-Bot jogar enquanto você estiver ausente. Abre em uma nova aba.",
   "An idle auto-battler RPG in the universe of the Grid. Summon Operators, build a 5-slot formation, clear 100 campaign stages, run dungeons and the Ancient Tower, and gear up with Obsidian, Lunar and Thread sets. Opens in a new tab.": "Um RPG auto-battler idle no universo da Grid. Invoque Operadores, monte uma formação de 5 espaços, conclua 100 fases da campanha, explore masmorras e a Torre Antiga e equipe conjuntos Obsidiana, Lunar e Thread. Abre em uma nova aba.",
@@ -269,16 +269,16 @@ Object.assign(dictionaries["pt-BR"], {
   "Will you ever ask for my seed phrase?": "Vocês pedirão minha frase-semente?", "Never. Do not share your seed phrase or private key with anyone, and be careful with anyone who messages you first asking you to connect a wallet or sign something. The official links are listed in the Join section of this page.": "Nunca. Não compartilhe sua frase-semente ou chave privada. Tenha cuidado com quem enviar mensagens primeiro pedindo conexão de carteira ou assinatura. Os links oficiais estão na seção de comunidade desta página.",
   "What does Experiment or Prototype mean?": "O que significa Experimento ou Protótipo?", "These are early builds. They can have bugs, change quickly, or be reset as we learn what makes them fun.": "São versões iniciais. Podem conter bugs, mudar rapidamente ou ser reiniciadas enquanto descobrimos como torná-las mais divertidas.",
   "Where do I follow updates?": "Onde acompanho as novidades?", "The Studio Log on this page lists what ships. The Join section has the community links and the waitlist as soon as they are open.": "O Diário do Estúdio nesta página lista as novidades. A seção de comunidade reúne os links oficiais e a lista de espera, quando estiver disponível.",
-  "Bomber.Idle joins the arcade": "Bomber.Idle chega aos games", "Send your Operators out to blow up blocks and collect coins. A second experiment, now playable right here on the site.": "Envie seus Operadores para explodir blocos e coletar moedas. Um segundo experimento, jogável aqui mesmo no site.",
+   
   "The AI World Owl universe is live": "O universo AI World Owl está no ar", "Read the prologue and open the dossier of every Operator, from Orion to Vex.": "Leia o prólogo e abra o dossiê de cada Operador, de Orion a Vex.",
   "Operator card previews": "Prévia das cartas de Operadores", "Eight collectible concept cards are on display. Minting is not live yet.": "Oito cartas colecionáveis conceituais estão em exibição. O mint ainda não está disponível."
 });
 
 Object.assign(dictionaries.es, {
-  "THE GRAPHIC NOVEL": "LA NOVELA GRÁFICA", "THE SAGA": "LA SAGA", "EVERY CHOICE IS A THREAD.": "CADA ELECCIÓN ES UN HILO.",
-  "OPEN FULL PAGE": "ABRIR PÁGINA COMPLETA", "SUBSCRIBE ON YOUTUBE": "SUSCRÍBETE EN YOUTUBE", "VOL. 01 // THE OBSIDIAN SANCTUM": "VOL. 01 // EL SANTUARIO OBSIDIANA",
-  "READ VOL. 01": "LEER VOL. 01", "GET NOTIFIED ON VOL. 02": "AVÍSAME DEL VOL. 02", "MEET THE LEGENDS": "CONOCE A LAS LEYENDAS",
-  "THE SAGA CONTINUES": "LA SAGA CONTINÚA", "THE VAULT": "LA BÓVEDA", "THE GENESIS COLLECTION": "LA COLECCIÓN GÉNESIS", "THE DIVINE & OPERATORS": "DIVINIDADES Y OPERADORES", "THE DIVINE": "LO DIVINO", "VIEW IN 3D": "VER EN 3D",
+    
+  "OPEN FULL PAGE": "ABRIR PÁGINA COMPLETA", "SUBSCRIBE ON YOUTUBE": "SUSCRÍBETE EN YOUTUBE", 
+    "MEET THE LEGENDS": "CONOCE A LAS LEYENDAS",
+   "THE VAULT": "LA BÓVEDA", "THE GENESIS COLLECTION": "LA COLECCIÓN GÉNESIS", "THE DIVINE & OPERATORS": "DIVINIDADES Y OPERADORES", "THE DIVINE": "LO DIVINO", "VIEW IN 3D": "VER EN 3D",
   "READ BIO": "LEER BIOGRAFÍA", "CONCEPT ART // PREVIEW ONLY // MINTING IS NOT LIVE": "ARTE CONCEPTUAL // SOLO VISTA PREVIA // MINT NO DISPONIBLE",
   "WHAT'S NEW": "NOVEDADES", "THE STUDIO LOG": "REGISTRO DEL ESTUDIO", "SHIPPING": "PUBLICANDO", "IN PUBLIC.": "EN PÚBLICO.",
   "THE COMMUNITY": "LA COMUNIDAD", "THE OWL UNIVERSE": "AL UNIVERSO OWL", "NEW IDEAS. NEW WORLDS.": "NUEVAS IDEAS. NUEVOS MUNDOS.",
@@ -286,13 +286,32 @@ Object.assign(dictionaries.es, {
   "Follow our official channels for new AI projects, experiments, creator culture, games and platform announcements.": "Sigue nuestros canales oficiales para conocer nuevos proyectos de IA, experimentos, cultura de creadores, juegos y novedades de la plataforma.",
   "The future community token for the AI STUDIO OWL ecosystem. Official launch details will be published on our verified channels.": "El futuro token comunitario del ecosistema AI STUDIO OWL. Los detalles oficiales del lanzamiento se publicarán en nuestros canales verificados.",
   "The token has not launched. There is no official contract address, market price, liquidity pool, or trading link at this time. Beware of impersonators and unofficial tokens.": "El token aún no se ha lanzado. No existe una dirección de contrato oficial, precio de mercado, pool de liquidez ni enlace de negociación. Cuidado con imitadores y tokens no oficiales.",
-  "TICKER": "TICKER", "EXPERIMENT": "EXPERIMENTO", "PROTOTYPE": "PROTOTIPO", "LIVE": "EN VIVO", "READ NOW": "LEER AHORA",
+  "TICKER": "TICKER", "EXPERIMENT": "EXPERIMENTO", "PROTOTYPE": "PROTOTIPO", "LIVE": "EN VIVO", 
   "A snake game with an idle twist. Collect coins to grow, take down rivals, or let the Auto-Bot play while you are away. Opens in a new tab.": "Un juego de serpientes con mecánicas idle. Recoge monedas para crecer, derrota rivales o deja que el Auto-Bot juegue mientras estás fuera. Se abre en una nueva pestaña.",
   "An idle auto-battler RPG in the universe of the Grid. Summon Operators, build a 5-slot formation, clear 100 campaign stages, run dungeons and the Ancient Tower, and gear up with Obsidian, Lunar and Thread sets. Opens in a new tab.": "Un RPG auto-battler idle en el universo de Grid. Invoca Operadores, crea una formación de 5 espacios, supera 100 etapas de campaña, explora mazmorras y la Torre Antigua y equipa conjuntos Obsidiana, Lunar y Thread. Se abre en una nueva pestaña.",
   "An idle grid bomber. Send your Operators into the field to plant bombs, blow open chests and farm $BOMBERSI while you are away. Manage stamina, speed and luck, and level up legends like Jax and Orion. Opens in a new tab.": "Un bomber de cuadrícula con mecánicas idle. Envía a tus Operadores a colocar bombas, abrir cofres y conseguir $BOMBERSI mientras estás fuera. Gestiona energía, velocidad y suerte y mejora leyendas como Jax y Orion. Se abre en una nueva pestaña.",
   "Do I need a wallet to play?": "¿Necesito una billetera para jugar?", "Are the NFT cards for sale?": "¿Las cartas NFT están a la venta?", "Is any of this an investment?": "¿Esto es una inversión?",
   "Will you ever ask for my seed phrase?": "¿Alguna vez pedirán mi frase semilla?", "What does Experiment or Prototype mean?": "¿Qué significa Experimento o Prototipo?", "Where do I follow updates?": "¿Dónde sigo las novedades?",
-  "Bomber.Idle joins the arcade": "Bomber.Idle llega a los juegos", "The AI World Owl universe is live": "El universo AI World Owl ya está disponible", "Operator card previews": "Vistas previas de cartas de Operadores"
+   "The AI World Owl universe is live": "El universo AI World Owl ya está disponible", "Operator card previews": "Vistas previas de cartas de Operadores"
+});
+
+Object.assign(dictionaries["pt-BR"], {
+  "VIDEO SERIES": "SÉRIE DE VÍDEOS", "OWL VIDEO SERIES": "SÉRIE OWL", "CINEMATIC SERIES": "SÉRIE CINEMATOGRÁFICA",
+  "AI STUDIO OWL // ORIGINAL STORIES": "AI STUDIO OWL // HISTÓRIAS ORIGINAIS",
+  "Cinematic stories from the AI STUDIO OWL universe. New episodes are in development.": "Histórias cinematográficas do universo AI STUDIO OWL. Novos episódios em desenvolvimento.",
+  "Step into the Grid. Discover the AI WORLD OWL universe.": "Entre na Grid. Descubra o universo AI WORLD OWL.",
+  "AI WORLD OWL — Alpha online": "AI WORLD OWL — Alpha online",
+  "AI WORLD OWL and OWL GRIDBREAKERS are available as early Alpha prototypes through the Games section.": "AI WORLD OWL e OWL GRIDBREAKERS estão disponíveis como protótipos Alpha na seção Jogos.",
+  "Both Alpha games open in your browser. The website wallet button is optional and never requests a signature or transaction.": "Os dois jogos Alpha abrem no navegador. A carteira do website é opcional e nunca solicita assinatura ou transação."
+});
+Object.assign(dictionaries.es, {
+  "VIDEO SERIES": "SERIE DE VÍDEOS", "OWL VIDEO SERIES": "SERIE OWL", "CINEMATIC SERIES": "SERIE CINEMATOGRÁFICA",
+  "AI STUDIO OWL // ORIGINAL STORIES": "AI STUDIO OWL // HISTORIAS ORIGINALES",
+  "Cinematic stories from the AI STUDIO OWL universe. New episodes are in development.": "Historias cinematográficas del universo AI STUDIO OWL. Nuevos episodios en desarrollo.",
+  "Step into the Grid. Discover the AI WORLD OWL universe.": "Entra en Grid. Descubre el universo AI WORLD OWL.",
+  "AI WORLD OWL — Alpha online": "AI WORLD OWL — Alpha en línea",
+  "AI WORLD OWL and OWL GRIDBREAKERS are available as early Alpha prototypes through the Games section.": "AI WORLD OWL y OWL GRIDBREAKERS están disponibles como prototipos Alpha en la sección Juegos.",
+  "Both Alpha games open in your browser. The website wallet button is optional and never requests a signature or transaction.": "Ambos juegos Alpha se abren en el navegador. La billetera del sitio es opcional y nunca solicita una firma o transacción."
 });
 
 const originalText = new WeakMap<Text, { original: string; rendered: string }>();

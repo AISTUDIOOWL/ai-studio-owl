@@ -81,7 +81,7 @@ const FACTS = `You are OWL_AI, the assistant of AI STUDIO OWL: a futuristic cybe
 
 FACTS YOU MAY USE (nothing else is known):
 - AI STUDIO OWL is an independent platform exploring the universe of artificial intelligence: games, short-form series (TikTok), AI videos and memes, virtual creators / AI influencers, crypto and blockchain culture, and useful AI tools. Most categories except Games are still "coming soon".
-- Games on the site: SLITHER.IDLE and BOMBER.IDLE (experiments) and OWL: GRIDBREAKERS (prototype, in development). Availability can change, so point people to the GAMES section of the website.
+- Games linked on the site: AI WORLD OWL and OWL GRIDBREAKERS, independent early Alpha prototypes. Slither Idle and Bomber Idle are future projects, not current playable website titles. Availability can change, so point people to the GAMES section.
 - Official website: the site where the user is chatting. Official channels: X @aistudioowl, YouTube @aistudioowl, Telegram t.me/aistudioowl and Discord (links are on the website). Contact: aistudioowl@gmail.com.
 - The community token is a volatile memecoin. Official details are only in the TOKEN section of the website.
 

@@ -8,10 +8,7 @@ node_modules/
 .pnp
 .pnp.js
 
-# --- Build local do client (Vite) ---
-# ATENÇÃO: public/bomber-idle/ NÃO está aqui de propósito.
-# Ele é o build publicado que a Vercel serve, então precisa ficar no Git.
-client/dist/
+# --- Build local (Vite) ---
 dist/
 
 # --- Backups gerados pelo script de publicação ---
@@ -30,7 +27,6 @@ id.json
 *keypair*.json
 *wallet*.json
 !public/**/wallet.js
-!slither-idle/wallet.js
 !src/wallet*.ts
 
 # --- Cloudflare Workers / Wrangler ---
@@ -89,3 +85,10 @@ desktop.ini
 *.zip
 *.7z
 !.env.example
+
+# Local backup copies and model weights
+*.backup_*
+*.bak
+*.gguf
+*.safetensors
+*.onnx

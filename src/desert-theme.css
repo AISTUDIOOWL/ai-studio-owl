@@ -42,7 +42,7 @@ a { color: inherit; }
 h1, h2, h3, h4,
 .section-heading h2, .play-header h2, .manifesto h2,
 .sp-title, .brand-type, .game-info h3, .game-art-title,
-.comic-info h3, .log-item h3, .join-main h3,
+.log-item h3, .join-main h3,
 .aso-card-head h3, .token-top strong {
   font-family: 'Cinzel', Georgia, serif !important;
   letter-spacing: .02em;
@@ -129,13 +129,13 @@ body, button, input, textarea, select,
 
 /* Site sections and headings. */
 .section, .games-section, .roadmap-section,
-.trailer-section, .comic-section, .lore-section,
+.trailer-section, .lore-section,
 .nft-section, .log-section, .join-section, .faq-section,
 .token-section, .ai-categories, .roadmap-section {
   color: #493d2f;
 }
 .section-heading h2, .play-header h2, .manifesto h2,
-.comic-info h3, .sp-title { color: #463728; }
+.sp-title { color: #463728; }
 .section-heading h2 span, .play-header h2 span { color: #a87943; }
 .section-note { color: #88765d; }
 .eyebrow, .eyebrow-line, .period, .hero-stats .green,
@@ -161,7 +161,7 @@ body, button, input, textarea, select,
 /* Marble card surfaces, borders and calm shadows. */
 .game-card, .log-item, .faq-item, .token-box,
 .token-panel, .official, .join, .category-card,
-.aso-card, .comic-cover, .trailer-frame, .nft-card,
+.aso-card, .trailer-frame, .nft-card,
 .dossier, .roster-btn, .lore-prologue, .roadmap-item {
   background-color: rgba(249, 244, 234, .91);
   border-color: #d1c1a4;
@@ -170,8 +170,8 @@ body, button, input, textarea, select,
 .game-info { background: rgba(249,244,234,.94); }
 .game-info h3, .log-item h3, .join-main h3, .dossier-body h3 { color: #493a29; }
 .game-info p, .log-item p, .join-main > p, .faq-item p,
-.token-box p, .comic-blurb, .dossier-body p { color: #75654e; }
-.game-kicker, .comic-kicker { color: #95714a; }
+.token-box p, .dossier-body p { color: #75654e; }
+.game-kicker { color: #95714a; }
 .status-pill { border-color: #baa27c; color: #8f6835; background: rgba(194,160,108,.08); }
 .status-pill i { background: #ad8249; }
 .game-meta { color: #8b795f; border-color: #ddcfb8; }
@@ -196,11 +196,9 @@ body, button, input, textarea, select,
 .button-ghost:focus-visible, .button-primary:focus-visible { outline-color: #966c3c; }
 .play-icon { color: #a77a43; }
 
-/* Content blocks, NFT vault, comic and timeline. */
-.trailer-section, .comic-section { border-top-color: #d2c2a7; background: linear-gradient(145deg,rgba(245,238,224,.88),rgba(232,222,204,.65)); }
+/* Content blocks, NFT vault and timeline. */
+.trailer-section { border-top-color: #d2c2a7; background: linear-gradient(145deg,rgba(245,238,224,.88),rgba(232,222,204,.65)); }
 .trailer-frame { background: #e1d5c1; box-shadow: var(--marble-shadow); }
-.comic-cover { background: #eee4d2; }
-.comic-kicker span, .ep-row.is-live .ep-num { color: #a77a43; }
 .ep-row { border-color: #d8c9b0; }
 .ep-num { color: #a08b6c; }
 .ep-body b { color: #55432f; }

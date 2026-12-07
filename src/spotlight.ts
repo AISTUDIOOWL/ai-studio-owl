@@ -9,7 +9,7 @@ import { GAMES, safeUrl } from "./games";
  *  nav     short name shown in the progress bar at the bottom
  *  image   optional wide background, a file inside public/images (or a full path starting with "/");
  *          leave it out and the slide uses its own CSS backdrop (.sp-bg.is-css) instead
- *  poster  optional tall image shown on the right (comic covers, cards...)
+ *  poster  optional tall image shown on the right (character artwork, cards...)
  *  pos     optional object-position for the background, e.g. "50% 20%"
  *  game    optional game id from games.ts: the button then opens that game's link and counts as a Play click
  *  href    link used when there is no "game"
@@ -41,7 +41,7 @@ const SLIDES: Slide[] = [
     cta: "EXPLORE THE UNIVERSE",
   },
   {
-    tag: "COMING SOON",
+    tag: "PROTOTYPE — ALPHA TEST",
     nav: "AI WORLD OWL",
     kicker: "FLAGSHIP PROJECT // ACTION RPG",
     title: "AI WORLD OWL",
@@ -52,21 +52,21 @@ const SLIDES: Slide[] = [
     cta: "DISCOVER AI WORLD OWL",
   },
   {
-    tag: "THE SAGA",
-    nav: "THE OBSIDIAN SANCTUM",
-    kicker: "AI WORLD OWL // VOL. 01",
-    title: "THE OBSIDIAN SANCTUM",
-    text: "The graphic novel series. Episodes 001 to 004. Every choice is a thread.",
-    poster: "hq/p0-cover.webp",
-    href: "#comic",
-    cta: "READ THE SAGA",
+    tag: "COMING SOON",
+    nav: "VIDEO SERIES",
+    kicker: "AI STUDIO OWL // ORIGINAL STORIES",
+    title: "OWL VIDEO SERIES",
+    text: "Cinematic stories from the AI STUDIO OWL universe. New episodes are in development.",
+    image: "/trailer/poster.jpg",
+    href: "#trailer",
+    cta: "WATCH THE TRAILER",
   },
   {
     tag: "TRAILER",
     nav: "OFFICIAL TRAILER",
     kicker: "AI WORLD OWL // OFFICIAL",
     title: "WATCH THE TRAILER",
-    text: "Step into the Grid. Vol. 01, The Obsidian Sanctum.",
+    text: "Step into the Grid. Discover the AI WORLD OWL universe.",
     image: "/trailer/poster.jpg",
     href: "#trailer",
     cta: "WATCH NOW",

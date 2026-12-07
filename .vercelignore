@@ -1,32 +1,9 @@
-# Dependency folders and local build output
+# Dependencies, local build and secrets
 node_modules/
 **/node_modules/
 dist/
-client/dist/
 .vercel/
 .git/
-
-# Auxiliary source projects are kept in this ZIP for development,
-# but are not part of the root Vite static website deployment.
-/client/
-/server/
-/programs/
-/slither-idle/
-/migrations/
-/tests/
-/docs/
-/nft/
-/images/
-/sprites/
-/assets/
-/Cargo.toml
-/Anchor.toml
-/bomberidle-faseE.patch
-/LEIA-ME*.txt
-/scripts/publish-bomber.mjs
-/lib/
-
-# Secrets and local environment files
 .env
 .env.*
 !.env.example
@@ -39,7 +16,14 @@ client/dist/
 *keypair*.json
 *wallet*.json
 
-# Local caches and generated artifacts
+# Independent future marketplace / source documentation (not website runtime)
+/market-api/
+/tests/
+/docs/
+/nft/
+/LEIA-ME*.txt
+
+# Caches, backups and archives
 .wrangler/
 .mf/
 .cache/
@@ -48,8 +32,7 @@ coverage/
 __pycache__/
 *.pyc
 *.log
-
-# Archive files should not be sent to the Vercel build
+*.bak
 *.zip
 *.7z
 *.rar

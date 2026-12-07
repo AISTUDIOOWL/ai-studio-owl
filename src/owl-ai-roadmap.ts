@@ -285,7 +285,15 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   header.append(headingGroup, headerMeta);
 
   const modelCard = el("div", "oar-model-card");
-  const modelIcon = el("div", "oar-model-icon", "OWL");
+  const modelIcon = el("div", "oar-model-icon");
+  const modelEmblem = el("img", "oar-model-emblem");
+  modelEmblem.alt = "";
+  modelEmblem.width = 40;
+  modelEmblem.height = 40;
+  modelEmblem.loading = "lazy";
+  modelEmblem.addEventListener("error", () => { modelEmblem.src = `${import.meta.env.BASE_URL}images/logo-badge.webp`; }, { once: true });
+  modelEmblem.src = `${import.meta.env.BASE_URL}images/owl-ai-logo.webp`;
+  modelIcon.append(modelEmblem);
   const modelInfo = el("div", "oar-model-info");
   const modelLabel = el("span", "oar-model-label", t.model);
   const modelName = el("strong", "oar-model-name");
@@ -305,7 +313,8 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
   const core = el("div", "oar-nexus-core");
   const ring = el("div", "oar-nexus-ring");
   const emblem = el("img", "oar-nexus-emblem");
-  emblem.src = `${import.meta.env.BASE_URL}images/logo-badge.webp`;
+  emblem.addEventListener("error", () => { emblem.src = `${import.meta.env.BASE_URL}images/logo-badge.webp`; }, { once: true });
+  emblem.src = `${import.meta.env.BASE_URL}images/owl-ai-logo.webp`;
   emblem.alt = "";
   emblem.width = 112;
   emblem.height = 112;

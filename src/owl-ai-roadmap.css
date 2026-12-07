@@ -227,3 +227,8 @@
   .oar-nexus-ring::after { animation:none; }
   .oar-nexus-node:hover { transform:none; }
 }
+
+/* OWL_AI identity, shared with the chat. */
+.oar-nexus-emblem { filter: drop-shadow(0 0 10px #55dcef40) drop-shadow(0 0 12px #ad75ff30); }
+.oar-model-emblem { display: block; width: 100%; height: 100%; object-fit: contain; }
+.oar-model-icon:has(.oar-model-emblem) { border-color: #55dcef; background: transparent; }

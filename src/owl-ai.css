@@ -67,3 +67,8 @@ html[data-theme="desert"] .owl-ai-send { color: #fff; }
   .owl-ai-panel { position: fixed; left: 8px; right: 8px; bottom: 82px; width: auto; height: min(70vh, 540px); }
 }
 @media (prefers-reduced-motion: reduce) { .owl-ai-fab, .owl-ai-fab-ring, .owl-ai-msg.thinking { animation: none; transition: none; } .owl-ai-log { scroll-behavior: auto; } }
+
+/* Dedicated OWL_AI cyan/violet identity; site branding is unaffected. */
+.owl-ai { --oa-accent: #63e5f6; --oa-violet: #bd86ff; }
+.owl-ai-fab-image { width: 94%; height: 94%; }
+.owl-ai-avatar-image { width: 96%; height: 96%; }

@@ -1,3 +1,5 @@
+import { owlTwinsTranslations } from "./owl-twins";
+
 export type SiteLanguage = "en" | "pt-BR" | "es";
 
 const dictionaries: Record<Exclude<SiteLanguage, "en">, Record<string, string>> = {
@@ -313,6 +315,9 @@ Object.assign(dictionaries.es, {
   "AI WORLD OWL and OWL GRIDBREAKERS are available as early Alpha prototypes through the Games section.": "AI WORLD OWL y OWL GRIDBREAKERS están disponibles como prototipos Alpha en la sección Juegos.",
   "Both Alpha games open in your browser. The website wallet button is optional and never requests a signature or transaction.": "Ambos juegos Alpha se abren en el navegador. La billetera del sitio es opcional y nunca solicita una firma o transacción."
 });
+
+Object.assign(dictionaries["pt-BR"], owlTwinsTranslations["pt-BR"]);
+Object.assign(dictionaries.es, owlTwinsTranslations.es);
 
 const originalText = new WeakMap<Text, { original: string; rendered: string }>();
 const originalAttributes = new WeakMap<Element, Map<string, { original: string; rendered: string }>>();

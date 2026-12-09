@@ -77,7 +77,7 @@ function welcomeEmblemMarkup(): string {
     <div class="owl-welcome-orbit owl-welcome-orbit-inner"></div>
     <div class="owl-welcome-orbit owl-welcome-orbit-dashed"></div>
     <div class="owl-welcome-sparks">${sparks}</div>
-    <div class="owl-welcome-emblem"><img src="${esc(asset("logo-badge.webp"))}" alt="" width="480" height="480" fetchpriority="high" decoding="async"></div>
+    <div class="owl-welcome-emblem"><img src="${esc(asset("home-owl-twins.webp"))}" alt="" width="480" height="480" fetchpriority="high" decoding="async"></div>
     <div class="owl-welcome-sweep"></div>
   </div>`;
 }

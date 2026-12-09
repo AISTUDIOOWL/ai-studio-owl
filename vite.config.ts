@@ -28,5 +28,5 @@ export default defineConfig(({ mode }) => {
   for (const [key, value] of Object.entries(env)) {
     if (/^(LLAMA_|OWL_AI_|CF_ACCESS_)/.test(key) && process.env[key] === undefined) process.env[key] = value;
   }
-  return { plugins: [owlAiDev()] };
+  return { plugins: [owlAiDev()], build: { rollupOptions: { input: { home: "index.html", owlAi: "tools/owl-ai/index.html", creators: "influencers/index.html" } } } };
 });

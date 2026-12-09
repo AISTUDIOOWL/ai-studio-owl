@@ -12,10 +12,8 @@ import { CHARACTERS, GROUP_LABEL, PROLOGUE, UNIVERSE, type Character } from "./l
 import { initLanguageSwitcher } from "./i18n";
 import { initThemeToggle } from "./theme";
 import { initOwlAi } from "./owl-ai";
-import { initOwlAiRoadmap } from "./owl-ai-roadmap";
 import "./owl-ai.css";
 import "./neon-theme.css";
-import { owlTwinsMarkup } from "./owl-twins";
 
 /** Images live in /public/images and respect the Vite base path. */
 const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
@@ -215,8 +213,8 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <span class="brand-type">AI STUDIO <b>OWL</b><small>THE UNIVERSE OF AI</small></span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#ai-universe">EXPLORE</a><a href="#games">GAMES</a><a href="#lore">AI WORLD</a><a href="#roadmap">OWL_AI</a><a href="#trailer">VIDEO</a><a href="#about">STUDIO</a><a href="#token">${TOKEN_SYMBOL}</a><a href="#join">JOIN</a>
-      <a href="/tools/">TOOLS</a>
+        <a href="#ai-universe">EXPLORE</a><a href="#games">GAMES</a><a href="#lore">AI WORLD</a><a href="#trailer">VIDEO</a><a href="#about">STUDIO</a><a href="#token">${TOKEN_SYMBOL}</a><a href="#join">JOIN</a>
+      <a href="/tools/">TOOLS</a><a href="/influencers/">CREATORS</a>
       </nav>
       <div class="language-switch" role="group" aria-label="Select language">
         <button type="button" class="language-flag" data-language="en" aria-label="English (United States)" title="English (United States)"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#fff"/><rect y="0" width="60" height="3.076923076923077" fill="#b22234"/><rect y="6.153846153846154" width="60" height="3.076923076923077" fill="#b22234"/><rect y="12.307692307692308" width="60" height="3.076923076923077" fill="#b22234"/><rect y="18.46153846153846" width="60" height="3.076923076923077" fill="#b22234"/><rect y="24.615384615384617" width="60" height="3.076923076923077" fill="#b22234"/><rect y="30.76923076923077" width="60" height="3.076923076923077" fill="#b22234"/><rect y="36.92307692307692" width="60" height="3.076923076923077" fill="#b22234"/><rect width="27" height="21.53846153846154" fill="#3c3b6e"/><circle cx="2.25" cy="1.1965811965811968" r=".72" fill="#fff"/><circle cx="6.75" cy="1.1965811965811968" r=".72" fill="#fff"/><circle cx="11.25" cy="1.1965811965811968" r=".72" fill="#fff"/><circle cx="15.75" cy="1.1965811965811968" r=".72" fill="#fff"/><circle cx="20.25" cy="1.1965811965811968" r=".72" fill="#fff"/><circle cx="24.75" cy="1.1965811965811968" r=".72" fill="#fff"/><circle cx="4.5" cy="3.5897435897435894" r=".72" fill="#fff"/><circle cx="9" cy="3.5897435897435894" r=".72" fill="#fff"/><circle cx="13.5" cy="3.5897435897435894" r=".72" fill="#fff"/><circle cx="18" cy="3.5897435897435894" r=".72" fill="#fff"/><circle cx="22.5" cy="3.5897435897435894" r=".72" fill="#fff"/><circle cx="2.25" cy="5.982905982905983" r=".72" fill="#fff"/><circle cx="6.75" cy="5.982905982905983" r=".72" fill="#fff"/><circle cx="11.25" cy="5.982905982905983" r=".72" fill="#fff"/><circle cx="15.75" cy="5.982905982905983" r=".72" fill="#fff"/><circle cx="20.25" cy="5.982905982905983" r=".72" fill="#fff"/><circle cx="24.75" cy="5.982905982905983" r=".72" fill="#fff"/><circle cx="4.5" cy="8.376068376068377" r=".72" fill="#fff"/><circle cx="9" cy="8.376068376068377" r=".72" fill="#fff"/><circle cx="13.5" cy="8.376068376068377" r=".72" fill="#fff"/><circle cx="18" cy="8.376068376068377" r=".72" fill="#fff"/><circle cx="22.5" cy="8.376068376068377" r=".72" fill="#fff"/><circle cx="2.25" cy="10.769230769230768" r=".72" fill="#fff"/><circle cx="6.75" cy="10.769230769230768" r=".72" fill="#fff"/><circle cx="11.25" cy="10.769230769230768" r=".72" fill="#fff"/><circle cx="15.75" cy="10.769230769230768" r=".72" fill="#fff"/><circle cx="20.25" cy="10.769230769230768" r=".72" fill="#fff"/><circle cx="24.75" cy="10.769230769230768" r=".72" fill="#fff"/><circle cx="4.5" cy="13.162393162393164" r=".72" fill="#fff"/><circle cx="9" cy="13.162393162393164" r=".72" fill="#fff"/><circle cx="13.5" cy="13.162393162393164" r=".72" fill="#fff"/><circle cx="18" cy="13.162393162393164" r=".72" fill="#fff"/><circle cx="22.5" cy="13.162393162393164" r=".72" fill="#fff"/><circle cx="2.25" cy="15.555555555555555" r=".72" fill="#fff"/><circle cx="6.75" cy="15.555555555555555" r=".72" fill="#fff"/><circle cx="11.25" cy="15.555555555555555" r=".72" fill="#fff"/><circle cx="15.75" cy="15.555555555555555" r=".72" fill="#fff"/><circle cx="20.25" cy="15.555555555555555" r=".72" fill="#fff"/><circle cx="24.75" cy="15.555555555555555" r=".72" fill="#fff"/><circle cx="4.5" cy="17.94871794871795" r=".72" fill="#fff"/><circle cx="9" cy="17.94871794871795" r=".72" fill="#fff"/><circle cx="13.5" cy="17.94871794871795" r=".72" fill="#fff"/><circle cx="18" cy="17.94871794871795" r=".72" fill="#fff"/><circle cx="22.5" cy="17.94871794871795" r=".72" fill="#fff"/><circle cx="2.25" cy="20.34188034188034" r=".72" fill="#fff"/><circle cx="6.75" cy="20.34188034188034" r=".72" fill="#fff"/><circle cx="11.25" cy="20.34188034188034" r=".72" fill="#fff"/><circle cx="15.75" cy="20.34188034188034" r=".72" fill="#fff"/><circle cx="20.25" cy="20.34188034188034" r=".72" fill="#fff"/><circle cx="24.75" cy="20.34188034188034" r=".72" fill="#fff"/></svg></button>
@@ -238,13 +236,11 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
           <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>AI WORLD OWL / OWL GRIDBREAKERS</p><em>PLAY ALPHA <span aria-hidden="true">↗</span></em></a>
           <article class="category-card"><span class="category-icon">📱</span><strong>TIKTOK SERIES</strong><p>SHORT EPISODES, ORIGINAL STORIES AND VERTICAL ENTERTAINMENT.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">🎬</span><strong>AI VIDEOS &amp; MEMES</strong><p>GENERATIVE CLIPS, INTERNET HUMOR AND CREATIVE EXPERIMENTS.</p><em>COMING SOON</em></article>
-          <a class="category-card is-live" href="#ai-influencers"><span class="category-icon">✨</span><strong>AI INFLUENCERS</strong><p>VIRTUAL PERSONALITIES, DIGITAL AVATARS AND CREATOR WORLDS.</p><em>MEET THE OWL TWINS <span aria-hidden="true">↗</span></em></a>
           <article class="category-card"><span class="category-icon">₿</span><strong>CRYPTO &amp; BLOCKCHAIN</strong><p>AI, DIGITAL ASSETS AND EMERGING BLOCKCHAIN CULTURE.</p><em>COMING SOON</em></article>
           <a class="category-card is-live" href="/tools/"><span class="category-icon">🧠</span><strong>AI TOOLS &amp; TECHNOLOGY</strong><p>DISCOVER USEFUL SYSTEMS, CREATIVE WORKFLOWS AND NEW AI TECHNOLOGY.</p><em>EXPLORE TOOLS <span aria-hidden="true">↗</span></em></a>
         </div>
       </section>
 
-      ${owlTwinsMarkup()}
 
       ${trailerSection}
 
@@ -285,9 +281,6 @@ ${tokenSection}
 
       <section class="manifesto" id="about"><div class="manifesto-mark">${logo}</div><div><div class="eyebrow"><span class="eyebrow-line"></span> OUR DIRECTIVE</div><h2>IDEAS FIRST.<br/><span>LIMITS LAST.</span></h2><p>AI STUDIO OWL is an independent platform exploring the universe of artificial intelligence — games, video, storytelling, virtual creators, internet culture, crypto and useful AI technology. One creative ecosystem, built to keep expanding.</p></div><figure class="manifesto-coin"><img src="${img("logo-badge.webp")}" alt="AI STUDIO OWL cyber owl emblem" loading="lazy" decoding="async" width="170" height="170" /><figcaption>THE UNIVERSE<br/><b>OF AI</b></figcaption></figure></section>
 
-      <section class="roadmap-section owl-ai-roadmap-section" id="roadmap" aria-label="OWL_AI evolution roadmap">
-        <div id="owl-ai-roadmap"></div>
-      </section>
 ${joinSection}
 ${faqSection}
     </main>
@@ -307,7 +300,6 @@ initGrowth();
 initLanguageSwitcher();
 initThemeToggle();
 initOwlAi();
-initOwlAiRoadmap("#owl-ai-roadmap", "/data/owl-ai-roadmap.json");
 
 function initGrowth(): void {
   document.addEventListener("click", (e) => {

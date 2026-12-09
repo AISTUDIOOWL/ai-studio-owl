@@ -1,0 +1,29 @@
+/* Lightweight interactive portals. No WebGL, no new runtime dependencies. */
+.owl-portal-grid-layout{gap:20px;align-items:stretch}
+.category-card.owl-portal{--portal-accent:#b6ff3b;--portal-bg:#0d1a17;display:flex;padding:0;min-height:330px;isolation:isolate;border:1px solid color-mix(in srgb,var(--portal-accent) 34%,var(--line));background:var(--panel);border-radius:10px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.category-card.owl-portal--tools{--portal-accent:#8aabff;--portal-bg:#131a35}
+.category-card.owl-portal--crypto{--portal-accent:#efc46d;--portal-bg:#211c13}
+.owl-portal:after{display:none}
+.owl-portal .owl-portal-visual{position:relative;width:100%;height:168px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--portal-accent) 16%,var(--portal-bg)),var(--portal-bg) 75%);border-bottom:1px solid color-mix(in srgb,var(--portal-accent) 24%,var(--line))}
+.owl-portal-grid{position:absolute;inset:0;background-image:linear-gradient(0deg,#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:24px 24px;mask-image:radial-gradient(ellipse,#000,transparent 88%)}
+.owl-portal-orbit{position:absolute;width:148px;height:148px;border:1px solid var(--portal-accent);border-radius:50%;opacity:.35;transform:rotateX(20deg);pointer-events:none}
+.owl-portal-orbit--inner{width:116px;height:116px;border-style:dashed;animation:owl-portal-spin 20s linear infinite;opacity:.55}
+.owl-portal-glyph{width:77px;height:77px;position:relative;color:var(--portal-accent);filter:drop-shadow(0 0 9px color-mix(in srgb,var(--portal-accent) 45%,transparent));transition:transform .35s}
+.owl-portal-index{position:absolute;left:15px;top:13px;color:var(--portal-accent);font-size:10px;letter-spacing:2px;opacity:.82}
+.owl-portal-scan{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff12 50%,transparent 65%);transform:translateX(-110%);transition:transform .65s;pointer-events:none}
+.owl-portal-copy{padding:22px;flex:1;display:flex;flex-direction:column;align-items:flex-start;width:100%}
+.category-card.owl-portal strong{font-size:clamp(23px,2.4vw,30px);line-height:1.05}
+.category-card.owl-portal p{font-size:10px;letter-spacing:.3px;line-height:1.75;margin:12px 0 22px}
+.category-card.owl-portal em{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding-top:14px;border-top:1px solid var(--line);font-size:10px;color:var(--portal-accent)}
+.owl-portal em span{font-size:17px;transition:transform .25s}
+.category-card.owl-portal:hover,.category-card.owl-portal:focus-visible{border-color:var(--portal-accent);transform:translateY(-5px);box-shadow:0 12px 32px color-mix(in srgb,var(--portal-accent) 15%,transparent);outline:none}
+.owl-portal:hover .owl-portal-glyph,.owl-portal:focus-visible .owl-portal-glyph{transform:scale(1.13)}
+.owl-portal:hover .owl-portal-scan,.owl-portal:focus-visible .owl-portal-scan{transform:translateX(110%)}
+.owl-portal:hover em span,.owl-portal:focus-visible em span{transform:translate(3px,-3px)}
+@keyframes owl-portal-spin{to{transform:rotate(360deg)}}
+html[data-theme="desert"] .category-card.owl-portal{--portal-accent:#886326;--portal-bg:#eee2ca;background:linear-gradient(150deg,#fbf6eb,#e9dcc6);border-color:#cdb995}
+html[data-theme="desert"] .owl-portal--tools{--portal-accent:#536a89;--portal-bg:#e1e8ed}
+html[data-theme="desert"] .owl-portal--crypto{--portal-accent:#926b2e;--portal-bg:#efe1c4}
+html[data-theme="desert"] .category-card.owl-portal em{color:var(--portal-accent)}
+@media(max-width:760px){.owl-portal-grid-layout{grid-template-columns:1fr;gap:16px}.category-card.owl-portal{min-height:0}.owl-portal .owl-portal-visual{height:135px}.owl-portal-copy{padding:18px}}
+@media(prefers-reduced-motion:reduce){.owl-portal-orbit--inner{animation:none}.category-card.owl-portal,.owl-portal-glyph,.owl-portal-scan,.owl-portal em span{transition:none}.category-card.owl-portal:hover,.category-card.owl-portal:focus-visible{transform:none}}

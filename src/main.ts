@@ -1,11 +1,9 @@
-import { tokenSection } from "./tokenomics";
-import { initWallet } from "./wallet";
 import "./style.css";
 import { GAMES, safeUrl } from "./games";
 import { NFT_COLLECTIONS } from "./nfts";
 import { spotlightMarkup, initSpotlight } from "./spotlight";
 import { initNftCards } from "./nftFx";
-import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT, TOKEN_SYMBOL } from "./config";
+import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT } from "./config";
 import { FAQ, NEWS } from "./content";
 import { initAnalytics, track } from "./analytics";
 import { CHARACTERS, GROUP_LABEL, PROLOGUE, UNIVERSE, type Character } from "./lore";
@@ -14,6 +12,7 @@ import { initThemeToggle } from "./theme";
 import { initOwlAi } from "./owl-ai";
 import "./owl-ai.css";
 import "./neon-theme.css";
+import "./home-portals.css";
 
 /** Images live in /public/images and respect the Vite base path. */
 const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
@@ -91,6 +90,7 @@ const officialLinks = [
   { label: "WEBSITE", url: SITE_URL },
   { label: "EMAIL", url: `mailto:${CONTACT_EMAIL}` },
   { label: "GAMES", url: SITE_URL.replace(/\/$/, "") + "/games/" },
+  { label: "BLOCKCHAIN & CRYPTO", url: SITE_URL.replace(/\/$/, "") + "/crypto/" },
   ...liveSocials.map((s) => ({ label: s.label, url: s.url })),
 ];
 
@@ -162,7 +162,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <span class="brand-type">AI STUDIO <b>OWL</b><small>THE UNIVERSE OF AI</small></span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#ai-universe">EXPLORE</a><a href="/games/">GAMES</a><a href="#lore">AI WORLD</a><a href="#trailer">VIDEO</a><a href="#about">STUDIO</a><a href="#token">${TOKEN_SYMBOL}</a><a href="#join">JOIN</a>
+        <a href="#ai-universe">EXPLORE</a><a href="/games/">GAMES</a><a href="#lore">AI WORLD</a><a href="#trailer">VIDEO</a><a href="#about">STUDIO</a><a href="/crypto/">BLOCKCHAIN &amp; CRYPTO</a><a href="#join">JOIN</a>
       <a href="/tools/">TOOLS</a><a href="/influencers/">CREATORS</a>
       </nav>
       <div class="language-switch" role="group" aria-label="Select language">
@@ -171,7 +171,6 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <button type="button" class="language-flag" data-language="es" aria-label="Español (España)" title="Español (España)"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#aa151b"/><rect y="10" width="60" height="20" fill="#f1bf00"/><g transform="translate(15 14)"><path d="M0 3h9v8q-4.5 6-9 0z" fill="#fff" stroke="#aa151b" stroke-width=".6"/><path d="M0 3h4.5v4.5H0zM4.5 7.5H9V12H4.5z" fill="#aa151b"/><path d="M.5 1h8l-1 2h-6z" fill="#aa151b"/><path d="M-2 4v9m13-9v9" stroke="#fff" stroke-width="1.5"/></g></svg></button>
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch theme" title="Switch theme" aria-pressed="false"><span class="tt-ico" aria-hidden="true">◐</span><span class="tt-to-desert">DESERT MODE</span><span class="tt-to-neon">NEON MODE</span></button>
       </div>
-      <button class="wallet-btn" id="walletBtn"><span class="wallet-dot"></span><span id="walletLabel">CONNECT WALLET</span></button>
       <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
     </header>
 
@@ -180,13 +179,11 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 
       <section class="ai-categories section" id="ai-universe">
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE AI UNIVERSE</div><h2>ONE PLATFORM. <span>MANY WORLDS.</span></h2></div><div class="section-note">DISCOVER WHAT'S NEXT<br/>ACROSS THE AI ECOSYSTEM</div></div>
-        <p class="ai-intro">Explore the growing universe of AI STUDIO OWL — from games and short-form storytelling to virtual creators, internet culture, crypto and useful AI tools.</p>
-        <div class="category-grid">
-          <a class="category-card" href="/games/"><span class="category-icon">🎮</span><strong>GAMES</strong><p>DISCOVER OUR GAMES AND EXPERIMENTAL WORLDS.</p><em>EXPLORE GAMES <span aria-hidden="true">↗</span></em></a>
-          <article class="category-card"><span class="category-icon">📱</span><strong>TIKTOK SERIES</strong><p>SHORT EPISODES, ORIGINAL STORIES AND VERTICAL ENTERTAINMENT.</p><em>COMING SOON</em></article>
-          <article class="category-card"><span class="category-icon">🎬</span><strong>AI VIDEOS &amp; MEMES</strong><p>GENERATIVE CLIPS, INTERNET HUMOR AND CREATIVE EXPERIMENTS.</p><em>COMING SOON</em></article>
-          <article class="category-card"><span class="category-icon">₿</span><strong>CRYPTO &amp; BLOCKCHAIN</strong><p>AI, DIGITAL ASSETS AND EMERGING BLOCKCHAIN CULTURE.</p><em>COMING SOON</em></article>
-          <a class="category-card is-live" href="/tools/"><span class="category-icon">🧠</span><strong>AI TOOLS &amp; TECHNOLOGY</strong><p>DISCOVER USEFUL SYSTEMS, CREATIVE WORKFLOWS AND NEW AI TECHNOLOGY.</p><em>EXPLORE TOOLS <span aria-hidden="true">↗</span></em></a>
+        <p class="ai-intro">Three gateways. Explore our games, creative technology and blockchain ecosystem.</p>
+        <div class="category-grid owl-portal-grid-layout">
+          <a class="category-card is-live owl-portal owl-portal--games" href="/games/"><div class="owl-portal-visual" aria-hidden="true"><span class="owl-portal-grid"></span><span class="owl-portal-orbit"></span><span class="owl-portal-orbit owl-portal-orbit--inner"></span><svg class="owl-portal-glyph" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M31 28h58c11 0 18 8 21 21l6 22c4 18-9 25-20 14L81 69H39L24 85C13 96 0 89 4 71l6-22c3-13 10-21 21-21Z"/><path d="M32 40v22M21 51h22"/><circle cx="89" cy="46" r="4"/><circle cx="100" cy="56" r="4"/><path d="M52 61h16M51 39h18"/></svg><span class="owl-portal-scan"></span><span class="owl-portal-index">01 / 03</span></div><div class="owl-portal-copy"><strong>GAMES</strong><p>DISCOVER OUR GAMES AND EXPERIMENTAL WORLDS.</p><em>EXPLORE GAMES <span aria-hidden="true">↗</span></em></div></a>
+          <a class="category-card is-live owl-portal owl-portal--tools" href="/tools/"><div class="owl-portal-visual" aria-hidden="true"><span class="owl-portal-grid"></span><span class="owl-portal-orbit"></span><span class="owl-portal-orbit owl-portal-orbit--inner"></span><svg class="owl-portal-glyph" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M60 6 104 28 104 72 60 94 16 72 16 28Z M16 28 60 50 104 28 M60 50V94 M38 17 82 39 82 61 38 83 M16 50 60 72 104 50"/><path d="m60 18 18 9-18 9-18-9Z"/><circle cx="60" cy="50" r="4" fill="currentColor"/></svg><span class="owl-portal-scan"></span><span class="owl-portal-index">02 / 03</span></div><div class="owl-portal-copy"><strong>AI TOOLS &amp; TECHNOLOGY</strong><p>DISCOVER USEFUL SYSTEMS, CREATIVE WORKFLOWS AND NEW AI TECHNOLOGY.</p><em>EXPLORE TOOLS <span aria-hidden="true">↗</span></em></div></a>
+          <a class="category-card is-live owl-portal owl-portal--crypto" href="/crypto/"><div class="owl-portal-visual" aria-hidden="true"><span class="owl-portal-grid"></span><span class="owl-portal-orbit"></span><span class="owl-portal-orbit owl-portal-orbit--inner"></span><svg class="owl-portal-glyph" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M60 8 95 28 95 72 60 92 25 72 25 28Z M60 8v84 M25 28l70 44 M95 28 25 72"/><g fill="currentColor"><circle cx="60" cy="8" r="5"/><circle cx="95" cy="28" r="5"/><circle cx="95" cy="72" r="5"/><circle cx="60" cy="92" r="5"/><circle cx="25" cy="72" r="5"/><circle cx="25" cy="28" r="5"/><circle cx="60" cy="50" r="8"/></g></svg><span class="owl-portal-scan"></span><span class="owl-portal-index">03 / 03</span></div><div class="owl-portal-copy"><strong>BLOCKCHAIN &amp; CRYPTO</strong><p>EXPLORE OUR BLOCKCHAIN INITIATIVES AND COMMUNITY TOKEN PROJECT.</p><em>EXPLORE BLOCKCHAIN <span aria-hidden="true">↗</span></em></div></a>
         </div>
       </section>
 
@@ -218,7 +215,6 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
       </section>
 
 ${logSection}
-${tokenSection}
 
       <section class="manifesto" id="about"><div class="manifesto-mark">${logo}</div><div><div class="eyebrow"><span class="eyebrow-line"></span> OUR DIRECTIVE</div><h2>IDEAS FIRST.<br/><span>LIMITS LAST.</span></h2><p>AI STUDIO OWL is an independent platform exploring the universe of artificial intelligence — games, video, storytelling, virtual creators, internet culture, crypto and useful AI technology. One creative ecosystem, built to keep expanding.</p></div><figure class="manifesto-coin"><img src="${img("logo-badge.webp")}" alt="AI STUDIO OWL cyber owl emblem" loading="lazy" decoding="async" width="170" height="170" /><figcaption>THE UNIVERSE<br/><b>OF AI</b></figcaption></figure></section>
 
@@ -295,35 +291,13 @@ function injectFaqSchema(): void {
   document.head.appendChild(s);
 }
 
-const toast = document.querySelector<HTMLDivElement>("#toast")!;
-let toastTimer: number | undefined;
-function notify(message: string) {
-  toast.textContent = message;
-  toast.classList.add("show");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3200);
-}
 document.querySelector("#menuToggle")?.addEventListener("click", () => document.querySelector(".nav-links")?.classList.toggle("open"));
-
-initWallet(notify);
-
-document.querySelector<HTMLButtonElement>("#copyCa")?.addEventListener("click", async (e) => {
-  const ca = (e.currentTarget as HTMLElement).dataset.ca ?? "";
-  try {
-    await navigator.clipboard.writeText(ca);
-    notify("Contract address copied.");
-  } catch {
-    const r = document.createRange();
-    const el = document.querySelector("#tokenCa");
-    if (el) { r.selectNodeContents(el); const sel = window.getSelection(); sel?.removeAllRanges(); sel?.addRange(r); }
-    notify("Press Ctrl+C to copy the address.");
-  }
-});
 
 /** Preserve legacy game bookmarks now that the catalogue has its own page. */
 function initViews(): void {
   const apply = (): void => {
     const hash = location.hash;
+    if (hash === "#token") { location.replace("/crypto/#token"); return; }
     if (hash === "#games" || hash === "#arcade") {
       location.replace("/games/");
       return;

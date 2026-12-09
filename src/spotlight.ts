@@ -41,16 +41,6 @@ const SLIDES: Slide[] = [
     cta: "EXPLORE THE UNIVERSE",
   },
   {
-    tag: "COMING SOON",
-    nav: "VIDEO SERIES",
-    kicker: "AI STUDIO OWL // ORIGINAL STORIES",
-    title: "OWL VIDEO SERIES",
-    text: "Cinematic stories from the AI STUDIO OWL universe. New episodes are in development.",
-    image: "/trailer/poster.jpg",
-    href: "#trailer",
-    cta: "WATCH THE TRAILER",
-  },
-  {
     tag: "TRAILER",
     nav: "OFFICIAL TRAILER",
     kicker: "AI WORLD OWL // OFFICIAL",

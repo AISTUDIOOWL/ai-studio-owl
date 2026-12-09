@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="description" content="Pesquisador multi-TOP de IAs: imagem, vídeo, programação, 3D/gamedev, open-weight local e custo-benefício, com cotas gratuitas e preços por 1M tokens." />
+  <title>AI Studio Owl // Nexus AI Index v3 — Tactical HUD</title>
+  <link rel="icon" type="image/webp" href="./assets/nexus-logo.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/nexus-ai-index.css" />
+</head>
+<body class="nexus-body">
+  <main id="nexus-ai-app" class="nexus-shell" aria-live="off"></main>
+  <noscript><p style="padding:24px;color:#f3f5f9;font-family:sans-serif">Ative o JavaScript para usar o Nexus AI Index.</p></noscript>
+
+  <script src="./assets/nexus-data.js"></script>
+  <script src="./assets/nexus-ai-index.js"></script>
+  <script>
+    /* Parâmetros aceitos (validados em OwlNexusAI.parseParams): top, tab, free, provider, ctx, view, embed=1 */
+    if (window.OwlNexusAI) {
+      window.OwlNexusAI.mount("#nexus-ai-app", {
+        search: window.location.search,
+        brandName: "AI Studio Owl",
+        brandTag: "OWL_AI // NEXUS INDEX"
+      });
+    } else {
+      document.getElementById("nexus-ai-app").textContent = "Falha ao carregar assets/nexus-ai-index.js.";
+    }
+  </script>
+</body>
+</html>

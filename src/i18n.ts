@@ -319,6 +319,9 @@ Object.assign(dictionaries.es, {
 Object.assign(dictionaries["pt-BR"], owlTwinsTranslations["pt-BR"]);
 Object.assign(dictionaries.es, owlTwinsTranslations.es);
 
+Object.assign(dictionaries["pt-BR"], {"TOOLS":"FERRAMENTAS","CREATORS":"CRIADORES","Back to main site":"Voltar ao site principal","Back to Tools":"Voltar às ferramentas","AI assistant":"Assistente de IA","Open OWL_AI chat":"Abrir chat da OWL_AI","Explore the assistant, its development roadmap and release history.":"Explore o assistente, seu roadmap de desenvolvimento e o histórico de versões.","AI responses depend on service availability.":"As respostas da IA dependem da disponibilidade do serviço."});
+Object.assign(dictionaries.es, {"TOOLS":"HERRAMIENTAS","CREATORS":"CREADORES","Back to main site":"Volver al sitio principal","Back to Tools":"Volver a herramientas","AI assistant":"Asistente de IA","Open OWL_AI chat":"Abrir chat de OWL_AI","Explore the assistant, its development roadmap and release history.":"Explora el asistente, su hoja de ruta de desarrollo y el historial de versiones.","AI responses depend on service availability.":"Las respuestas de IA dependen de la disponibilidad del servicio."});
+
 const originalText = new WeakMap<Text, { original: string; rendered: string }>();
 const originalAttributes = new WeakMap<Element, Map<string, { original: string; rendered: string }>>();
 let activeLanguage: SiteLanguage = "en";

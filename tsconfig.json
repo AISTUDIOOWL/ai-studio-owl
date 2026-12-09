@@ -13,5 +13,5 @@
     "strict": true,
     "types": []
   },
-  "include": ["src/main.ts", "src/vite-env.d.ts"]
+  "include": ["src/main.ts", "src/aux-pages.ts", "src/vite-env.d.ts"]
 }

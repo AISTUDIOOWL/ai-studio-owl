@@ -41,17 +41,6 @@ const SLIDES: Slide[] = [
     cta: "EXPLORE THE UNIVERSE",
   },
   {
-    tag: "PROTOTYPE — ALPHA TEST",
-    nav: "AI WORLD OWL",
-    kicker: "FLAGSHIP PROJECT // ACTION RPG",
-    title: "AI WORLD OWL",
-    text: "Follow Orion's journey. Our new fantasy action RPG is in development.",
-    poster: "ai-world-owl-coming-soon.webp",
-    widePoster: true,
-    href: "#games",
-    cta: "DISCOVER AI WORLD OWL",
-  },
-  {
     tag: "COMING SOON",
     nav: "VIDEO SERIES",
     kicker: "AI STUDIO OWL // ORIGINAL STORIES",
@@ -110,7 +99,7 @@ function linkFor(s: Slide): { href: string; newTab: boolean; locked: boolean } {
     if (href) return { href, newTab: true, locked: false };
     return { href: "", newTab: false, locked: true }; // game not released yet (open: false in games.ts)
   }
-  return { href: s.href ?? "#games", newTab: false, locked: false };
+  return { href: s.href ?? "/games/", newTab: false, locked: false };
 }
 
 export function spotlightMarkup(): string {

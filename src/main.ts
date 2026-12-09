@@ -1,7 +1,7 @@
 import { tokenSection } from "./tokenomics";
 import { initWallet } from "./wallet";
 import "./style.css";
-import { GAMES, STATUS_LABEL, safeUrl, type Game } from "./games";
+import { GAMES, safeUrl } from "./games";
 import { NFT_COLLECTIONS } from "./nfts";
 import { spotlightMarkup, initSpotlight } from "./spotlight";
 import { initNftCards } from "./nftFx";
@@ -20,17 +20,6 @@ const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
 
 const logo = `<img class="brand-mark" src="${img("logo-badge.webp")}" alt="AI STUDIO OWL emblem" width="64" height="64" decoding="async" />`;
 
-
-function artFor(game: Game): string {
-  if (game.cover) {
-    return `
-  <div class="game-art game-cover">
-    <img src="${img(game.cover)}" alt="" loading="lazy" decoding="async"${game.coverPos ? ` style="object-position:${esc(game.coverPos)}"` : ""} />
-    ${game.status === "alpha" ? "" : `<div class="game-art-tag">${esc(STATUS_LABEL[game.status])}</div>`}
-  </div>`;
-  }
-  return `<div class="game-art game-cover"><span class="game-art-tag">${esc(STATUS_LABEL[game.status])}</span></div>`;
-}
 
 function esc(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -96,52 +85,12 @@ function renderLore(): void {
   show(CHARACTERS[0].id);
 }
 
-function actionFor(game: Game): string {
-  const href = safeUrl(game.url);
-  if (!href) {
-    return `<span class="button button-ghost launch-btn is-disabled" role="link" aria-disabled="true">COMING SOON</span>`;
-  }
-  return `<a class="button button-primary launch-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-play="${esc(game.id)}">${game.status === "alpha" ? "PLAY ALPHA" : `PLAY ${esc(game.title)}`} <span aria-hidden="true">↗</span></a>`;
-}
-
-function gameCard(game: Game): string {
-  return `
-    <article class="game-card" id="game-${esc(game.id)}">
-      ${artFor(game)}
-      <div class="game-info">
-        <div class="game-info-top">
-          <div><div class="game-kicker">${esc(game.kicker)}</div><h3>${esc(game.title)}</h3></div>
-          <span class="status-pill is-${game.status}"><i></i> ${STATUS_LABEL[game.status]}</span>
-        </div>
-        <p>${esc(game.summary)}</p>
-        <div class="game-meta">${game.meta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
-        <div class="game-actions">${actionFor(game)}<button class="button button-ghost share-btn" type="button" data-share="${esc(game.id)}">SHARE <span>↗</span></button></div>
-      </div>
-    </article>`;
-}
-
-/** Home shows only games with home: true. The GAMES tab (#arcade) shows the rest. */
-function renderGames(): void {
-  const home = document.querySelector<HTMLDivElement>("#gamesList");
-  const arcade = document.querySelector<HTMLDivElement>("#arcadeList");
-  if (home) home.innerHTML = GAMES.filter((g) => g.home).map(gameCard).join("");
-  if (arcade) arcade.innerHTML = GAMES.filter((g) => !g.home).map(gameCard).join("");
-}
-
-/** The newest game that already has a public link: used by the hero button and the top bar. */
-const featured = [...GAMES].reverse().find((g) => g.home && g.status !== "alpha" && safeUrl(g.url));
-const featuredHref = featured ? safeUrl(featured.url) : null;
-
-const announceLink = featured && featuredHref
-  ? `<span class="announcement-divider">/</span> <a class="announce-link" href="${esc(featuredHref)}" target="_blank" rel="noopener noreferrer" data-play="${esc(featured.id)}">NEW: PLAY ${esc(featured.title)} ↗</a>`
-  : "";
-
 const liveSocials = SOCIALS.filter((s) => safeUrl(s.url));
 const waitlistOn = !!safeUrl(WAITLIST_ENDPOINT);
 const officialLinks = [
   { label: "WEBSITE", url: SITE_URL },
   { label: "EMAIL", url: `mailto:${CONTACT_EMAIL}` },
-  ...GAMES.filter((g) => safeUrl(g.url)).map((g) => ({ label: g.title, url: g.url.startsWith("/") ? SITE_URL + g.url : g.url })),
+  { label: "GAMES", url: SITE_URL.replace(/\/$/, "") + "/games/" },
   ...liveSocials.map((s) => ({ label: s.label, url: s.url })),
 ];
 
@@ -213,7 +162,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <span class="brand-type">AI STUDIO <b>OWL</b><small>THE UNIVERSE OF AI</small></span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#ai-universe">EXPLORE</a><a href="#games">GAMES</a><a href="#lore">AI WORLD</a><a href="#trailer">VIDEO</a><a href="#about">STUDIO</a><a href="#token">${TOKEN_SYMBOL}</a><a href="#join">JOIN</a>
+        <a href="#ai-universe">EXPLORE</a><a href="/games/">GAMES</a><a href="#lore">AI WORLD</a><a href="#trailer">VIDEO</a><a href="#about">STUDIO</a><a href="#token">${TOKEN_SYMBOL}</a><a href="#join">JOIN</a>
       <a href="/tools/">TOOLS</a><a href="/influencers/">CREATORS</a>
       </nav>
       <div class="language-switch" role="group" aria-label="Select language">
@@ -233,7 +182,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE AI UNIVERSE</div><h2>ONE PLATFORM. <span>MANY WORLDS.</span></h2></div><div class="section-note">DISCOVER WHAT'S NEXT<br/>ACROSS THE AI ECOSYSTEM</div></div>
         <p class="ai-intro">Explore the growing universe of AI STUDIO OWL — from games and short-form storytelling to virtual creators, internet culture, crypto and useful AI tools.</p>
         <div class="category-grid">
-          <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>WORLD OWL / OWL GRIDBREAKERS / BOMBER.IDLE / SLITHER.IDLE</p><em>PLAY ALPHA <span aria-hidden="true">↗</span></em></a>
+          <a class="category-card" href="/games/"><span class="category-icon">🎮</span><strong>GAMES</strong><p>DISCOVER OUR GAMES AND EXPERIMENTAL WORLDS.</p><em>EXPLORE GAMES <span aria-hidden="true">↗</span></em></a>
           <article class="category-card"><span class="category-icon">📱</span><strong>TIKTOK SERIES</strong><p>SHORT EPISODES, ORIGINAL STORIES AND VERTICAL ENTERTAINMENT.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">🎬</span><strong>AI VIDEOS &amp; MEMES</strong><p>GENERATIVE CLIPS, INTERNET HUMOR AND CREATIVE EXPERIMENTS.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">₿</span><strong>CRYPTO &amp; BLOCKCHAIN</strong><p>AI, DIGITAL ASSETS AND EMERGING BLOCKCHAIN CULTURE.</p><em>COMING SOON</em></article>
@@ -249,14 +198,6 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE UNIVERSE</div><h2>AI WORLD <span>OWL</span></h2></div><div class="section-note">ONE GRID.<br/>EIGHT LEGENDS.</div></div>
         <div id="loreRoot"></div>
       </section>
-
-      <section class="section games-section" id="games">
-        <div class="section-heading"><div><h2>GAMES</h2></div></div>
-        <div class="games-list" id="gamesList"></div>
-        
-      </section>
-
-
 
       <section class="nft-section" id="nfts">
         <div class="nft-bg" style="background-image:url(${img("banner-glow.webp")})"></div>
@@ -290,7 +231,6 @@ ${faqSection}
   </div>
 `;
 
-renderGames();
 initViews();
 initSpotlight();
 renderLore();
@@ -306,27 +246,12 @@ function initGrowth(): void {
     const t = e.target as HTMLElement;
     const play = t.closest<HTMLElement>("[data-play]");
     if (play?.dataset.play) track("Play Click", { game: play.dataset.play });
-    const share = t.closest<HTMLElement>("[data-share]");
-    if (share?.dataset.share) void shareGame(share.dataset.share);
     const social = t.closest<HTMLElement>("[data-social]");
     if (social?.dataset.social) track("Social Click", { network: social.dataset.social });
   });
   document.querySelector<HTMLVideoElement>("#trailerVideo")?.addEventListener("play", () => track("Trailer Play"), { once: true });
   initWaitlist();
   injectFaqSchema();
-}
-
-async function shareGame(id: string): Promise<void> {
-  const game = GAMES.find((g) => g.id === id);
-  if (!game) return;
-  const url = `${SITE_URL}/#game-${id}`;
-  const text = `${game.title} — play it in your browser on AI STUDIO OWL`;
-  track("Share", { game: id });
-  if (navigator.share) {
-    try { await navigator.share({ title: game.title, text, url }); return; }
-    catch (err) { if ((err as DOMException).name === "AbortError") return; }
-  }
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener,noreferrer");
 }
 
 function initWaitlist(): void {
@@ -395,17 +320,19 @@ document.querySelector<HTMLButtonElement>("#copyCa")?.addEventListener("click", 
   }
 });
 
-/** Two views on one page: home, and the GAMES tab (#arcade). */
+/** Preserve legacy game bookmarks now that the catalogue has its own page. */
 function initViews(): void {
   const apply = (): void => {
     const hash = location.hash;
-    const gameId = hash.startsWith("#game-") ? hash.slice(6) : "";
-    const gameOnArcade = !!gameId && GAMES.some((g) => g.id === gameId && !g.home);
-    const arcade = gameOnArcade;
-    document.body.classList.toggle("view-arcade", arcade);
-    if (hash === "#arcade") document.getElementById("games")?.scrollIntoView();
-    else if (gameOnArcade) document.getElementById(hash.slice(1))?.scrollIntoView();
-    else if (!arcade && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    if (hash === "#games" || hash === "#arcade") {
+      location.replace("/games/");
+      return;
+    }
+    if (hash.startsWith("#game-") && GAMES.some(g => hash === "#game-" + g.id)) {
+      location.replace("/games/" + hash);
+      return;
+    }
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   };
   window.addEventListener("hashchange", apply);
   apply();

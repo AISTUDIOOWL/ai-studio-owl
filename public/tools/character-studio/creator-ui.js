@@ -1,0 +1,11 @@
+import {classes,defaultRecipe,validateRecipe,promptFor,makeGLB} from './creator-core.js';
+export function createCharacterCreator({loadNew,download,getState}){
+ const $=id=>document.getElementById(id), fields=['name','role','armor','head','body','height','primary','accent','skin'];const ids={name:'crName',role:'crRole',armor:'crArmor',head:'crHead',body:'crBody',height:'crHeight',primary:'crPrimary',accent:'crAccent',skin:'crSkin'};
+ const info=s=>$('crInfo').textContent=s;const read=()=>validateRecipe(Object.fromEntries(fields.map(k=>[k,$(ids[k]).value])));function fill(r){r=validateRecipe(r);for(const k of fields)$(ids[k]).value=r[k];$('crJson').value=JSON.stringify(r,null,2);}
+ fill(defaultRecipe());$('crRole').onchange=()=>{const role=$('crRole').value;const r=defaultRecipe(role);fill(r);info('Preset aplicado. Personalize e gere o protótipo.');};
+ $('crRecipe').onclick=()=>{try{const r=read();$('crJson').value=JSON.stringify(r,null,2);download(JSON.stringify(r,null,2),r.name.replace(/[^\p{L}\p{N}_-]/gu,'_')+'_recipe.json','application/json');info('Receita salva.');}catch(e){info(e.message);}};
+ $('crApply').onclick=()=>{try{fill(JSON.parse($('crJson').value));info('Receita validada. Revise os campos e clique em Gerar personagem.');}catch(e){info('Receita inválida: '+e.message);}};
+ $('crPrompt').onclick=async()=>{const text=promptFor($('crDescription').value);$('crPromptOutput').value=text;$('crPromptOutput').hidden=false;try{await navigator.clipboard.writeText(text);info('Prompt copiado. Cole na IA de sua preferência e traga o JSON de resposta.');}catch{info('Selecione e copie o prompt exibido.');}};
+ $('crBuild').onclick=()=>{try{const state=getState();if(state.loading||state.exporting)throw Error('Aguarde a operação atual.');const r=read(),g=makeGLB(r);$('crJson').value=JSON.stringify(r,null,2);const name=r.name.replace(/[^\p{L}\p{N}_-]/gu,'_')+'_CREATOR';download(g.bytes,name+'.glb','model/gltf-binary');loadNew(new File([g.bytes],name+'.glb',{type:'model/gltf-binary'}));info('GLB gerado e baixado: '+g.triangles.toLocaleString('pt-BR')+' triângulos, '+g.bones+' ossos. Abra Animações / Combate para gerar clipes.');}catch(e){info('Falha: '+e.message);}};
+ return {refresh(){const s=getState();$('crBuild').disabled=s.loading||s.exporting;}};
+}

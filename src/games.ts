@@ -21,7 +21,7 @@ export interface Game {
    * true = released: the real status and link below are used.
    */
   open?: boolean;
-  /** true = card appears on the home page. false/omitted = only on the GAMES tab (#arcade). */
+  /** Legacy home flag; the dedicated Games page displays every entry. */
   home?: boolean;
 }
 
@@ -35,7 +35,7 @@ export const STATUS_LABEL: Record<GameStatus, string> = {
 
 /**
  * Every game on the platform is one entry in this list.
- * To launch a new game: add an object here, and (for artwork) a case in artFor() in main.ts.
+ * To launch a new game: add an object here and a cover in public/images.
  */
 const ALL_GAMES: Game[] = [
   {
@@ -48,7 +48,7 @@ const ALL_GAMES: Game[] = [
     kind: "external",
     url: "https://ai-world-owl.vercel.app/",
     cover: "games/ai-world-owl.webp",
-    home: true,
+    home: false,
     meta: ["ACTION RPG", "V0.0.25", "PROJECT REBIRTH"],
   },
   {
@@ -61,7 +61,7 @@ const ALL_GAMES: Game[] = [
     kind: "external",
     url: "https://owl-gridbreakers.vercel.app/",
     cover: "games/owl-gridbreakers.webp",
-    home: true,
+    home: false,
     meta: ["IDLE RPG"],
   },
   {
@@ -74,7 +74,7 @@ const ALL_GAMES: Game[] = [
     "kind": "external",
     "url": "",
     "cover": "banner-bomber.webp",
-    "home": true,
+    "home": false,
     "meta": [
       "IDLE GRID FARMING",
       "BROWSER GAME"
@@ -91,7 +91,7 @@ const ALL_GAMES: Game[] = [
     "url": "",
     "cover": "banner-slither.webp",
     "coverPos": "68% 50%",
-    "home": true,
+    "home": false,
     "meta": [
       "SNAKE ARENA",
       "AUTO-BOT IDLE PLAY",

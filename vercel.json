@@ -17,22 +17,22 @@
   "redirects": [
     {
       "source": "/gridbreakers/:path*",
-      "destination": "/#games",
+      "destination": "/games/",
       "permanent": false
     },
     {
       "source": "/bomber-idle/:path*",
-      "destination": "/#games",
+      "destination": "/games/",
       "permanent": false
     },
     {
       "source": "/slither-idle/:path*",
-      "destination": "/#games",
+      "destination": "/games/",
       "permanent": false
     },
     {
       "source": "/rpg.html",
-      "destination": "/#games",
+      "destination": "/games/",
       "permanent": false
     }
   ]

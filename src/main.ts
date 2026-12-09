@@ -233,7 +233,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE THE AI UNIVERSE</div><h2>ONE PLATFORM. <span>MANY WORLDS.</span></h2></div><div class="section-note">DISCOVER WHAT'S NEXT<br/>ACROSS THE AI ECOSYSTEM</div></div>
         <p class="ai-intro">Explore the growing universe of AI STUDIO OWL — from games and short-form storytelling to virtual creators, internet culture, crypto and useful AI tools.</p>
         <div class="category-grid">
-          <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>AI WORLD OWL / OWL GRIDBREAKERS</p><em>PLAY ALPHA <span aria-hidden="true">↗</span></em></a>
+          <a class="category-card" href="#games"><span class="category-icon">🎮</span><strong>GAMES</strong><p>WORLD OWL / OWL GRIDBREAKERS / BOMBER.IDLE / SLITHER.IDLE</p><em>PLAY ALPHA <span aria-hidden="true">↗</span></em></a>
           <article class="category-card"><span class="category-icon">📱</span><strong>TIKTOK SERIES</strong><p>SHORT EPISODES, ORIGINAL STORIES AND VERTICAL ENTERTAINMENT.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">🎬</span><strong>AI VIDEOS &amp; MEMES</strong><p>GENERATIVE CLIPS, INTERNET HUMOR AND CREATIVE EXPERIMENTS.</p><em>COMING SOON</em></article>
           <article class="category-card"><span class="category-icon">₿</span><strong>CRYPTO &amp; BLOCKCHAIN</strong><p>AI, DIGITAL ASSETS AND EMERGING BLOCKCHAIN CULTURE.</p><em>COMING SOON</em></article>

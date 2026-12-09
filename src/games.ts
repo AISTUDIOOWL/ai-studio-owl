@@ -64,6 +64,40 @@ const ALL_GAMES: Game[] = [
     home: true,
     meta: ["IDLE RPG"],
   },
+  {
+    "id": "bomber-idle",
+    "open": false,
+    "kicker": "GRID BOMBER + IDLE",
+    "title": "BOMBER.IDLE",
+    "summary": "Send your Operators into the arena, break open chests and develop your team through idle progression. Relaunch in preparation.",
+    "status": "soon",
+    "kind": "external",
+    "url": "",
+    "cover": "banner-bomber.webp",
+    "home": true,
+    "meta": [
+      "IDLE GRID FARMING",
+      "BROWSER GAME"
+    ]
+  },
+  {
+    "id": "slither-idle",
+    "open": false,
+    "kicker": "SNAKE + IDLE",
+    "title": "SLITHER.IDLE",
+    "summary": "Collect coins, grow your snake, challenge rivals and let an Auto-Bot play while you are away. Relaunch in preparation.",
+    "status": "soon",
+    "kind": "external",
+    "url": "",
+    "cover": "banner-slither.webp",
+    "coverPos": "68% 50%",
+    "home": true,
+    "meta": [
+      "SNAKE ARENA",
+      "AUTO-BOT IDLE PLAY",
+      "BROWSER GAME"
+    ]
+  },
 ];
 
 /** What the site uses. Games with open: false are shown as COMING SOON, without a link. */

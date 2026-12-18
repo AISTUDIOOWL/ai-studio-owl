@@ -33,28 +33,19 @@ function actionFor(game: Game): string {
   return `<a class="button button-primary launch-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-play="${esc(game.id)}">${game.status === "alpha" ? "PLAY ALPHA" : `PLAY ${esc(game.title)}`} <span aria-hidden="true">↗</span></a>`;
 }
 
-// Set each public HTTPS release URL and SHA-256 together before building.
-// The browser game stays independent of the Survival installers.
+declare const __OWL_RELEASES__: ReturnType<typeof import("./world-owl-releases").releaseFeed>;
+
 function survivalDownloads(): string {
   const platforms = [
-    ["Android", "apk", import.meta.env.VITE_OWL_APK_URL, import.meta.env.VITE_OWL_APK_SHA256],
-    ["Windows", "exe", import.meta.env.VITE_OWL_EXE_URL, import.meta.env.VITE_OWL_EXE_SHA256],
+    ["Android · APK", __OWL_RELEASES__.android],
+    ["Windows · EXE", __OWL_RELEASES__.windows],
   ] as const;
-  const items = platforms.map(([platform, ext, raw, digest]) => {
-    const label = esc(platform + " · " + ext.toUpperCase());
-    const pending = `<span class="button button-ghost is-disabled" aria-disabled="true">${label} · Coming soon</span>`;
-    if (!raw || !/^[0-9a-f]{64}$/i.test(digest || "")) return pending;
-    try {
-      const url = new URL(raw);
-      if (url.protocol !== "https:" || url.username || url.password ||
-          !url.pathname.toLowerCase().endsWith("." + ext)) return pending;
-      return `<div style="min-width:0;flex:1 1 190px">
-        <a class="button button-ghost" href="${esc(url.href)}" download rel="noopener noreferrer" aria-label="Download World Owl Survival for ${label}">↓ ${label}</a>
-        <details style="margin-top:6px;font-size:12px;overflow-wrap:anywhere"><summary>SHA-256</summary><code>${esc(digest)}</code></details>
-      </div>`;
-    } catch {
-      return pending;
-    }
+  const items = platforms.map(([label, release]) => {
+    if (!release) return `<span class="button button-ghost is-disabled" aria-disabled="true">${label} · Coming soon</span>`;
+    return `<div style="min-width:0;flex:1 1 190px">
+      <a class="button button-ghost" href="${esc(release.url)}" download rel="noopener noreferrer" aria-label="Download World Owl Survival for ${label}">↓ ${label} · v${esc(release.version)}</a>
+      <details style="margin-top:6px;font-size:12px;overflow-wrap:anywhere"><summary>SHA-256</summary><code>${esc(release.sha256)}</code></details>
+    </div>`;
   });
   return `<section aria-label="World Owl Survival downloads" style="margin-top:18px">
     <div class="game-kicker">WORLD OWL SURVIVAL · DOWNLOADS</div>

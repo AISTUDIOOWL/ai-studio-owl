@@ -1,16 +1,31 @@
-# Downloads de WORLD OWL SURVIVAL
+# WORLD OWL SURVIVAL | Distribuição e aviso de atualização
 
-A página /games/ preserva a versão de navegador e mostra os downloads de Survival no cartão ai-world-owl. Cada botão fica em espera até que o par de variáveis correspondente seja definido no build.
+O build do portal gera /data/world-owl-releases.json e os botões em /games/#game-ai-world-owl a partir da mesma configuração. Android e Windows funcionam de forma independente. Sem dados completos, a plataforma fica em espera. A opção de jogar no navegador continua disponível.
 
-| Arquivo | URL pública HTTPS | SHA-256 em hexadecimal |
+## Preparar uma versão
+
+1. No projeto Godot completo, ajuste VERSION e BUILD em scripts/owl_updates99.gd antes da exportação. O patch inicial usa 0.9.9 e 1, supondo que não existe uma versão pública anterior. Se já houver, escolha um código maior que o último distribuído. Para cada atualização, aumente BUILD e a versão mostrada. Mantenha a mesma sequência de builds se exportar as duas plataformas juntas.
+2. No Android, habilite a permissão Internet no perfil de exportação. Mantenha o identificador do aplicativo, a chave de assinatura e os arquivos de progresso compatíveis. Use Version Code igual a BUILD e Version Name igual a VERSION. Exporte APK de distribuição assinado. Guarde as chaves e senhas fora do projeto. Teste instalando sobre a versão pública anterior em um aparelho de teste.
+3. No Windows, use um instalador EXE com os arquivos necessários ou um executável autônomo testado. Feche o jogo antes de substituir os arquivos. Teste a migração de um save de teste.
+4. Publique os arquivos finais em uma release pública do GitHub em AISTUDIOOWL/ai-studio-owl ou AISTUDIOOWL/ai-world-owl. O caminho aceito é /releases/download/TAG/ARQUIVO.apk ou .exe. Também é aceito https://aistudioowl.vercel.app/downloads/ARQUIVO.apk ou .exe. Use nomes iniciados por letra ou número e somente letras ASCII, dígitos, pontos, hífens e sublinhados, sem parâmetros. Confira o download sem login.
+5. Calcule o SHA-256 dos arquivos finais. No PowerShell use `Get-FileHash -Algorithm SHA256 -Path .\WorldOwl.apk, .\WorldOwl.exe`. Compare com os arquivos baixados. O portal exibe o hash e o jogo valida o formato do anúncio. O download ocorre no navegador, sem verificação automática dos bytes pelo jogo.
+
+## Configurar o build da Vercel
+
+Use as variáveis públicas abaixo para cada plataforma. Não inclua credenciais. Para as versões anteriores do portal que tinham apenas URL e SHA256, acrescente VERSION e CODE antes de publicar esta mudança.
+
+| Campo | Android | Windows |
 | --- | --- | --- |
-| Android | VITE_OWL_APK_URL | VITE_OWL_APK_SHA256 |
-| Windows | VITE_OWL_EXE_URL | VITE_OWL_EXE_SHA256 |
+| Link direto HTTPS | VITE_OWL_APK_URL | VITE_OWL_EXE_URL |
+| SHA-256 de 64 dígitos hexadecimais | VITE_OWL_APK_SHA256 | VITE_OWL_EXE_SHA256 |
+| Versão com três números, por exemplo 0.9.10 | VITE_OWL_APK_VERSION | VITE_OWL_EXE_VERSION |
+| Código crescente inteiro positivo | VITE_OWL_APK_CODE | VITE_OWL_EXE_CODE |
+| Novidades opcionais, até 240 caracteres | VITE_OWL_APK_NOTES | VITE_OWL_EXE_NOTES |
 
-1. Exporte o jogo completo no Godot. Teste o APK de distribuição assinado e o EXE em instalações limpas. Para um EXE único, incorpore o PCK e confirme que o jogo roda sem os arquivos do projeto. Se a versão depender de PCK ou DLL externos, use um instalador EXE que leve todas as dependências.
-2. Guarde as chaves de assinatura fora do repositório. Hospede os arquivos finais em URLs públicas estáveis, por exemplo nos anexos de uma release pública. O caminho deve terminar em .apk ou .exe. Use nomes com versão. Configure a entrega como anexo no servidor de arquivos.
-3. Calcule o SHA-256 sobre cada arquivo final. No PowerShell, use `Get-FileHash -Algorithm SHA256 -Path .\WorldOwl.apk, .\WorldOwl.exe`. Confira se o download anônimo devolve os mesmos bytes.
-4. Configure cada par de variáveis no ambiente de prévia da Vercel. Todos os valores VITE_ são públicos. Recompile o site e abra /games/#game-ai-world-owl. Teste o download pelo telefone e pelo Windows, a exibição do SHA-256 e o botão de jogar no navegador.
-5. Depois da validação, configure os mesmos valores em produção e faça novo build quando a publicação estiver autorizada. Para retirar um download, remova a URL e refaça o build.
+Rode `node tests/world-owl-releases.mjs` com Node 24 e depois `npm run build` com as dependências do site instaladas. Em prévia, confira dist/data/world-owl-releases.json e os botões na página Games. Não publique dados fictícios para testar. Quando a produção estiver autorizada, publique a branch e as configurações conferidas. Para suspender um aviso, remova as variáveis daquela plataforma e refaça o build.
 
-O site verifica o formato dos dados e exibe o hash informado. A disponibilidade do arquivo e a conferência do conteúdo devem ser validadas antes da publicação.
+## Comportamento do cliente
+
+O menu consulta o endereço HTTPS de produção ao iniciar. Só um código superior ao instalado exibe o aviso. LATER fecha a janela e mantém a versão atual. SETTINGS > CHECK FOR UPDATES consulta de novo. UPDATE NOW abre a URL aprovada no navegador. O jogador confirma a instalação. Sem conexão, o jogo permanece acessível. O cliente não solicita identificação do jogador, não envia os saves e não executa instaladores automaticamente.
+
+Para validar a prévia no Godot antes da produção, substitua temporariamente ENDPOINT em uma cópia de teste pelo endereço HTTPS público da prévia sem autenticação. Restaure o endereço oficial antes de exportar para os jogadores.

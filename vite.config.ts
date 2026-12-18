@@ -1,3 +1,4 @@
+import { releaseFeed } from "./src/world-owl-releases";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 
 /** Serves /api/owl-ai during `npm run dev` with the same handler Vercel uses in production. */
@@ -28,5 +29,19 @@ export default defineConfig(({ mode }) => {
   for (const [key, value] of Object.entries(env)) {
     if (/^(LLAMA_|OWL_AI_|CF_ACCESS_)/.test(key) && process.env[key] === undefined) process.env[key] = value;
   }
-  return { plugins: [owlAiDev()], build: { rollupOptions: { input: { home: "index.html", owlAi: "tools/owl-ai/index.html", creators: "influencers/index.html", games: "games/index.html", crypto: "crypto/index.html" } } } };
+  const feed = releaseFeed(env);
+  const source = JSON.stringify(feed);
+  const releases: Plugin = {
+    name: "world-owl-releases",
+    configureServer(server) {
+      server.middlewares.use("/data/world-owl-releases.json", (_req, res) => {
+        res.setHeader("Content-Type", "application/json");
+        res.end(source);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "data/world-owl-releases.json", source });
+    },
+  };
+  return { define: { __OWL_RELEASES__: source }, plugins: [owlAiDev(), releases], build: { rollupOptions: { input: { home: "index.html", owlAi: "tools/owl-ai/index.html", creators: "influencers/index.html", games: "games/index.html", crypto: "crypto/index.html" } } } };
 });

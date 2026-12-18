@@ -33,6 +33,35 @@ function actionFor(game: Game): string {
   return `<a class="button button-primary launch-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-play="${esc(game.id)}">${game.status === "alpha" ? "PLAY ALPHA" : `PLAY ${esc(game.title)}`} <span aria-hidden="true">↗</span></a>`;
 }
 
+// Set each public HTTPS release URL and SHA-256 together before building.
+// The browser game stays independent of the Survival installers.
+function survivalDownloads(): string {
+  const platforms = [
+    ["Android", "apk", import.meta.env.VITE_OWL_APK_URL, import.meta.env.VITE_OWL_APK_SHA256],
+    ["Windows", "exe", import.meta.env.VITE_OWL_EXE_URL, import.meta.env.VITE_OWL_EXE_SHA256],
+  ] as const;
+  const items = platforms.map(([platform, ext, raw, digest]) => {
+    const label = esc(platform + " · " + ext.toUpperCase());
+    const pending = `<span class="button button-ghost is-disabled" aria-disabled="true">${label} · Coming soon</span>`;
+    if (!raw || !/^[0-9a-f]{64}$/i.test(digest || "")) return pending;
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "https:" || url.username || url.password ||
+          !url.pathname.toLowerCase().endsWith("." + ext)) return pending;
+      return `<div style="min-width:0;flex:1 1 190px">
+        <a class="button button-ghost" href="${esc(url.href)}" download rel="noopener noreferrer" aria-label="Download World Owl Survival for ${label}">↓ ${label}</a>
+        <details style="margin-top:6px;font-size:12px;overflow-wrap:anywhere"><summary>SHA-256</summary><code>${esc(digest)}</code></details>
+      </div>`;
+    } catch {
+      return pending;
+    }
+  });
+  return `<section aria-label="World Owl Survival downloads" style="margin-top:18px">
+    <div class="game-kicker">WORLD OWL SURVIVAL · DOWNLOADS</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">${items.join("")}</div>
+  </section>`;
+}
+
 function gameCard(game: Game): string {
   return `
     <article class="game-card" id="game-${esc(game.id)}">
@@ -45,6 +74,7 @@ function gameCard(game: Game): string {
         <p>${esc(game.summary)}</p>
         <div class="game-meta">${game.meta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
         <div class="game-actions">${actionFor(game)}<button class="button button-ghost share-btn" type="button" data-share="${esc(game.id)}">SHARE <span>↗</span></button></div>
+        ${game.id === "ai-world-owl" ? survivalDownloads() : ""}
       </div>
     </article>`;
 }

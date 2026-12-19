@@ -30,7 +30,7 @@ function actionFor(game: Game): string {
   if (!href) {
     return `<span class="button button-ghost launch-btn is-disabled" role="link" aria-disabled="true">COMING SOON</span>`;
   }
-  return `<a class="button button-primary launch-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-play="${esc(game.id)}">${game.status === "alpha" ? "PLAY ALPHA" : `PLAY ${esc(game.title)}`} <span aria-hidden="true">↗</span></a>`;
+  return `<a class="button button-primary launch-btn" href="${esc(href)}" data-play="${esc(game.id)}">DOWNLOAD NOW <span aria-hidden="true">↗</span></a>`;
 }
 
 declare const __OWL_RELEASES__: ReturnType<typeof import("./world-owl-releases").releaseFeed>;
@@ -65,7 +65,7 @@ function gameCard(game: Game): string {
         <p>${esc(game.summary)}</p>
         <div class="game-meta">${game.meta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
         <div class="game-actions">${actionFor(game)}<button class="button button-ghost share-btn" type="button" data-share="${esc(game.id)}">SHARE <span>↗</span></button></div>
-        ${game.id === "ai-world-owl" ? survivalDownloads() : ""}
+        <p>Public test build · <a href="/downloads.html?channel=test">Installation guide / Guia de instalação</a> · <a href="/downloads.html">GOLD channel</a></p>
       </div>
     </article>`;
 }
@@ -94,7 +94,7 @@ app.innerHTML = `
     <div class="owl-aux-lang" role="group" aria-label="Select language"><button data-language="en" type="button">EN</button><button data-language="pt-BR" type="button">BR</button><button data-language="es" type="button">ES</button><button id="themeToggle" type="button" aria-label="Switch theme" title="Switch theme" aria-pressed="false">◐</button></div>
   </header>
   <main id="games" class="owl-games-main">
-    <section class="owl-games-intro"><div class="owl-aux-kicker">AI STUDIO OWL / GAME STUDIO</div><h1>GAMES</h1><p>Explore our game catalogue, from playable alpha builds to upcoming releases.</p></section>
+    <section class="owl-games-intro"><div class="owl-aux-kicker">AI STUDIO OWL / GAME STUDIO</div><h1>GAMES</h1><p>Survive the wild. Endure the night. Discover our flagship survival game.</p></section>
     <section class="games-list" aria-label="Game catalogue">${GAMES.map(gameCard).join("")}</section>
   </main>
   <footer class="owl-aux-footer">AI STUDIO OWL · GAMES</footer>

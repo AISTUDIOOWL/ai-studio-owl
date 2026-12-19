@@ -41,15 +41,15 @@ const ALL_GAMES: Game[] = [
   {
     id: "ai-world-owl",
     open: true,
-    kicker: "FLAGSHIP PROJECT // ACTION RPG",
-    title: "WORLD OWL",
-    summary: "Explore ten realms, challenge powerful guardians and evolve your hero in WORLD OWL: PROJECT REBIRTH.",
+    kicker: "FLAGSHIP PROJECT // SURVIVAL",
+    title: "WORLD OWL SURVIVAL",
+    summary: "Explore an abandoned world, gather resources and survive the night. Available for Windows and Android in public testing.",
     status: "alpha",
     kind: "external",
-    url: "https://ai-world-owl.vercel.app/",
-    cover: "games/ai-world-owl.webp",
+    url: "/downloads.html?channel=test",
+    cover: "games/world-owl-survival.webp",
     home: false,
-    meta: ["ACTION RPG", "V0.0.25", "PROJECT REBIRTH"],
+    meta: ["SURVIVAL", "WINDOWS", "ANDROID"],
   },
   {
     id: "owl-gridbreakers",
@@ -101,7 +101,7 @@ const ALL_GAMES: Game[] = [
 ];
 
 /** What the site uses. Games with open: false are shown as COMING SOON, without a link. */
-export const GAMES: Game[] = ALL_GAMES.map((game) => (game.open ? game : { ...game, status: "soon" as const, url: "" }));
+export const GAMES: Game[] = ALL_GAMES.filter(game => game.id === "ai-world-owl").map((game) => (game.open ? game : { ...game, status: "soon" as const, url: "" }));
 
 /** Returns a safe https address or same-site path, or null when the link is empty or invalid. */
 export function safeUrl(raw: string): string | null {

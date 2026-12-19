@@ -1,8 +1,6 @@
 import "./style.css";
 import { GAMES, safeUrl } from "./games";
-import { NFT_COLLECTIONS } from "./nfts";
 import { spotlightMarkup, initSpotlight } from "./spotlight";
-import { initNftCards } from "./nftFx";
 import { SITE_URL, CONTACT_EMAIL, SOCIALS, WAITLIST_ENDPOINT } from "./config";
 import { FAQ, NEWS } from "./content";
 import { initAnalytics, track } from "./analytics";
@@ -55,7 +53,7 @@ function renderLore(): void {
         <h3>${esc(c.name)}</h3>
         <div class="dossier-role">${esc(c.role)}</div>
         ${c.bio.map((p) => `<p>${esc(p)}</p>`).join("")}
-        <a class="button button-ghost dossier-card-link" href="#nft-${esc(c.id)}">SEE THE CARD <span>↓</span></a>
+        <a class="button button-ghost dossier-card-link" href="/crypto/#nft-${esc(c.id)}">SEE THE CARD <span>↓</span></a>
       </div>`;
     tabs.forEach((t) => {
       const on = t.dataset.char === c.id;
@@ -196,25 +194,7 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
         <div id="loreRoot"></div>
       </section>
 
-      <section class="nft-section" id="nfts">
-        <div class="nft-bg" style="background-image:url(${img("banner-glow.webp")})"></div>
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE GENESIS COLLECTION</h2></div><div class="section-note">THE DIVINE &amp; OPERATORS</div></div>
-        ${NFT_COLLECTIONS.map(({ id, label, cards }) => `<section class="nft-collection nft-collection--${id}" aria-labelledby="nft-collection-${id}">
-          <h3 id="nft-collection-${id}">${esc(label)}</h3>
-          <div class="nft-grid">
-          ${cards.map((n) => {
-            const [width, height] = n.imageSize ?? [1084, 1451];
-            return `<article class="nft-card${n.accent ? " nft-" + n.accent : ""}" id="nft-${esc(n.id)}">
-            <div class="nft-frame" data-tilt><img src="${img(n.image)}" alt="${esc(n.alt)}" loading="lazy" decoding="async" width="${width}" height="${height}" /><span class="nft-glare" aria-hidden="true"></span></div>
-            <div class="nft-info"><div><div class="game-kicker">${esc(n.kicker)}</div><h4>${esc(n.name)}</h4><small>${esc(n.role)}</small></div>${n.price ? `<span class="nft-price">${esc(n.price)}</span>` : ""}</div>
-            <div class="nft-actions"><button class="button button-primary nft-3d" type="button" data-3d="${esc(n.id)}">VIEW IN 3D <span>◆</span></button><a class="button button-ghost nft-bio" href="#lore" data-bio="${esc(n.id)}">READ BIO <span>→</span></a></div>
-          </article>`; }).join("")}
-          </div>
-        </section>`).join("")}
-        <p class="nft-note">CONCEPT ART // PREVIEW ONLY // MINTING IS NOT LIVE</p>
-      </section>
-
-${logSection}
+      ${logSection}
 
       <section class="manifesto" id="about"><div class="manifesto-mark">${logo}</div><div><div class="eyebrow"><span class="eyebrow-line"></span> OUR DIRECTIVE</div><h2>IDEAS FIRST.<br/><span>LIMITS LAST.</span></h2><p>AI STUDIO OWL is an independent platform exploring the universe of artificial intelligence — games, video, storytelling, virtual creators, internet culture, crypto and useful AI technology. One creative ecosystem, built to keep expanding.</p></div><figure class="manifesto-coin"><img src="${img("logo-badge.webp")}" alt="AI STUDIO OWL cyber owl emblem" loading="lazy" decoding="async" width="170" height="170" /><figcaption>THE UNIVERSE<br/><b>OF AI</b></figcaption></figure></section>
 
@@ -230,7 +210,7 @@ ${faqSection}
 initViews();
 initSpotlight();
 renderLore();
-initNftCards();
+
 initAnalytics();
 initGrowth();
 initLanguageSwitcher();

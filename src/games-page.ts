@@ -33,6 +33,26 @@ function actionFor(game: Game): string {
   return `<a class="button button-primary launch-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer" data-play="${esc(game.id)}">${game.status === "alpha" ? "PLAY ALPHA" : `PLAY ${esc(game.title)}`} <span aria-hidden="true">↗</span></a>`;
 }
 
+declare const __OWL_RELEASES__: ReturnType<typeof import("./world-owl-releases").releaseFeed>;
+
+function survivalDownloads(): string {
+  const platforms = [
+    ["Android · APK", __OWL_RELEASES__.android],
+    ["Windows · EXE", __OWL_RELEASES__.windows],
+  ] as const;
+  const items = platforms.map(([label, release]) => {
+    if (!release) return `<span class="button button-ghost is-disabled" aria-disabled="true">${label} · Coming soon</span>`;
+    return `<div style="min-width:0;flex:1 1 190px">
+      <a class="button button-ghost" href="${esc(release.url)}" download rel="noopener noreferrer" aria-label="Download World Owl Survival for ${label}">↓ ${label} · v${esc(release.version)}</a>
+      <details style="margin-top:6px;font-size:12px;overflow-wrap:anywhere"><summary>SHA-256</summary><code>${esc(release.sha256)}</code></details>
+    </div>`;
+  });
+  return `<section aria-label="World Owl Survival downloads" style="margin-top:18px">
+    <div class="game-kicker">WORLD OWL SURVIVAL · DOWNLOADS</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">${items.join("")}</div>
+  </section>`;
+}
+
 function gameCard(game: Game): string {
   return `
     <article class="game-card" id="game-${esc(game.id)}">
@@ -45,6 +65,7 @@ function gameCard(game: Game): string {
         <p>${esc(game.summary)}</p>
         <div class="game-meta">${game.meta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
         <div class="game-actions">${actionFor(game)}<button class="button button-ghost share-btn" type="button" data-share="${esc(game.id)}">SHARE <span>↗</span></button></div>
+        ${game.id === "ai-world-owl" ? survivalDownloads() : ""}
       </div>
     </article>`;
 }

@@ -55,7 +55,7 @@ function renderLore(): void {
         <h3>${esc(c.name)}</h3>
         <div class="dossier-role">${esc(c.role)}</div>
         ${c.bio.map((p) => `<p>${esc(p)}</p>`).join("")}
-        <a class="button button-ghost dossier-card-link" href="#nft-${esc(c.id)}">SEE THE CARD <span>↓</span></a>
+        <a class="button button-ghost dossier-card-link" href="${c.id === "orion" || c.id === "aeon" ? "/crypto/" : ""}#nft-${esc(c.id)}">SEE THE CARD <span>↓</span></a>
       </div>`;
     tabs.forEach((t) => {
       const on = t.dataset.char === c.id;
@@ -198,8 +198,8 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
 
       <section class="nft-section" id="nfts">
         <div class="nft-bg" style="background-image:url(${img("banner-glow.webp")})"></div>
-        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE GENESIS COLLECTION</h2></div><div class="section-note">THE DIVINE &amp; OPERATORS</div></div>
-        ${NFT_COLLECTIONS.map(({ id, label, cards }) => `<section class="nft-collection nft-collection--${id}" aria-labelledby="nft-collection-${id}">
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> THE VAULT</div><h2>THE GENESIS COLLECTION</h2></div><div class="section-note">THE OPERATORS</div></div>
+        ${NFT_COLLECTIONS.filter(collection => collection.id === "operator").map(({ id, label, cards }) => `<section class="nft-collection nft-collection--${id}" aria-labelledby="nft-collection-${id}">
           <h3 id="nft-collection-${id}">${esc(label)}</h3>
           <div class="nft-grid">
           ${cards.map((n) => {

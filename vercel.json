@@ -12,6 +12,24 @@
           "value": "no-store, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/data/owl-signed.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/data/owl-test.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -34,6 +52,12 @@
       "source": "/rpg.html",
       "destination": "/games/",
       "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/owl-test.html",
+      "destination": "/downloads.html"
     }
   ]
 }

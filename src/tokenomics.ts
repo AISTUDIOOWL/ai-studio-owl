@@ -18,7 +18,7 @@ export const tokenSection = `
         <div><small>LAUNCH PLATFORM</small><b>pump.fun</b></div>
         <div><small>LAUNCH STATUS</small><b>LIVE ON SOLANA</b></div>
       </div>
-      <div class="aso-ca"><small>CONTRACT ADDRESS (CA)</small><code style="overflow-wrap:anywhere">CA: ${esc(TOKEN_CA)}</code><div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px"><a href="https://pump.fun/coin/${esc(TOKEN_CA)}" target="_blank" rel="noopener noreferrer">VIEW ON PUMP.FUN ↗</a><a href="https://solscan.io/token/${esc(TOKEN_CA)}" target="_blank" rel="noopener noreferrer">SOLSCAN ↗</a></div></div>
+      <div class="aso-ca"><small>CONTRACT ADDRESS (CA)</small><code style="overflow-wrap:anywhere">CA: ${esc(TOKEN_CA)}</code><div class="owl-token-actions"><button type="button" id="owlCopyCA">COPY ADDRESS</button><a href="https://pump.fun/coin/${esc(TOKEN_CA)}" target="_blank" rel="noopener noreferrer">VIEW ON PUMP.FUN ↗</a><a href="https://solscan.io/token/${esc(TOKEN_CA)}" target="_blank" rel="noopener noreferrer">SOLSCAN ↗</a></div></div>
       <p class="aso-disclaimer">Crypto assets are volatile and may lose all value. No returns or in-game utility are guaranteed. Verify the token address before trading.</p>
     </div>
   </section>`;

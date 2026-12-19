@@ -15,7 +15,7 @@ export const WAITLIST_ENDPOINT = "";
 /** Optional privacy-friendly analytics. Empty means disabled. */
 export const ANALYTICS_DOMAIN = "";
 
-/** Future community token. No address, price, or market data exists yet. */
+/** Official community token on Solana. */
 export const TOKEN_SYMBOL = "$OWL";
 export const TOKEN_NAME = "AI Studio Owl";
-export const TOKEN_CA = "COMING SOON";
+export const TOKEN_CA = "SkgrcEDjysdsskzk7Nv6gpAu6fbs9iPoZJL4N5dpump";

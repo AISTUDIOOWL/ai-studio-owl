@@ -4,11 +4,17 @@ on:
     paths:
       - 'owl-intelligence-core/**'
       - '.github/workflows/owl-core-validation.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.env.example'
   push:
     branches: [main]
     paths:
       - 'owl-intelligence-core/**'
       - '.github/workflows/owl-core-validation.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.env.example'
 permissions:
   contents: read
 jobs:
@@ -21,3 +27,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --test owl-intelligence-core/*.test.mjs
+      - name: Dependency security gate
+        run: npm audit --audit-level=critical

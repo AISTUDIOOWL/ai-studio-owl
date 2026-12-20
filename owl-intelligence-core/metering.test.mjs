@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {quoteUsage} from './metering.mjs';
+const rate={provider:'fixture',model:'test',version:'test-only',verified:true,tier:'premium',input:500000,output:2000000};
+const usage={inputTokens:10000,outputTokens:2000};
+test('premium pricing and markup',()=>{const q=quoteUsage({mode:'premium',rate,...usage,markupBps:2000});assert.equal(q.estimatedProviderMicroUsd,'9000');assert.equal(q.estimatedWalletDebitMicroUsd,'10800')});
+test('free rejects paid tariff',()=>assert.throws(()=>quoteUsage({mode:'free',rate,...usage})));
+test('free zero tariff',()=>assert.equal(quoteUsage({mode:'free',rate:{...rate,tier:'free',input:0,output:0},...usage}).estimatedWalletDebitMicroUsd,'0'));
+test('unverified tariff rejected',()=>assert.throws(()=>quoteUsage({mode:'premium',rate:{...rate,verified:false},...usage})));
+test('negative usage rejected',()=>assert.throws(()=>quoteUsage({mode:'premium',rate,...usage,inputTokens:-1})));
+test('BYOK does not debit wallet',()=>assert.equal(quoteUsage({mode:'byok',rate,...usage}).estimatedWalletDebitMicroUsd,'0'));

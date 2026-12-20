@@ -1,0 +1,23 @@
+name: OWL Intelligence Core
+on:
+  pull_request:
+    paths:
+      - 'owl-intelligence-core/**'
+      - '.github/workflows/owl-intelligence-core.yml'
+  push:
+    branches: [main, 'feat/owl-intelligence-core-*']
+    paths:
+      - 'owl-intelligence-core/**'
+      - '.github/workflows/owl-intelligence-core.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test owl-intelligence-core/metering.test.mjs

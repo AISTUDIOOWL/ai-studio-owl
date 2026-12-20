@@ -1,6 +1,8 @@
+import {verifiedRegistry} from "./catalog.mjs";
+
 // Internal server-only adapters. No public endpoint or automatic paid fallback.
-export async function generateFree({provider, model, prompt, policy, env = process.env, request = fetch}) {
-  if (!policy || policy.provider !== provider || policy.model !== model || policy.verifiedFree !== true || policy.billingDisabled !== true) throw new Error("Free policy not verified");
+export async function generateFree({provider, model, prompt, policy, env = process.env, request = fetch, now = Date.now}) {
+  if (!policy || policy.provider !== provider || policy.model !== model || verifiedRegistry([policy],now()).length !== 1) throw new Error("Free policy not verified");
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000) throw new Error("Invalid prompt");
   if (typeof model !== "string" || !/^[a-zA-Z0-9@._:/-]+$/.test(model)) throw new Error("Invalid model");
   let url, headers, body;
@@ -13,7 +15,7 @@ export async function generateFree({provider, model, prompt, policy, env = proce
     if (!model.endsWith(":free")) throw new Error("Paid model forbidden");
     url = "https://openrouter.ai/api/v1/chat/completions";
     headers = {Authorization:"Bearer "+requireKey("OPENROUTER_API_KEY")};
-    body = {model,messages:[{role:"user",content:prompt}],max_tokens:256,provider:{allow_fallbacks:false,max_price:{prompt:0,completion:0}}};
+    body = {model,messages:[{role:"user",content:prompt}],max_tokens:256,usage:{include:true},provider:{allow_fallbacks:false,max_price:{prompt:0,completion:0,request:0,image:0}}};
   } else if (provider === "cloudflare") {
     const account = requireKey("CLOUDFLARE_ACCOUNT_ID");
     if (!/^[a-f0-9]{32}$/i.test(account) || !model.startsWith("@cf/") || model.includes("..")) throw new Error("Invalid Cloudflare configuration");
@@ -25,6 +27,7 @@ export async function generateFree({provider, model, prompt, policy, env = proce
   if (!response.ok) throw new Error("Provider request failed: "+response.status);
   const data = await response.json();
   if (data.success === false || data.error) throw new Error("Provider rejected request");
+  if (provider === "openrouter" && data.usage?.cost !== 0) throw new Error("Zero cost not confirmed");
   const output = provider === "gemini" ? data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("") : provider === "openrouter" ? data.choices?.[0]?.message?.content : data.result?.response;
   if (typeof output !== "string" || !output.trim()) throw new Error("No text returned");
   return {provider,model,output,usage:provider === "gemini" ? data.usageMetadata ?? null : provider === "openrouter" ? data.usage ?? null : data.result?.usage ?? null};

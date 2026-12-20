@@ -12,6 +12,6 @@ export const catalog = Object.freeze([
   {id:"claude-premium",provider:"openrouter",family:"Claude",tier:"premium",capability:"text",model:null}
 ].map(x=>Object.freeze({...x,enabled:false})));
 export function verifiedRegistry(approvals=[],now=Date.now()) {
-  return approvals.filter(a=>a && a.verifiedFree===true && a.billingDisabled===true && Number.isFinite(a.expiresAt) && a.expiresAt>now && a.capability==="text" && typeof a.model==="string" && catalog.some(c=>c.id===a.id && c.provider===a.provider && c.tier==="free" && c.capability===a.capability && (!c.model||c.model===a.model)) && (a.provider!=="openrouter"||a.model.endsWith(":free"))).map(a=>Object.freeze({...a}));
+  return approvals.filter(a=>a && a.verifiedFree===true && a.billingDisabled===true && Number.isFinite(a.expiresAt) && a.expiresAt>now && a.capability==="text" && typeof a.model==="string" && /^[a-zA-Z0-9@._:/-]{1,160}$/.test(a.model) && !a.model.includes("..") && catalog.some(c=>c.id===a.id && c.provider===a.provider && c.tier==="free" && c.capability===a.capability && (!c.model||c.model===a.model)) && (a.provider!=="openrouter"||a.model.endsWith(":free")) && (a.provider!=="gemini"||/^gemini-[a-z0-9.-]+$/.test(a.model)) && (a.provider!=="cloudflare"||/^@cf\/[a-z0-9._-]+\/[a-z0-9._-]+$/i.test(a.model))).map(a=>Object.freeze({...a}));
 }
 // Approvals must come from trusted server configuration after live pricing, quota and billing verification.

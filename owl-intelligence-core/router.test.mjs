@@ -18,11 +18,22 @@ test("expired and paid approvals rejected",()=>{
  assert.equal(verifiedRegistry([{...approval,model:"openai/gpt-oss-120b"}],1000).length,0);
 });
 test("verified free approval routes only selected provider",async()=>{
- const route=createRouter({registry:verifiedRegistry([approval],1000),generate:async p=>({provider:p.provider,model:p.model,output:"OK"})});
+ const route=createRouter({registry:verifiedRegistry([approval],1000),now:()=>1000,generate:async p=>({provider:p.provider,model:p.model,output:"OK"})});
  assert.equal((await route(req)).model,approval.model);
  await assert.rejects(route({...req,provider:"gemini"}),/No verified/);
 });
 test("provider failure does not leak error",async()=>{
- const route=createRouter({registry:verifiedRegistry([approval],1000),generate:async()=>{throw new Error("secret");}});
+ const route=createRouter({registry:verifiedRegistry([approval],1000),now:()=>1000,generate:async()=>{throw new Error("secret");}});
  await assert.rejects(route(req),/^Error: No verified free provider available$/);
+});
+
+test("approved policy expires after router initialization",async()=>{
+ let now=1000;
+ const route=createRouter({registry:[approval],now:()=>now,generate:()=>assert.fail("expired policy invoked")});
+ now=2000;
+ await assert.rejects(route(req),/No verified/);
+});
+test("catalog bypass denied even with free flags",async()=>{
+ const route=createRouter({registry:[{...approval,model:"another/unknown:free"}],now:()=>1000,generate:()=>assert.fail()});
+ await assert.rejects(route(req),/No verified/);
 });

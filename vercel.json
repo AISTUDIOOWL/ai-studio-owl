@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci",
-  "buildCommand": "node owl-intelligence-core/preview-check.mjs --live && npm run build",
+  "buildCommand": "node owl-intelligence-core/audit-preview.mjs && npm run build",
   "outputDirectory": "dist",
   "headers": [
     {

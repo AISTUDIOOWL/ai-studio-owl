@@ -12,7 +12,7 @@ export async function generateFree({provider, model, prompt, policy, env = proce
     headers = {"x-goog-api-key": requireKey("GEMINI_API_KEY")};
     body = {contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:256}};
   } else if (provider === "openrouter") {
-    if (!model.endsWith(":free")) throw new Error("Paid model forbidden");
+    if (!model.endsWith(":free") && model!=="openrouter/free") throw new Error("Paid model forbidden");
     url = "https://openrouter.ai/api/v1/chat/completions";
     headers = {Authorization:"Bearer "+requireKey("OPENROUTER_API_KEY")};
     body = {model,messages:[{role:"user",content:prompt}],max_tokens:256,usage:{include:true},provider:{allow_fallbacks:false,max_price:{prompt:0,completion:0,request:0,image:0}}};
@@ -28,7 +28,7 @@ export async function generateFree({provider, model, prompt, policy, env = proce
   const data = await response.json();
   if (data.success === false || data.error) throw new Error("Provider rejected request");
   if (provider === "openrouter" && data.usage?.cost !== 0) throw new Error("Zero cost not confirmed");
-  const output = provider === "gemini" ? data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("") : provider === "openrouter" ? data.choices?.[0]?.message?.content : data.result?.response;
+  const output = provider === "gemini" ? data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("") : provider === "openrouter" ? data.choices?.[0]?.message?.content : (data.result?.response ?? data.result?.choices?.[0]?.message?.content);
   if (typeof output !== "string" || !output.trim()) throw new Error("No text returned");
   return {provider,model,output,usage:provider === "gemini" ? data.usageMetadata ?? null : provider === "openrouter" ? data.usage ?? null : data.result?.usage ?? null};
 }

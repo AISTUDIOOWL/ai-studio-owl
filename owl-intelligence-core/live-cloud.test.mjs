@@ -118,3 +118,12 @@ test("other model family is not silently approved",async()=>{
  assert.equal(r.providers[1].generation,"blocked_model_unavailable");
  assert.ok(f.calls.every(c=>c.method==="GET"));
 });
+
+test("official free-only router is a zero-cost fallback, never arbitrary paid models",async()=>{
+ const model={...fixtureModel,id:"openrouter/free"};
+ const f=fake({model});
+ const r=await probeCloud({env,request:f.request,live:true,now});
+ assert.equal(r.providers[1].generation,"passed");
+ assert.equal(r.providers[1].model,model.id);
+ assert.equal(f.calls.filter(c=>c.method==="POST").length,1);
+});

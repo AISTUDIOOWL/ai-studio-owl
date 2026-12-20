@@ -68,5 +68,10 @@
       "source": "/owl-test.html",
       "destination": "/downloads.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/owl-core.js": {
+      "maxDuration": 60
+    }
+  }
 }

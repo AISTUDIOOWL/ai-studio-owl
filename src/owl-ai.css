@@ -72,3 +72,9 @@ html[data-theme="desert"] .owl-ai-send { color: #fff; }
 .owl-ai { --oa-accent: #63e5f6; --oa-violet: #bd86ff; }
 .owl-ai-fab-image { width: 94%; height: 94%; }
 .owl-ai-avatar-image { width: 96%; height: 96%; }
+
+.owl-ai-runtime{display:grid;grid-template-columns:1fr;gap:6px;padding:8px 14px;border-bottom:1px solid rgba(151,191,207,.16)}
+.owl-ai-runtime select,.owl-ai-runtime input{min-width:0;width:100%;box-sizing:border-box;padding:6px 9px;border-radius:7px;background:#101a26;color:#eaf6ff;border:1px solid #385365;font:inherit;font-size:12px}
+.owl-ai-runtime-note,.owl-ai-runtime-source{display:block;font-size:11px;color:#9eb9cc;line-height:1.4}
+.owl-ai-runtime-note[hidden],.owl-ai-runtime-key[hidden]{display:none}
+.owl-ai-runtime-source{margin-top:8px}

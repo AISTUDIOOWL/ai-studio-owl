@@ -1253,3 +1253,7 @@ dialog li::marker {
 #guide code {
   line-height: 1.9;
 }
+
+#cloudSummaryDialog input[type=password]{display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:10px;border-radius:8px;border:1px solid #3b5064;background:#101a25;color:#e7f3ff}
+#cloudSummaryDialog .cloud-consent{display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:.9rem}
+#cloudSummaryDialog #cloudSummaryResult{white-space:pre-wrap;overflow-wrap:anywhere}

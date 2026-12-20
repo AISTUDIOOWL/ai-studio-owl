@@ -1,4 +1,6 @@
 /** OWL_AI chat widget. Talks to /api/owl-ai (streamed SSE) and follows the site language (EN / PT-BR / ES). */
+import { coreConfigured, requestCore, validBetaKey } from "./owl-core-client";
+
 type Lang = "en" | "pt-BR" | "es";
 
 const ENDPOINT: string = import.meta.env?.VITE_OWL_AI_ENDPOINT ?? "/api/owl-ai";
@@ -111,7 +113,16 @@ export function initOwlAi(): void {
   form.append(input, send);
   const note = el("p", "owl-ai-note");
 
-  panel.append(head, log, chips, form, note);
+  const runtime = el("div", "owl-ai-runtime");
+  const mode = el("select", "owl-ai-runtime-mode");
+  for (const value of ["local", "free", "hybrid"]) {
+    const option = el("option"); option.value = value; mode.append(option);
+  }
+  const betaKey = el("input", "owl-ai-runtime-key");
+  betaKey.type = "password"; betaKey.autocomplete = "off"; betaKey.maxLength = 47; betaKey.hidden = true;
+  const runtimeNote = el("small", "owl-ai-runtime-note");
+  runtime.append(mode, betaKey, runtimeNote);
+  panel.append(head, runtime, log, chips, form, note);
   root.append(fab, panel);
   document.body.appendChild(root);
 
@@ -122,9 +133,28 @@ export function initOwlAi(): void {
   let greeting: HTMLElement | null = null;
 
   const t = () => T[currentLang()];
+  const rt = () => ({
+    en: ["Local", "Cloud FREE (beta)", "Hybrid FREE (beta)", "Processing mode", "Private beta key", "Cloud is unavailable. Local remains available.", "Only the latest question is sent to an approved free cloud provider. Never send secrets.", "Private beta key required or expired."],
+    "pt-BR": ["Local", "Nuvem FREE (beta)", "Híbrido FREE (beta)", "Modo de processamento", "Chave beta privada", "Nuvem indisponível. O modo local permanece disponível.", "Só a pergunta atual será enviada a um provedor gratuito aprovado. Não envie segredos.", "Chave beta privada obrigatória ou expirada."],
+    es: ["Local", "Nube FREE (beta)", "Híbrido FREE (beta)", "Modo de procesamiento", "Clave beta privada", "Nube no disponible. El modo local sigue disponible.", "Solo se envía la pregunta actual a un proveedor gratuito aprobado. No envíes secretos.", "Clave beta privada requerida o caducada."],
+  }[currentLang()]);
+  let configured = false;
+  function renderRuntime() {
+    const r=rt();
+    [...mode.options].forEach((option,i)=>{option.textContent=r[i];option.disabled=i>0&&!configured;});
+    if(!configured)mode.value="local";
+    mode.setAttribute("aria-label",r[3]);
+    betaKey.placeholder=r[4]; betaKey.setAttribute("aria-label",r[4]);
+    betaKey.hidden=mode.value==="local";
+    if(betaKey.hidden)betaKey.value="";
+    runtimeNote.textContent=!configured?r[5]:mode.value==="local"?"":r[6];
+    runtimeNote.hidden=!runtimeNote.textContent;
+  }
+  mode.addEventListener("change",renderRuntime);
 
   function renderStatic(): void {
     const s = t();
+    renderRuntime();
     title.textContent = s.title;
     sub.textContent = s.sub;
     fab.setAttribute("aria-label", s.open);
@@ -155,6 +185,8 @@ export function initOwlAi(): void {
     busy = on;
     send.disabled = on;
     input.disabled = on;
+    mode.disabled = on;
+    betaKey.disabled = on;
     log.setAttribute("aria-busy", String(on));
     if (!on) input.focus();
   }
@@ -162,6 +194,9 @@ export function initOwlAi(): void {
   async function ask(raw: string): Promise<void> {
     const text = raw.trim().slice(0, MAX_INPUT);
     if (!text || busy || Date.now() - lastSent < 1500) return;
+    const processing=mode.value;
+    const key=betaKey.value;
+    if(processing!=="local"&&!validBetaKey(key)){addMsg("bot",rt()[7]);betaKey.focus();return;}
     lastSent = Date.now();
     chips.hidden = true;
     input.value = "";
@@ -175,7 +210,19 @@ export function initOwlAi(): void {
     let answer = "";
     controller = new AbortController();
     const timeout = window.setTimeout(() => controller?.abort(), 260000);
+    const cloud = async () => {
+      const result=await requestCore({project:"owl-ai",mode:"free",lang:currentLang(),prompt:text},key,controller!.signal);
+      answer=result.output;
+      bubble.classList.remove("thinking");
+      bubble.textContent=answer;
+      const source=el("small","owl-ai-runtime-source",`FREE · ${result.provider} · ${result.model}`);
+      bubble.append(source);
+      log.scrollTop=log.scrollHeight;
+    };
     try {
+      if(processing==="free")await cloud();
+      else {
+      try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -213,11 +260,17 @@ export function initOwlAi(): void {
         }
       }
       if (!answer.trim()) throw new Error("error");
+      } catch (localError) {
+        // Fallback only on confirmed local unavailability, without partial output. Never on auth/rate/abort.
+        if(processing!=="hybrid"||answer||controller?.signal.aborted||!(localError instanceof Error)||localError.message!=="offline")throw localError;
+        await cloud();
+      }
+      }
       history.push({ role: "assistant", content: answer.trim() });
     } catch (err) {
       const kind = err instanceof Error ? err.message : "error";
       const s2 = t();
-      const msg = kind === "rate" ? s2.rate : kind === "busy" ? s2.busy : kind === "offline" ? s2.offline : s2.error;
+      const msg = kind === "auth" ? rt()[7] : kind === "rate" ? s2.rate : kind === "busy" ? s2.busy : kind === "offline" ? s2.offline : s2.error;
       bubble.classList.remove("thinking");
       bubble.classList.add("error");
       bubble.textContent = answer ? `${answer}\n\n— ${msg}` : msg;
@@ -234,8 +287,8 @@ export function initOwlAi(): void {
     panel.hidden = !open;
     root.classList.toggle("open", open);
     fab.setAttribute("aria-expanded", String(open));
-    if (open) { if (!greeting && !history.length) { greeting = addMsg("bot", t().hello); } input.focus(); }
-    else { controller?.abort(); fab.focus(); }
+    if (open) { void coreConfigured().then(value=>{configured=value;renderRuntime();}); if (!greeting && !history.length) { greeting = addMsg("bot", t().hello); } input.focus(); }
+    else { controller?.abort(); betaKey.value=""; mode.value="local"; renderRuntime(); fab.focus(); }
   }
 
   fab.addEventListener("click", () => setOpen(Boolean(panel.hidden)));

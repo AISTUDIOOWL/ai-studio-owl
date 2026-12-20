@@ -1,4 +1,6 @@
 import './style.css'
+import {coreConfigured,requestCore,validBetaKey,type CoreLang} from '../owl-core-client'
+import {cloudMetrics} from './cloud-metrics.ts'
 import { importLab } from './import.ts'
 import {
   clock,
@@ -108,6 +110,55 @@ let layers: Layers = {
 let screen = canvas(1, 1),
   current: Source = screen.canvas
 const data = () => frames.slice(from, to + 1)
+let cloudReady=false
+let cloudJob:AbortController|undefined
+const cloudDialog=dialog('cloudSummaryDialog')
+const updateCloud=()=>{button('cloudSummarySend').disabled=!cloudReady||!!cloudJob||!!work||!frames.length||!input('cloudSummaryConsent').checked}
+button('cloudSummary').onclick=()=>{
+  cloudReady=false
+  txt('cloudSummaryState',t('Checking availability…','Verificando disponibilidade…','Comprobando disponibilidad…'))
+  txt('cloudSummaryResult','')
+  input('cloudSummaryKey').value=''
+  input('cloudSummaryConsent').checked=false
+  updateCloud()
+  cloudDialog.showModal()
+  void coreConfigured().then(ready=>{
+    if(!cloudDialog.open)return
+    cloudReady=ready
+    txt('cloudSummaryState',ready?t('Private beta available','Beta privado disponível','Beta privada disponible'):t('Cloud unavailable; local analysis remains available.','Nuvem indisponível; a análise local continua disponível.','Nube no disponible; el análisis local sigue disponible.'))
+    updateCloud()
+  })
+}
+input('cloudSummaryConsent').onchange=updateCloud
+cloudDialog.addEventListener('close',()=>{
+  cloudJob?.abort()
+  input('cloudSummaryKey').value=''
+  input('cloudSummaryConsent').checked=false
+  txt('cloudSummaryResult','')
+})
+button('cloudSummarySend').onclick=async()=>{
+  const key=input('cloudSummaryKey').value
+  if(!cloudReady||cloudJob||work||!media||!frames.length||!input('cloudSummaryConsent').checked)return
+  if(!validBetaKey(key)){txt('cloudSummaryResult',t('Private beta key required','Chave beta privada obrigatória','Clave beta privada requerida'));return}
+  const job=new AbortController()
+  cloudJob=job
+  updateCloud()
+  txt('cloudSummaryResult',t('Generating…','Gerando…','Generando…'))
+  try{
+    const metrics=cloudMetrics(data(),!!media.video)
+    const result=await requestCore({project:'owl-image-analysis',mode:'free',lang:t('en','pt-BR','es') as CoreLang,metrics},key,job.signal)
+    if(!job.signal.aborted&&cloudDialog.open)txt('cloudSummaryResult',result.output+'\n\nFREE · '+result.provider+' · '+result.model)
+  }catch(err){
+    if(!job.signal.aborted&&cloudDialog.open){
+      const kind=err instanceof Error?err.message:'error'
+      txt('cloudSummaryResult',kind==='rate'?t('Free quota exhausted','Cota gratuita esgotada','Cuota gratuita agotada'):kind==='auth'?t('Invalid or expired beta key','Chave beta inválida ou expirada','Clave beta inválida o caducada'):t('Cloud unavailable. No paid service was used.','Nuvem indisponível. Nenhum serviço pago foi utilizado.','Nube no disponible. No se utilizó ningún servicio de pago.'))
+    }
+  }finally{
+    if(cloudJob===job)cloudJob=undefined
+    input('cloudSummaryConsent').checked=false
+    updateCloud()
+  }
+}
 const target = () => select('targetLang').value
 const activeReading = () => readings.find((r) => r.start <= frames[index]?.t && frames[index]?.t < r.end)
 const plotType = () => ((focus === 'scene' || !hasFace) && plot === 'gap' ? 'change' : plot)
@@ -124,6 +175,8 @@ function refresh() {
   const have = !!media && !!frames.length
   const busy = !!work
   const video = !!media?.video
+  button('cloudSummary').disabled=busy||!have
+  updateCloud()
   for (const id of ['export', 'overlay', 'layers', 'settings', 'full']) button(id).disabled = busy || !have
   for (const id of ['play', 'prev', 'next', 'resetRange', 'markIn', 'markOut'])
     button(id).disabled = busy || !video || !have

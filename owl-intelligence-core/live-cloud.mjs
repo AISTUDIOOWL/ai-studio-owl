@@ -62,9 +62,9 @@ async function gemini(ctx) {
   const headers={"x-goog-api-key":requireEnv(env,"GEMINI_API_KEY")};
   const data=await getJson(request,"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",headers);
   if(!Array.isArray(data.models))throw new ProbeError("invalid_response");
-  const models=data.models.filter(x=>typeof x?.name==="string"&&/^models\/gemini-[a-z0-9.-]+$/.test(x.name)&&x.supportedGenerationMethods?.includes("generateContent"));
+  const models=data.models.filter(x=>typeof x?.name==="string"&&x.name.length<=167&&/^models\/gemini-[a-z0-9.-]+$/.test(x.name)&&x.supportedGenerationMethods?.includes("generateContent"));
   const policy=approvals.find(a=>a.provider==="gemini"&&models.some(m=>m.name==="models/"+a.model));
-  const base={connection:"passed",candidateCount:models.length,generation:"not_requested"};
+  const base={connection:"passed",candidateCount:models.length,candidates:models.filter(m=>m.name.includes("flash")).slice(0,10).map(m=>m.name.slice(7)),generation:"not_requested"};
   if(!live)return base;
   if(!policy)return {...base,generation:"blocked_free_plan_unverified"};
   return {...base,...await smoke(policy,{env,request,now}),model:policy.model};
@@ -78,12 +78,28 @@ async function openrouter(ctx) {
   if(!Array.isArray(data.data))throw new ProbeError("invalid_response");
   // Require exact catalog model, zero token AND any advertised other prices,
   // no arbitrary model name, no paid fallback, no management key.
-  const models=OR_MODELS.filter(([,id])=>data.data.some(m=>{
-    const p=m?.pricing;
-    return m?.id===id && p && isZero(p.prompt)&&isZero(p.completion)
-      && Object.values(p).every(isZero);
-  }));
-  const base={connection:"passed",candidateCount:models.length,generation:"not_requested"};
+  const validFree= m => {
+    const p=m?.pricing, id=m?.id;
+    return typeof id==="string" && /^[a-z0-9._-]+\/[a-z0-9._-]+:free$/i.test(id) && id.length<=160
+      && p && isZero(p.prompt)&&isZero(p.completion) && Object.values(p).every(isZero)
+      && (!m.architecture?.output_modalities || m.architecture.output_modalities.includes("text"));
+  };
+  const free=data.data.filter(validFree);
+  const models=OR_MODELS.filter(([,id])=>free.some(m=>m.id===id));
+  // Existing catalog families only. Prefer coding Qwen, then Qwen text,
+  // then DeepSeek. Never accept other publishers or an arbitrary paid route.
+  for(const m of free) {
+    const id=m.id;
+    if(id.startsWith("qwen/"))models.push([id.includes("coder")?"qwen-coder":"qwen-general",id]);
+    else if(id.startsWith("deepseek/"))models.push(["deepseek",id]);
+  }
+  models.sort((a,b)=>{
+    const order=["gpt-oss-120b","gpt-oss-20b","qwen-coder","qwen-general","deepseek"];
+    return order.indexOf(a[0])-order.indexOf(b[0]) || a[1].localeCompare(b[1]);
+  });
+  // Only public model names with safe characters; never output provider data/key details.
+  const base={connection:"passed",candidateCount:models.length,zeroPriceFreeModelCount:free.length,
+    eligibleModels:models.slice(0,12).map(([,id])=>id),generation:"not_requested"};
   if(!live)return base;
   if(key.data.is_free_tier!==true || key.data.is_management_key===true ||
       key.data.is_provisioning_key===true) return {...base,generation:"blocked_free_plan_unverified"};
@@ -101,9 +117,9 @@ async function cloudflare(ctx) {
   const headers={Authorization:"Bearer "+requireEnv(env,"CLOUDFLARE_API_TOKEN")};
   const data=await getJson(request,"https://api.cloudflare.com/client/v4/accounts/"+account+"/ai/models/search?per_page=100",headers);
   if(data.success!==true||!Array.isArray(data.result))throw new ProbeError("invalid_response");
-  const models=data.result.filter(m=>typeof m?.name==="string"&&/^@cf\/[a-z0-9._-]+\/[a-z0-9._-]+$/i.test(m.name)&&m.task?.name==="Text Generation");
+  const models=data.result.filter(m=>typeof m?.name==="string"&&m.name.length<=160&&/^@cf\/[a-z0-9._-]+\/[a-z0-9._-]+$/i.test(m.name)&&m.task?.name==="Text Generation");
   const policy=approvals.find(a=>a.provider==="cloudflare"&&models.some(m=>m.name===a.model));
-  const base={connection:"passed",candidateCount:models.length,generation:"not_requested"};
+  const base={connection:"passed",candidateCount:models.length,candidates:models.slice(0,10).map(m=>m.name),generation:"not_requested"};
   if(!live)return base;
   if(!policy)return {...base,generation:"blocked_free_plan_unverified"};
   return {...base,...await smoke(policy,{env,request,now}),model:policy.model};

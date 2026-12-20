@@ -80,7 +80,7 @@ async function openrouter(ctx) {
   // no arbitrary model name, no paid fallback, no management key.
   const validFree= m => {
     const p=m?.pricing, id=m?.id;
-    return typeof id==="string" && /^[a-z0-9._-]+\/[a-z0-9._-]+:free$/i.test(id) && id.length<=160
+    return typeof id==="string" && (/^[a-z0-9._-]+\/[a-z0-9._-]+:free$/i.test(id)||id==="openrouter/free") && id.length<=160
       && p && isZero(p.prompt)&&isZero(p.completion) && Object.values(p).every(isZero)
       && (!m.architecture?.output_modalities || m.architecture.output_modalities.includes("text"));
   };
@@ -92,14 +92,15 @@ async function openrouter(ctx) {
     const id=m.id;
     if(id.startsWith("qwen/"))models.push([id.includes("coder")?"qwen-coder":"qwen-general",id]);
     else if(id.startsWith("deepseek/"))models.push(["deepseek",id]);
+    else if(id==="openrouter/free")models.push(["openrouter-free-router",id]);
   }
   models.sort((a,b)=>{
-    const order=["gpt-oss-120b","gpt-oss-20b","qwen-coder","qwen-general","deepseek"];
+    const order=["gpt-oss-120b","gpt-oss-20b","qwen-coder","qwen-general","deepseek","openrouter-free-router"];
     return order.indexOf(a[0])-order.indexOf(b[0]) || a[1].localeCompare(b[1]);
   });
   // Only public model names with safe characters; never output provider data/key details.
   const base={connection:"passed",candidateCount:models.length,zeroPriceFreeModelCount:free.length,
-    eligibleModels:models.slice(0,12).map(([,id])=>id),generation:"not_requested"};
+    eligibleModels:models.slice(0,12).map(([,id])=>id),zeroPriceFreeModels:free.slice(0,16).map(m=>m.id),generation:"not_requested"};
   if(!live)return base;
   if(key.data.is_free_tier!==true || key.data.is_management_key===true ||
       key.data.is_provisioning_key===true) return {...base,generation:"blocked_free_plan_unverified"};

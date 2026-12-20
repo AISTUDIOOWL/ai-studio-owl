@@ -27,7 +27,7 @@ function fake({key=fixtureKey,model=fixtureModel,cost=0,failGemini=false,rawErro
   assert.equal(opts.method,"POST");
   const body=JSON.parse(opts.body);
   if(url.includes("chat/completions")){
-   assert.equal(body.model,fixtureModel.id);
+   assert.equal(body.model,model.id);
    assert.deepEqual(body.provider.max_price,{prompt:0,completion:0,request:0,image:0});
    assert.equal(body.provider.allow_fallbacks,false);
    assert.equal(body.max_tokens,256);
@@ -102,4 +102,19 @@ test("direct provider rejects expired, uncatalogued and paid policy before netwo
  for(const p of [{...common,expiresAt:1000},{...common,model:"other/model:free"},{...common,model:"openai/gpt-oss-120b"}]) {
   await assert.rejects(generateFree({provider:p.provider,model:p.model,prompt:"hello",policy:p,env,now,request:()=>assert.fail()}),/Free policy/);
  }
+});
+
+test("verified Qwen free model is permitted without paid fallback when GPT is absent",async()=>{
+ const model={...fixtureModel,id:"qwen/qwen3-coder:free"};
+ const f=fake({model});
+ const r=await probeCloud({env,request:f.request,live:true,now});
+ assert.equal(r.providers[1].generation,"passed");
+ assert.equal(r.providers[1].model,model.id);
+ assert.equal(f.calls.filter(c=>c.method==="POST").length,1);
+});
+test("other model family is not silently approved",async()=>{
+ const f=fake({model:{...fixtureModel,id:"unlisted/model:free"}});
+ const r=await probeCloud({env,request:f.request,live:true,now});
+ assert.equal(r.providers[1].generation,"blocked_model_unavailable");
+ assert.ok(f.calls.every(c=>c.method==="GET"));
 });

@@ -48,3 +48,22 @@ Covers default-off preview guard, auth/quota, fixed prompt, no paid fallback, ca
 - OpenRouter free models and current key: https://openrouter.ai/collections/free-models and https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key
 - OpenRouter routing: https://openrouter.ai/docs/guides/routing/provider-selection
 - Workers AI pricing and model search: https://developers.cloudflare.com/workers-ai/platform/pricing/ and https://developers.cloudflare.com/api/ai/models/methods/list/
+
+## Execution record — 2026-12-20 (Brazil)
+
+- Base: `883c7aaf` (006G merged; 006B metering regression also merged).
+- Implementation tested: `4ee1ccb4`; isolated smoke build: `ac33ea7e`.
+- GitHub Actions: OWL Core Validation and OWL Intelligence Core passed; local tests: 28/28.
+- Normal feature Preview build: READY. Dedicated live Preview build: READY.
+- Evidence: https://vercel.com/asg-1a1a/ai-studios-games/Fp1QfTSGNZnAcPeKx9DFgWkHAhTA
+- Build log `OWL_006H_REPORT`: status **passed**, mode **live**.
+
+| Provider | Verified model / route | Metadata | Fixed-message generation | Total probe time | Cost evidence |
+| --- | --- | --- | --- | ---: | --- |
+| Gemini | gemini-3.1-flash-lite | passed | passed | 557 ms | account owner confirmed eligible Free Tier, no billing and quota; published free tariff |
+| OpenRouter | openrouter/free | passed | passed | 1420 ms | current Free tier and remaining quota; zero price catalog; response usage.cost=0 |
+| Cloudflare | @cf/openai/gpt-oss-120b | passed | passed | 1143 ms | account owner confirmed Workers Free with quota; free allocation, no upgrade |
+
+The timings include metadata and inference, not a standalone generation benchmark. The first two diagnostics correctly blocked inference because attestations were absent and the exact GPT-OSS/Qwen/DeepSeek variants were not available at zero price in OpenRouter's live inventory. The documented free-only router passed after exact zero-price verification. Its selected underlying model was not logged. Gemini and Cloudflare had time-limited, branch-scoped attestations only after account-owner confirmation. They were cleared to an empty array after the successful test; the temporary validation branch no longer runs inference in its build command. No Production credentials/billing changes, no paid provider requests, no public endpoint, no GRIDBREAKERS changes.
+
+The first build reported a pre-existing npm critical-severity warning. A dedicated audit identified Vite 6.4.5 / GHSA-p4f5-76q4-ffq7 (network-exposed dev server). Applied the official same-major patch Vite 6.4.6, pinned the manifest and regenerated the lock with npm (only the Vite entry changed). Post-fix npm audit returned 0 vulnerabilities, exit 0; 28/28 core tests still passed. Advisory: https://github.com/advisories/GHSA-p4f5-76q4-ffq7. Large bundle size warnings remain outside this mission's scope.

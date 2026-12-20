@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { releaseFeed } from "./src/world-owl-releases";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 
@@ -18,6 +19,32 @@ function owlAiDev(): Plugin {
           if (!res.headersSent) { res.statusCode = 500; res.end(JSON.stringify({ error: "server" })); }
         }
       });
+    },
+  };
+}
+
+// Keep the research installation and its weights private. Ship only the two inspectable launch scripts.
+function imageAnalysisResources(): Plugin {
+  const root = "tools/owl-image-analysis/";
+  const downloads = ["run_local.py", "adaptive.py"];
+  const read = (name: string) => readFileSync(new URL("./scripts/owl-image-analysis/" + name, import.meta.url));
+  const workerPolicy = "default-src 'self'; connect-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:";
+  const protectWorkers = (req: any, res: any, next: () => void) => {
+    if (/\/(tracker|neural)\.worker[-.]/.test(req.url || "")) res.setHeader("Content-Security-Policy", workerPolicy);
+    next();
+  };
+  return {
+    name: "owl-image-resources",
+    configureServer(server) {
+      server.middlewares.use(protectWorkers);
+      for (const file of downloads) server.middlewares.use("/" + root + file, (_req, res) => {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.end(read(file));
+      });
+    },
+    configurePreviewServer(server) { server.middlewares.use(protectWorkers); },
+    generateBundle() {
+      for (const file of downloads) this.emitFile({ type: "asset", fileName: root + file, source: read(file) });
     },
   };
 }
@@ -43,5 +70,5 @@ export default defineConfig(({ mode }) => {
       this.emitFile({ type: "asset", fileName: "data/world-owl-releases.json", source });
     },
   };
-  return { define: { __OWL_RELEASES__: source }, plugins: [owlAiDev(), releases], build: { rollupOptions: { input: { home: "index.html", owlAi: "tools/owl-ai/index.html", creators: "influencers/index.html", games: "games/index.html", crypto: "crypto/index.html" } } } };
+  return { define: { __OWL_RELEASES__: source }, plugins: [owlAiDev(), releases, imageAnalysisResources()], build: { rollupOptions: { input: { imageAnalysis: "tools/owl-image-analysis/index.html", home: "index.html", owlAi: "tools/owl-ai/index.html", creators: "influencers/index.html", games: "games/index.html", crypto: "crypto/index.html" } } } };
 });

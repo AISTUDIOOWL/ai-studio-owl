@@ -34,6 +34,10 @@ $results=@()
 Push-Location $engine
 try {
   foreach($s in $timeline.segments){
+    if ($null -ne $s.readable -and -not $s.readable) {
+      $results+= [ordered]@{start=$s.start;end=$s.end;status="unreadable";best_hypothesis=$null;alternatives=@()}
+      continue
+    }
     $stem="segment_"+$s.start_frame+"_"+$s.end_frame
     $clip=Join-Path $run ($stem+".mp4"); $marks=Join-Path $run ($stem+".pkl")
     $filter="trim=start_frame={0}:end_frame={1},setpts=PTS-STARTPTS" -f $s.start_frame,$s.end_frame
@@ -52,5 +56,6 @@ try {
   }
 } finally {Pop-Location}
 $out=Join-Path $run "owl-neural-timeline.json"
-[ordered]@{version="0.4.0";visual_only=$true;language=$Language;verified=$false;timeline=$timeline;segments=$results} | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $out -Encoding UTF8
+$sourceHash=(Get-FileHash -Algorithm SHA256 -LiteralPath $Video).Hash.ToLowerInvariant()
+[ordered]@{version="0.5.0";source_sha256=$sourceHash;visual_only=$true;language=$Language;verified=$false;timeline=$timeline;segments=$results} | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $out -Encoding UTF8
 Write-Host "OWL REPORT: $out"

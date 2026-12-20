@@ -3,6 +3,13 @@ on:
   pull_request:
     paths:
       - 'owl-intelligence-core/**'
+      - 'api/owl-core.js'
+      - 'src/owl-core-client.ts'
+      - 'src/owl-ai.ts'
+      - 'src/owl-ai.css'
+      - 'src/image-analysis/**'
+      - 'vite.config.ts'
+      - 'vercel.json'
       - '.github/workflows/owl-core-validation.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -11,6 +18,13 @@ on:
     branches: [main]
     paths:
       - 'owl-intelligence-core/**'
+      - 'api/owl-core.js'
+      - 'src/owl-core-client.ts'
+      - 'src/owl-ai.ts'
+      - 'src/owl-ai.css'
+      - 'src/image-analysis/**'
+      - 'vite.config.ts'
+      - 'vercel.json'
       - '.github/workflows/owl-core-validation.yml'
       - 'package.json'
       - 'package-lock.json'
@@ -20,12 +34,16 @@ permissions:
 jobs:
   offline-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --test owl-intelligence-core/*.test.mjs
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:owl-ai
+      - run: node tests/owl-image-analysis-regression.mjs
       - name: Dependency security gate
-        run: npm audit --audit-level=critical
+        run: npm audit --audit-level=high

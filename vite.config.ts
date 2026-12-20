@@ -7,6 +7,22 @@ function owlAiDev(): Plugin {
   return {
     name: "owl-ai-dev-api",
     configureServer(server) {
+      server.middlewares.use("/api/owl-core", async (req, res) => {
+        let raw = "";
+        for await (const chunk of req) {
+          raw += chunk;
+          if (Buffer.byteLength(raw,"utf8") > 4096) {
+            res.statusCode=413;res.setHeader("Cache-Control","no-store");res.end('{"error":"body_too_large"}');return;
+          }
+        }
+        (req as any).body=raw;
+        try {
+          const mod=await server.ssrLoadModule("/api/owl-core.js");
+          await mod.default(req,res);
+        } catch {
+          if(!res.headersSent){res.statusCode=503;res.end('{"error":"runtime_unavailable"}');}
+        }
+      });
       server.middlewares.use("/api/owl-ai", async (req, res) => {
         let raw = "";
         for await (const chunk of req) raw += chunk;
@@ -54,7 +70,7 @@ function imageAnalysisResources(): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   for (const [key, value] of Object.entries(env)) {
-    if (/^(LLAMA_|OWL_AI_|CF_ACCESS_)/.test(key) && process.env[key] === undefined) process.env[key] = value;
+    if (/^(LLAMA_|OWL_AI_|CF_ACCESS_|OWL_CORE_|GEMINI_API_KEY$|OPENROUTER_API_KEY$|CLOUDFLARE_ACCOUNT_ID$|CLOUDFLARE_API_TOKEN$)/.test(key) && process.env[key] === undefined) process.env[key] = value;
   }
   const feed = releaseFeed(env);
   const source = JSON.stringify(feed);

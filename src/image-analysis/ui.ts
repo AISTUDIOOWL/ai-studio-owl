@@ -110,6 +110,7 @@ export function setup() {
         <input id="files" type="file" accept="video/*,image/*,.mkv,.mov,.ts,.m4v,.webm,.avi" multiple hidden>
         ${b('open', Upload, file, 'primary')}
         ${b('export', Download, exportLabel)}
+        ${b('cloudSummary', Activity, t('Cloud FREE summary', 'Resumo FREE na nuvem', 'Resumen FREE en nube'))}
       </div>
     </section>
     <div id="queue" hidden><select id="pick" aria-label="${file}"></select>${b('clear', Trash2, t('Clear session', 'Limpar sessão', 'Borrar sesión'), 'subtle')}</div>
@@ -247,6 +248,15 @@ export function setup() {
     <footer><span>${icon(ShieldCheck)}${t('Your files stay in this browser.', 'Seus arquivos ficam neste navegador.', 'Tus archivos permanecen en este navegador.')}</span>
     <a href="/tools/owl-image-analysis/lab.html" class="labLink" target="_blank" rel="noopener">${t('Adaptive lab', 'Laboratório adaptativo', 'Laboratorio adaptativo')} · v0.4 ↗</a></footer>
   </main>
+  <dialog id="cloudSummaryDialog">${close()}<h2>${t('Cloud FREE summary (private beta)', 'Resumo FREE na nuvem (beta privado)', 'Resumen FREE en nube (beta privada)')}</h2>
+    <p>${t('Only aggregate scene statistics are sent: frame count, duration, mean luminance, mean change, cuts and still frames. No image, video, audio, filename, transcript or face data is sent.', 'Somente estatísticas agregadas da cena serão enviadas: quadros, duração, luminância média, mudança média, cortes e quadros estáticos. Nenhuma imagem, vídeo, áudio, nome do arquivo, transcrição ou dado facial será enviado.', 'Solo se envían estadísticas agregadas de la escena: fotogramas, duración, luminancia media, cambio medio, cortes y fotogramas estáticos. No se envían imágenes, vídeos, audio, nombres, transcripciones ni datos faciales.')}</p>
+    <p id="cloudSummaryState" role="status"></p>
+    <label for="cloudSummaryKey">${t('Private beta key', 'Chave beta privada', 'Clave beta privada')}</label>
+    <input type="password" id="cloudSummaryKey" autocomplete="off" maxlength="47">
+    <label class="cloud-consent"><input type="checkbox" id="cloudSummaryConsent"> ${t('I agree to send only these statistics to a free cloud provider.', 'Concordo em enviar somente essas estatísticas a um provedor de nuvem gratuito.', 'Acepto enviar solo estas estadísticas a un proveedor gratuito.')}</label>
+    ${b('cloudSummarySend', Activity, t('Send and summarize', 'Enviar e resumir', 'Enviar y resumir'))}
+    <p id="cloudSummaryResult" role="status" aria-live="polite"></p>
+  </dialog>
   <dialog id="config">${close()}<h2>${mode} &amp; ${focus}</h2>
     <div class="prefs">
       <label>${t('Facial landmarks', 'Pontos faciais', 'Puntos faciales')}<input type="checkbox" id="points" checked></label>

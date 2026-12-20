@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {adaptiveTimeline,geometry,Tracker} from '../public/tools/owl-image-analysis/articulation.mjs';
+import {normalizeReport} from '../public/tools/owl-image-analysis/review.mjs';
+const rows=Array.from({length:200},(_,i)=>({time:i/25,faces:[{trackId:1,motionFeatures:[i>90&&i<111?0:i*.02,0,0]}]}));
+const t=adaptiveTimeline(rows,1,8);
+assert.equal(t.length,2);assert.equal(t[0].start,0);assert.equal(t.at(-1).end,8);assert.equal(t[0].end,t[1].start);
+assert(t[0].end>=3&&t[0].end<=5);assert.equal(t[0].endBoundary,'low-motion candidate');
+assert.equal(adaptiveTimeline(rows,1,2).length,1);
+assert.equal(adaptiveTimeline([{time:0,faces:[]}],1,8)[0].endBoundary,'fixed fallback');
+assert.equal(adaptiveTimeline(rows,0,8).length,0);
+const a=Array.from({length:478},(_,i)=>({x:i/478,y:(i%23)/23}));assert.equal(geometry(a,640,480).motionFeatures.length,5);
+const tr=new Tracker();const f={center:[.5,.5],scale:.3};assert.equal(tr.update([f],0)[0].trackId,tr.update([f],.1)[0].trackId);
+assert.equal(normalizeReport({language:'pt',best_hypothesis:{text:'olá'},alternatives:[{text:'oi'}]}).segments[0].best,'olá');
+assert.equal(normalizeReport({language:'es',segments:[{start:0,end:4,best_hypothesis:'hola'}]}).segments[0].end,4);
+assert.throws(()=>normalizeReport({samples:[]}));console.log('OWL regression: 11 assertions OK');

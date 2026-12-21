@@ -72,6 +72,9 @@
   "functions": {
     "api/owl-core.js": {
       "maxDuration": 60
+    },
+    "api/owl-core-006i-smoke.js": {
+      "maxDuration": 60
     }
   }
 }

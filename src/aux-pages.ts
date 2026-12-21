@@ -16,15 +16,41 @@ app.innerHTML = `
     <nav aria-label="Navigation"><a href="/">Back to main site</a><a href="/tools/">Back to Tools</a></nav>
     <div class="owl-aux-lang" role="group" aria-label="Select language"><button data-language="en" type="button">EN</button><button data-language="pt-BR" type="button">BR</button><button data-language="es" type="button">ES</button></div>
   </header>
-  <main>${aiPage ? `<section class="owl-aux-hero"><img src="/images/owl-ai-logo.webp" alt="OWL_AI" width="120" height="120"><div><div class="owl-aux-kicker">AI STUDIO OWL / R&amp;D</div><h1>OWL_AI</h1><h2>AI assistant</h2><p>Explore the assistant, its development roadmap and release history.</p><button type="button" id="auxOpenChat" class="owl-aux-action">Open OWL_AI chat</button><p class="owl-aux-note">AI responses depend on service availability.</p></div></section><section class="owl-aux-roadmap" id="roadmap" aria-label="OWL_AI evolution roadmap"><div id="owl-ai-roadmap"></div></section>` : owlTwinsMarkup().replace('href="#join"', 'href="/#join"')}</main>
+  <main>${aiPage ? `<section class="owl-workspace" aria-label="OWL_AI">
+ <aside class="owl-workspace-intro">
+  <img src="/images/owl-ai-logo.webp" alt="" width="200" height="200">
+  <div class="owl-aux-kicker">AI STUDIO OWL</div>
+  <h1>OWL_AI</h1>
+  <p data-owl-copy="intro">Your assistant for games, creative tools and the OWL universe.</p>
+  <div class="owl-workspace-links">
+   <a href="#roadmap" data-owl-copy="roadmap">Development roadmap</a>
+   <a href="/downloads.html">WORLD OWL SURVIVAL</a>
+   <a href="/tools/owl-image-analysis/">OWL Image Analysis</a>
+   <a href="/tools/character-studio/">OWL Character Studio</a>
+  </div>
+  <p class="owl-aux-note" data-owl-copy="quota">Free cloud access depends on daily quota and service availability. The offline guide is always available.</p>
+ </aside>
+ <div id="owl-chat-mount"></div>
+</section><section class="owl-aux-roadmap" id="roadmap" aria-label="OWL_AI evolution roadmap"><div id="owl-ai-roadmap"></div></section>` : owlTwinsMarkup().replace('href="#join"', 'href="/#join"')}</main>
   <footer class="owl-aux-footer">AI STUDIO OWL · ${aiPage ? "TOOLS" : "CREATORS"}</footer>
 </div>`;
 initLanguageSwitcher();
 if (aiPage) {
-  initOwlAi();
+  initOwlAi(document.getElementById("owl-chat-mount")!);
   initOwlAiRoadmap("#owl-ai-roadmap", "/data/owl-ai-roadmap.json");
-  document.getElementById("auxOpenChat")?.addEventListener("click", () => {
-    const fab = document.querySelector<HTMLButtonElement>("#owlAiRoot .owl-ai-fab");
-    if (fab?.getAttribute("aria-expanded") !== "true") fab?.click();
-  });
+  const copy = {
+    en: {intro:"Your assistant for games, creative tools and the OWL universe.",roadmap:"Development roadmap",quota:"Free cloud access depends on daily quota and service availability. The offline guide is always available."},
+    "pt-BR": {intro:"Seu assistente para jogos, ferramentas criativas e o universo OWL.",roadmap:"Roadmap de desenvolvimento",quota:"O acesso gratuito à nuvem depende das cotas diárias e da disponibilidade do serviço. O guia offline está sempre disponível."},
+    es: {intro:"Tu asistente para juegos, herramientas creativas y el universo OWL.",roadmap:"Hoja de ruta",quota:"El acceso gratuito a la nube depende de la cuota diaria y del servicio. La guía offline siempre está disponible."}
+  };
+  const updateCopy=()=>{
+    const lang=document.documentElement.lang.toLowerCase();
+    const dict=copy[lang.startsWith("pt")?"pt-BR":lang.startsWith("es")?"es":"en"];
+    document.querySelectorAll<HTMLElement>("[data-owl-copy]").forEach(node=>{
+      const key=node.dataset.owlCopy as keyof typeof dict;
+      if(dict[key]&&node.textContent!==dict[key])node.textContent=dict[key];
+    });
+  };
+  updateCopy();
+  new MutationObserver(updateCopy).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 }

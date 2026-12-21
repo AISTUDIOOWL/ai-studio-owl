@@ -18,6 +18,10 @@ export function readRuntimeConfig(env=process.env,now=Date.now()){
  const limits=boundedLimits(env);
  const keys=parseAccessKeys(env.OWL_CORE_ACCESS_KEYS,now);
  const registry=parseApprovals(env,now);
- if(!Number.isSafeInteger(freeUntil)||freeUntil<=now||freeUntil>now+SEVEN_DAYS||!validD1Config(storage)||!limits||!keys.length||!registry.length)return {enabled:false};
- return {enabled:true,storage,limits,keys,registry,mode:"free"};
+ if(!Number.isSafeInteger(freeUntil)||freeUntil<=now||freeUntil>now+SEVEN_DAYS||!validD1Config(storage)||!limits||!registry.length)return {enabled:false};
+ // An explicit, independent switch for the public text chat. Private products still require access keys.
+ const publicChat=env.OWL_CORE_PUBLIC_CHAT==="1"&&env.VERCEL==="1"&&
+  /^[a-f0-9]{64}$/.test(env.OWL_CORE_VISITOR_SECRET||"")&&registry.some(p=>p.provider==="cloudflare");
+ if(!keys.length&&!publicChat)return {enabled:false};
+ return {enabled:true,storage,limits,keys,registry,publicChat,mode:"free"};
 }

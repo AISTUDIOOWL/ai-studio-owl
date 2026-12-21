@@ -109,3 +109,50 @@ test("HTTP guard blocks origins, content types and oversize; status exposes no s
  assert.equal((await invoke({method:"POST",headers:{"content-type":"application/json"},body:"x".repeat(4097)})).status,413);
  assert.equal((await invoke({method:"POST",headers:{"content-type":"application/json"},body:"not json"})).status,400);
 });
+
+const publicEnv={...env,VERCEL:"1",OWL_CORE_ACCESS_KEYS:undefined,OWL_CORE_VISITOR_SECRET:"e".repeat(64),OWL_CORE_PUBLIC_CHAT:"1"};
+const visit={env:publicEnv,authorization:undefined,visitorIp:"192.0.2.4"};
+test("public chat is explicitly enabled, text only, and only spends one Cloudflare reservation",async()=>{
+ const ids=[];
+ const quotaFactory=()=>async input=>{
+  assert.equal(input.project,"owl-ai");
+  assert.equal(input.attempts,1);
+  assert.match(input.principalId,/^[a-f0-9]{64}$/);
+  ids.push(input.principalId);
+  return true;
+ };
+ for(const visitorIp of [visit.visitorIp,visit.visitorIp,"2001:db8::1"]){
+  const response=await result({...visit,visitorIp,quotaFactory});
+  assert.equal(response.status,200);
+  assert.equal(response.body.provider,"cloudflare");
+ }
+ assert.equal(ids[0],ids[1]);
+ assert.notEqual(ids[0],ids[2]);
+ assert.equal((await result({...visit,quotaFactory:()=>async()=>false,generate:never})).status,429);
+ assert.equal((await result({...visit,quotaFactory:()=>never,generate:never})).status,503);
+});
+test("no public escalation or fallback to paid, private or disabled services",async()=>{
+ for(const overrides of [{body:image},{authorization:"Bearer wrong"},{visitorIp:undefined},{visitorIp:"1.1.1.1, 2.2.2.2"},
+  {body:{...chat,mode:"paid"}},{body:{...chat,provider:"gemini"}},{body:{...chat,prompt:"a".repeat(801)}}]){
+  const r=await result({...visit,...overrides,quotaFactory:never,generate:never});
+  assert.ok([400,401,403].includes(r.status));
+ }
+ for(const field of ["OWL_CORE_PUBLIC_CHAT","OWL_CORE_VISITOR_SECRET","VERCEL","CLOUDFLARE_API_TOKEN","OWL_CORE_RUNTIME_ENABLED","OWL_CORE_STORAGE_FREE_UNTIL_MS"]){
+  assert.equal(readRuntimeConfig({...publicEnv,[field]:""},now).enabled,false,field);
+ }
+});
+test("only Vercel client address and matching origin enable visitor access",async()=>{
+ const handler=createHandler({env:publicEnv,run:args=>result({...args,env:publicEnv})});
+ const host="aistudioowl.vercel.app";
+ async function send(extra={},method="POST"){
+  const headers={host,"content-type":"application/json","x-forwarded-for":"198.51.100.8",origin:"https://"+host,"x-vercel-forwarded-for":visit.visitorIp,...extra};
+  const res={setHeader(){},end(s){this.body=JSON.parse(s)}};
+  await handler({method,headers,body:chat},res);
+  return res;
+ }
+ assert.deepEqual((await send({},"GET")).body,{publicChat:true,status:"disabled",mode:"free"});
+ assert.equal((await send()).statusCode,200);
+ for(const extra of [{origin:undefined},{host:"example.org"},{"x-vercel-forwarded-for":undefined}]){
+  assert.equal((await send(extra)).statusCode,401);
+ }
+});

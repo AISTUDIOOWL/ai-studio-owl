@@ -1,17 +1,27 @@
 {
   "schemaVersion": 1,
-  "roadmapVersion": "1.1.0",
-  "currentRelease": "EXPERIMENTAL · integração local",
-  "updatedAt": "2026-11-22",
+  "roadmapVersion": "1.2.0",
+  "currentRelease": "OWL_AI · acesso público FREE",
+  "updatedAt": "2026-12-20",
   "refreshIntervalSeconds": 60,
   "currentModel": {
     "name": "Qwen3 1.7B Instruct — GGUF Q4_K_M",
     "runtime": "llama.cpp b12532 · CPU",
     "endpoint": "Servidor privado (não exposto publicamente)",
     "status": "verified-local",
-    "note": "Qwen3 1.7B Instruct Q4_K_M via llama.cpp b12532. O acesso público ainda depende da infraestrutura protegida de produção."
+    "note": "Modelo local validado anteriormente. O status atual aparece no chat. Nuvem pública: Cloudflare Workers AI (GPT-OSS 120B), sujeita à autorização e às cotas FREE.",
+    "translations": {
+      "en": {
+        "endpoint": "Private local server",
+        "note": "Previously validated local model. See chat for current availability. Public cloud: Cloudflare Workers AI (GPT-OSS 120B), subject to FREE approval and quotas."
+      },
+      "es": {
+        "endpoint": "Servidor local privado",
+        "note": "Modelo local validado anteriormente. Consulta el chat para conocer la disponibilidad actual. Nube pública: Cloudflare Workers AI (GPT-OSS 120B), sujeta a autorización y cuotas FREE."
+      }
+    }
   },
-  "intro": "A OWL_AI está disponível em modo Experimental no pacote local do AI STUDIO OWL. Acompanhe o que já foi integrado, o que ainda está em validação e os próximos passos antes do lançamento público.",
+  "intro": "Acompanhe a evolução da OWL_AI, com guia offline, Qwen local e inferência pública FREE quando disponível.",
   "phases": [
     {
       "id": "foundation",
@@ -618,6 +628,104 @@
           "subtitle": "Revisión final del repositorio y un proceso repetible para actualizar la hoja de ruta."
         }
       }
+    },
+    {
+      "id": "hybrid-core",
+      "status": "in_progress",
+      "title": "Inteligência híbrida",
+      "subtitle": "Roteamento gratuito, acesso público e evolução do assistente.",
+      "translations": {
+        "en": {
+          "title": "Hybrid intelligence",
+          "subtitle": "Free routing, public access and assistant evolution."
+        },
+        "es": {
+          "title": "Inteligencia híbrida",
+          "subtitle": "Enrutamiento gratuito, acceso público y evolución del asistente."
+        }
+      },
+      "items": [
+        {
+          "id": "006h",
+          "status": "completed",
+          "title": "006H · Conexão cloud",
+          "description": "Gemini, OpenRouter e Cloudflare testados em Preview; disponibilidade depende das cotas.",
+          "translations": {
+            "en": {
+              "title": "006H · Cloud connection",
+              "description": "Gemini, OpenRouter and Cloudflare tested in Preview; availability depends on quotas."
+            },
+            "es": {
+              "title": "006H · Conexión cloud",
+              "description": "Gemini, OpenRouter y Cloudflare probados en Preview; disponibilidad sujeta a cuotas."
+            }
+          }
+        },
+        {
+          "id": "006i",
+          "status": "completed",
+          "title": "006I · Runtime protegido",
+          "description": "Cotas persistentes D1 e acesso por projeto.",
+          "translations": {
+            "en": {
+              "title": "006I · Secure runtime",
+              "description": "Durable D1 quotas and project-specific access."
+            },
+            "es": {
+              "title": "006I · Runtime seguro",
+              "description": "Cuotas persistentes en D1 y acceso por proyecto."
+            }
+          }
+        },
+        {
+          "id": "006j",
+          "status": "completed",
+          "title": "006J · Guia offline",
+          "description": "Estado do serviço, seleção de modo, nova conversa e cancelamento.",
+          "translations": {
+            "en": {
+              "title": "006J · Offline guide",
+              "description": "Service status, mode selection, new conversation and cancellation."
+            },
+            "es": {
+              "title": "006J · Guía offline",
+              "description": "Estado del servicio, selección de modo, nueva conversación y cancelación."
+            }
+          }
+        },
+        {
+          "id": "006k",
+          "status": "in_progress",
+          "title": "006K · OWL_AI pública",
+          "description": "Chat dedicado e modo gratuito sem chave, com validação de produção e cotas.",
+          "translations": {
+            "en": {
+              "title": "006K · Public OWL_AI",
+              "description": "Dedicated chat and keyless free mode, with production validation and quotas."
+            },
+            "es": {
+              "title": "006K · OWL_AI pública",
+              "description": "Chat dedicado y modo gratuito sin clave, con validación en producción y cuotas."
+            }
+          }
+        },
+        {
+          "id": "knowledge-next",
+          "status": "planned",
+          "title": "Base de conhecimento OWL",
+          "description": "Ampliar as informações verificadas e a assistência em ferramentas e jogos.",
+          "translations": {
+            "en": {
+              "title": "OWL knowledge base",
+              "description": "Expand verified information and assistance with tools and games."
+            },
+            "es": {
+              "title": "Base de conocimiento OWL",
+              "description": "Ampliar información verificada y asistencia en herramientas y juegos."
+            }
+          }
+        }
+      ]
     }
   ],
   "changelog": [
@@ -680,6 +788,21 @@
           "description": "El widget único se marcó como Experimental y la hoja de ruta dinámica se integró en la página principal. Esta integración es local; el despliegue y el funcionamiento público siguen pendientes."
         }
       }
+    },
+    {
+      "date": "2026-12-20",
+      "label": "006K · OWL_AI",
+      "description": "Interface dedicada e abertura pública da nuvem FREE, com validação de produção em andamento.",
+      "translations": {
+        "en": {
+          "label": "006K · OWL_AI",
+          "description": "Dedicated interface and public FREE cloud access, with production validation in progress."
+        },
+        "es": {
+          "label": "006K · OWL_AI",
+          "description": "Interfaz dedicada y acceso público FREE, con validación en producción en curso."
+        }
+      }
     }
   ],
   "maintenance": {
@@ -688,14 +811,14 @@
   },
   "translations": {
     "en": {
-      "intro": "OWL_AI is available in Experimental mode in the local AI STUDIO OWL package. Follow what has been integrated, what is still being validated and what remains before public launch."
+      "intro": "Follow OWL_AI development, including its offline guide, local Qwen and public FREE inference when available."
     },
     "es": {
-      "intro": "OWL_AI está disponible en modo Experimental en el paquete local de AI STUDIO OWL. Sigue lo que ya se integró, lo que sigue en validación y los pasos pendientes antes del lanzamiento público."
+      "intro": "Sigue la evolución de OWL_AI, con guía offline, Qwen local e inferencia pública FREE cuando esté disponible."
     }
   },
   "currentReleaseTranslations": {
-    "en": "EXPERIMENTAL · local integration",
-    "es": "EXPERIMENTAL · integración local"
+    "en": "OWL_AI · public FREE access",
+    "es": "OWL_AI · acceso público FREE"
   }
 }

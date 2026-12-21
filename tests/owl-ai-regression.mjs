@@ -54,11 +54,12 @@ assert.match(api, /MAX_TOKENS_KB = 480/);
 
 const roadmap = JSON.parse(fs.readFileSync(new URL("../public/data/owl-ai-roadmap.json", import.meta.url), "utf8"));
 assert.equal(roadmap.schemaVersion, 1);
-assert.equal(roadmap.roadmapVersion, "1.1.0");
+assert.equal(roadmap.roadmapVersion, "1.2.0");
 assert.ok(roadmap.translations?.en?.intro && roadmap.translations?.es?.intro);
 assert.ok(roadmap.currentReleaseTranslations?.en && roadmap.currentReleaseTranslations?.es);
 const tasks = roadmap.phases.flatMap((phase) => phase.items);
-assert.ok(tasks.length >= 30);
+assert.ok(tasks.length >= 35);
+assert.ok(tasks.some(t=>t.id==="006k"));
 for (const phase of roadmap.phases) {
   assert.ok(phase.translations?.en?.title?.length > 3 && phase.translations?.es?.title?.length > 3, `${phase.id} phase translations must contain full titles`);
   assert.ok(phase.translations?.en?.subtitle?.length > 10 && phase.translations?.es?.subtitle?.length > 10, `${phase.id} phase translations must contain full subtitles`);

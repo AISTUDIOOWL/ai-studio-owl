@@ -26,7 +26,11 @@ export default async function handler(req,res){
  const report={mode:"free",previewOnly:true};
  try{
   const c={account:process.env.OWL_CORE_D1_ACCOUNT_ID,database:process.env.OWL_CORE_D1_DATABASE_ID,token:process.env.OWL_CORE_D1_TOKEN};
-  if(!validD1Config(c))return send(200,{...report,stage,passed:false,reason:"D1 configuration format"});
+  if(!validD1Config(c))return send(200,{...report,stage,passed:false,reason:"D1 configuration format",fields:{
+   account:{present:!!c.account,valid:/^[a-f0-9]{32}$/i.test(c.account||""),trimValid:/^[a-f0-9]{32}$/i.test(c.account?.trim()||""),sameAsWorkersAI:!!c.account&&c.account===process.env.CLOUDFLARE_ACCOUNT_ID},
+   database:{present:!!c.database,valid:/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(c.database||""),trimValid:/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(c.database?.trim()||"")},
+   token:{present:!!c.token,valid:typeof c.token==="string"&&c.token.length>=20,trimValid:typeof c.token==="string"&&c.token.trim().length>=20}
+  }});
   const base="https://api.cloudflare.com/client/v4/accounts/"+c.account+"/d1/database/"+c.database;
   const headers={Authorization:"Bearer "+c.token,"Content-Type":"application/json"};
   const requestD1=async (url,method,body)=>{

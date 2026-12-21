@@ -1,5 +1,5 @@
 // Isolated, expiring 006I Preview integration test. Never merge into main.
-import {createHash,randomBytes,timingSafeEqual} from "node:crypto";
+import {createHash,randomBytes,timingSafeEqual,publicEncrypt,constants} from "node:crypto";
 import {createHandler} from "./owl-core.js";
 import {runRuntime} from "../owl-intelligence-core/runtime.mjs";
 import {validD1Config} from "../owl-intelligence-core/runtime-quota.mjs";
@@ -26,6 +26,18 @@ export default async function handler(req,res){
  const report={mode:"free",previewOnly:true};
  try{
   const c={account:process.env.OWL_CORE_D1_ACCOUNT_ID,database:process.env.OWL_CORE_D1_DATABASE_ID,token:process.env.OWL_CORE_D1_TOKEN};
+  if(!validD1Config(c)&&typeof gate.publicKey==="string"&&typeof c.token==="string"&&c.token.length>=20){
+   stage="canonical_database_discovery";
+   const account=process.env.CLOUDFLARE_ACCOUNT_ID;
+   if(!/^[a-f0-9]{32}$/i.test(account||""))return send(200,{...report,stage,passed:false,reason:"existing account identifier unavailable"});
+   const list=await fetch("https://api.cloudflare.com/client/v4/accounts/"+account+"/d1/database?name=owl-core-preview",{headers:{Authorization:"Bearer "+c.token},signal:AbortSignal.timeout(6000),redirect:"error"});
+   const data=await list.json().catch(()=>null);
+   const matches=Array.isArray(data?.result)?data.result.filter(d=>d.name==="owl-core-preview"&&validD1Config({account,database:d.uuid,token:c.token})):[];
+   if(!list.ok||data?.success!==true||matches.length!==1)return send(200,{...report,stage,passed:false,status:list.status,matches:matches.length});
+   // Return only the canonical non-credential identifiers, encrypted to the operator's temporary public key.
+   const ciphertext=publicEncrypt({key:gate.publicKey,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:"sha256"},Buffer.from(JSON.stringify({account,database:matches[0].uuid}))).toString("base64");
+   return send(200,{...report,stage,passed:true,databaseFound:true,encryptedIdentifiers:ciphertext});
+  }
   if(!validD1Config(c))return send(200,{...report,stage,passed:false,reason:"D1 configuration format",fields:{
    account:{present:!!c.account,valid:/^[a-f0-9]{32}$/i.test(c.account||""),trimValid:/^[a-f0-9]{32}$/i.test(c.account?.trim()||""),sameAsWorkersAI:!!c.account&&c.account===process.env.CLOUDFLARE_ACCOUNT_ID},
    database:{present:!!c.database,valid:/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(c.database||""),trimValid:/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(c.database?.trim()||"")},

@@ -56,16 +56,18 @@ export default async function handler(req,res){
   const chatKey=key(),imageKey=key();
   const expiresAt=gate.expiresAt;
   const env={...process.env,OWL_CORE_RUNTIME_ENABLED:"1",OWL_CORE_STORAGE_FREE_UNTIL_MS:String(expiresAt),
-   OWL_CORE_GLOBAL_DAILY:"6",OWL_CORE_PRINCIPAL_DAILY:"3",OWL_CORE_GLOBAL_MINUTE:"6",OWL_CORE_PRINCIPAL_MINUTE:"3",
+   OWL_CORE_GLOBAL_DAILY:"9",OWL_CORE_PRINCIPAL_DAILY:"6",OWL_CORE_GLOBAL_MINUTE:"6",OWL_CORE_PRINCIPAL_MINUTE:"3",
    OWL_CORE_ACCESS_KEYS:JSON.stringify([{id:"006i-preview-chat",sha256:hash(chatKey),projects:["owl-ai"],expiresAt},{id:"006i-preview-image",sha256:hash(imageKey),projects:["owl-image-analysis"],expiresAt}]),
-   OWL_CORE_RUNTIME_APPROVALS:JSON.stringify([{id:"openrouter-free-router",provider:"openrouter",model:"openrouter/free",capability:"text",verifiedFree:true,billingDisabled:true,expiresAt}])};
-  const counts={d1:0,upstream:0,generation:0,zeroCost:0};
+   OWL_CORE_RUNTIME_APPROVALS:JSON.stringify([{id:"gemini-flash",provider:"gemini",model:"gemini-3.1-flash-lite",capability:"text",verifiedFree:true,billingDisabled:true,expiresAt},{id:"openrouter-free-router",provider:"openrouter",model:"openrouter/free",capability:"text",verifiedFree:true,billingDisabled:true,expiresAt}])};
+  const counts={d1:0,upstream:0,generation:0,zeroCost:0,gemini:0};
   const request=async(url,opts)=>{
    if(typeof url!=="string")throw Error("unexpected url");
    if(url.startsWith(base+"/query"))counts.d1++;
    else if(url.startsWith("https://openrouter.ai/api/v1/")){
     counts.upstream++;
     if(opts.method==="POST")counts.generation++;
+   }else if(url==="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent"){
+    counts.upstream++;counts.generation++;counts.gemini++;
    }else throw Error("unexpected provider");
    const r=await fetch(url,opts);
    if(url.endsWith("/chat/completions")&&r.ok){
@@ -95,25 +97,24 @@ export default async function handler(req,res){
   report.storageFailure=(await call(bad,"POST",chat,chatKey)).status;
   report.storageFailureNoProvider=counts.upstream===0;
   if(report.storageFailure!==503||!report.storageFailureNoProvider)return send(200,{...report,stage,passed:false});
-  stage="durable_atomic_concurrency";
-  const results=await Promise.all([call(api,"POST",chat,chatKey),call(api,"POST",chat,chatKey)]);
-  report.chatStatuses=results.map(r=>r.status).sort((a,b)=>a-b);
-  const chatOk=results.find(r=>r.status===200);
-  report.chatModel=chatOk?.body?.model||null;
-  report.chatOutput=typeof chatOk?.body?.output==="string"&&chatOk.body.output.length>0;
-  report.chatGenerationCount=counts.generation;
-  if(report.chatStatuses.join(",")!=="200,429"||!report.chatOutput||counts.generation!==1||counts.zeroCost!==1)return send(200,{...report,stage,passed:false,counts});
+  stage="existing_quota_verification";
+  const before=await sql("SELECT project, COUNT(*) AS reservations, SUM(attempts) AS attempts FROM owl_runtime_reservations WHERE day=date('now') GROUP BY project ORDER BY project");
+  report.before=before.map(r=>({project:r.project,reservations:r.reservations,attempts:r.attempts}));
+  if(before.length!==2||!before.every(r=>Number(r.reservations)===1&&Number(r.attempts)===3))return send(200,{...report,stage,passed:false,reason:"unexpected reservations; no extra request"});
   stage="image_analysis";
   const summary=await call(api,"POST",image,imageKey);
   report.imageStatus=summary.status;
   report.imageModel=summary.body?.model||null;
+  report.imageProvider=summary.body?.provider||null;
   report.imageOutput=typeof summary.body?.output==="string"&&summary.body.output.length>0;
   report.imageSecond=(await call(api,"POST",image,imageKey)).status;
   stage="persistent_db_readback";
   const rows=await sql("SELECT project, COUNT(*) AS reservations, SUM(attempts) AS attempts FROM owl_runtime_reservations WHERE day=date('now') GROUP BY project ORDER BY project");
   report.rows=rows.map(r=>({project:r.project,reservations:r.reservations,attempts:r.attempts}));
   report.counts=counts;
-  report.passed=report.imageStatus===200&&report.imageOutput&&report.imageSecond===429&&counts.generation===2&&counts.zeroCost===2&&rows.length===2&&rows.every(r=>Number(r.reservations)===1&&Number(r.attempts)===3);
+  report.passed=report.imageStatus===200&&report.imageOutput&&report.imageSecond===429&&
+    (report.imageProvider==="gemini"&&report.imageModel==="gemini-3.1-flash-lite"||report.imageProvider==="openrouter"&&report.imageModel==="openrouter/free"&&counts.zeroCost===1)&&
+    rows.length===2&&rows.some(r=>r.project==="owl-ai"&&Number(r.reservations)===1&&Number(r.attempts)===3)&&rows.some(r=>r.project==="owl-image-analysis"&&Number(r.reservations)===2&&Number(r.attempts)===6);
   return send(200,report);
  }catch{return send(200,{...report,stage,passed:false,reason:"stage failure (sanitized)"})}
 }

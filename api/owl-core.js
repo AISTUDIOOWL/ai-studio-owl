@@ -1,4 +1,4 @@
-// Public HTTP route, but inference is closed-beta, authenticated, persistent-quota gated, and disabled by default.
+// Only the same-origin OWL_AI text path can use public access. Other projects require bearer auth.
 import {runRuntime,runtimeStatus} from "../owl-intelligence-core/runtime.mjs";
 const MAX_BODY=4096;
 function reply(res,status,body){
@@ -7,7 +7,7 @@ function reply(res,status,body){
  res.end(JSON.stringify(body));
 }
 export function originAllowed(origin,env=process.env){
- if(origin===undefined)return true; // non-browser clients still require bearer auth
+ if(origin===undefined)return true; // public access also requires a matching Origin below
  if(typeof origin!=="string")return false;
  const hosts=["https://aistudioowl.vercel.app"];
  for(const v of [env.VERCEL_URL,env.VERCEL_BRANCH_URL,env.VERCEL_PROJECT_PRODUCTION_URL])if(typeof v==="string"&&/^[a-z0-9.-]+\.vercel\.app$/i.test(v))hosts.push("https://"+v);
@@ -33,7 +33,10 @@ export function createHandler({env=process.env,run=runRuntime,status=runtimeStat
    body=JSON.parse(raw);
   }catch{return reply(res,400,{error:"invalid_json"})}
   try{
-   const result=await run({authorization:req.headers?.authorization,body,env});
+   const {origin,host,authorization}=req.headers||{};
+   const visitorIp=origin && origin==="https://"+host && env.VERCEL==="1"
+    ? req.headers["x-vercel-forwarded-for"] : undefined;
+   const result=await run({authorization,body,env,visitorIp});
    if(result.status===429)res.setHeader("Retry-After","60");
    return reply(res,result.status,result.body);
   }catch{return reply(res,503,{error:"runtime_unavailable"})}

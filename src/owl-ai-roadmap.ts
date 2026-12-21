@@ -36,6 +36,7 @@ type RoadmapData = {
     endpoint: string;
     status: string;
     note: string;
+    translations?: Partial<Record<"en" | "es", {endpoint:string;note:string}>>;
   };
   intro: string;
   phases: RoadmapPhase[];
@@ -170,7 +171,7 @@ const NEXUS_GROUPS = [
   { id: "genesis", phases: ["foundation"], names: ["Genesis", "Gênese", "Génesis"], icon: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><rect x="10" y="10" width="4" height="4"/>' },
   { id: "neural", phases: ["server-architecture", "reasoning-creative"], names: ["Neural core", "Núcleo neural", "Núcleo neural"], icon: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="16" r="2.5"/><circle cx="19" cy="16" r="2.5"/><circle cx="12" cy="20" r="2"/><path d="m10.5 7-4 7m7-7 4 7M7.5 16h9m-9 2 3 2m3 0 3-2"/>' },
   { id: "knowledge", phases: ["game-knowledge"], names: ["Knowledge", "Conhecimento", "Conocimiento"], icon: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>' },
-  { id: "experience", phases: ["experience-quality"], names: ["Experience", "Experiência", "Experiencia"], icon: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M7 10l3 3 7-6"/>' },
+  { id: "experience", phases: ["experience-quality","hybrid-core"], names: ["Experience", "Experiência", "Experiencia"], icon: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 22h8m-4-4v4M7 10l3 3 7-6"/>' },
   { id: "ascension", phases: ["production-security", "release-maintenance"], names: ["Ascension", "Ascensão", "Ascensión"], icon: '<path d="m12 2 8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM8 12l3 3 5-6"/>' }
 ];
 const NEXUS_UI = {
@@ -499,10 +500,12 @@ function mountOwlAiRoadmap(target: HTMLElement | string = "#owl-ai-roadmap", dat
     const releaseLabel = lang === "pt-BR" ? data.currentRelease : data.currentReleaseTranslations?.[lang as "en" | "es"] || data.currentRelease;
     releasePill.textContent = `${t.release}: ${releaseLabel}`;
     versionPill.textContent = `${t.version} v${data.roadmapVersion}`;
+    title.textContent = t.title;
+    const localizedModel=data.currentModel.translations?.[lang as "en"|"es"];
     modelName.textContent = data.currentModel.name;
-    modelRuntime.textContent = `${data.currentModel.runtime} · ${data.currentModel.endpoint}`;
+    modelRuntime.textContent = `${data.currentModel.runtime} · ${localizedModel?.endpoint || data.currentModel.endpoint}`;
     modelStatus.textContent = data.currentModel.status === "verified-local" ? t.modelOnline : data.currentModel.status;
-    modelNote.textContent = data.currentModel.note || "";
+    modelNote.textContent = localizedModel?.note || data.currentModel.note || "";
     modelStatus.dataset.status = data.currentModel.status;
     const refreshSeconds = Math.min(300, Math.max(30, Number(data.refreshIntervalSeconds) || 60));
     footerRefresh.textContent = `${t.updated} ${formatDate(data.updatedAt, lang)} · ${t.auto} ${refreshSeconds} ${t.seconds}`;

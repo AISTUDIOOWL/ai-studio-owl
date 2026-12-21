@@ -1,0 +1,7 @@
+# 006K — OWL_AI public access
+
+Only OWL_AI text chat is public. Explicit server configuration, D1 atomic quotas, same-origin browser requests, Vercel-provided client IP, daily HMAC pseudonyms and provider approval remain mandatory. Public access uses only the approved Cloudflare Workers AI model, without paid fallbacks or bearer credentials. The image-analysis API remains private. The cloud sends only the current question; no chat transcript is sent. Limits: 30 upstream attempts per UTC day globally, nine per visitor network address, six globally and three per address per minute. Quota storage failure, expired free approval or provider errors deny inference. Guide remains available.
+
+Enable only after confirming Workers Free and available D1 and Workers AI quotas. Configure the existing D1 and Cloudflare secrets on the server; set OWL_CORE_RUNTIME_ENABLED=1, OWL_CORE_PUBLIC_CHAT=1, a random 32-byte hex OWL_CORE_VISITOR_SECRET, and the existing time-limited storage and exact model approvals. Use production scope for public launch; no VITE_ secret. Approval expiry stops cloud usage automatically. To disable immediately, remove OWL_CORE_PUBLIC_CHAT or disable runtime and redeploy.
+
+The dedicated Tools/OWL_AI page embeds the shared chat and retains the roadmap. The home widget uses the same public access controls. Validate real generation and quota behavior on production separately from unit tests. No GRIDBREAKERS changes.

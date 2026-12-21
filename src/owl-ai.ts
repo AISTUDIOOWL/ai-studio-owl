@@ -1,5 +1,5 @@
 /** OWL_AI chat widget. Talks to /api/owl-ai (streamed SSE) and follows the site language (EN / PT-BR / ES). */
-import { coreConfigured, requestCore, validBetaKey } from "./owl-core-client";
+import { coreConfigured, requestCore } from "./owl-core-client";
 import { guideAnswer, recommendedMode } from "./owl-guide";
 
 type Lang = "en" | "pt-BR" | "es";
@@ -18,24 +18,24 @@ const T: Record<Lang, Strings> = {
     title: "OWL_AI", sub: "AI STUDIO OWL assistant", open: "Open OWL_AI chat", close: "Close chat", placeholder: "Ask OWL_AI…", send: "Send",
     hello: "Welcome to OWL_AI. Choose a processing mode or explore the offline guide.",
     thinking: "Scanning the grid…", offline: "OWL_AI is offline right now. Please try again later.", busy: "I'm helping other explorers. Try again in a moment.",
-    rate: "You're sending messages too fast. Please wait a minute.", error: "Signal lost. Please try again.",
-    note: "EXPERIMENTAL BUILD · AI can be wrong. Not financial advice. Never share your seed phrase.",
+    rate: "Free quota or rate limit reached. Try again later.", error: "Signal lost. Please try again.",
+    note: "AI can be wrong. Not financial advice. Never share your seed phrase.",
     chips: ["What is AI STUDIO OWL?", "Which games can I play?", "How do I stay safe with wallets?"],
   },
   "pt-BR": {
     title: "OWL_AI", sub: "Assistente do AI STUDIO OWL", open: "Abrir chat da OWL_AI", close: "Fechar chat", placeholder: "Pergunte à OWL_AI…", send: "Enviar",
     hello: "Bem-vindo à OWL_AI. Escolha um modo de processamento ou explore o guia offline.",
     thinking: "Escaneando a grade…", offline: "A OWL_AI está offline agora. Tente novamente mais tarde.", busy: "Estou ajudando outros exploradores. Tente de novo em instantes.",
-    rate: "Você está enviando mensagens rápido demais. Aguarde um minuto.", error: "Sinal perdido. Tente novamente.",
-    note: "VERSÃO EXPERIMENTAL · A IA pode errar. Não é conselho financeiro. Nunca compartilhe sua frase-semente.",
+    rate: "Cota FREE ou limite de frequência atingido. Tente mais tarde.", error: "Sinal perdido. Tente novamente.",
+    note: "A IA pode errar. Não é conselho financeiro. Nunca compartilhe sua frase-semente.",
     chips: ["O que é o AI STUDIO OWL?", "Quais jogos posso jogar?", "Como me proteger com carteiras?"],
   },
   es: {
     title: "OWL_AI", sub: "Asistente de AI STUDIO OWL", open: "Abrir chat de OWL_AI", close: "Cerrar chat", placeholder: "Pregunta a OWL_AI…", send: "Enviar",
     hello: "Bienvenido a OWL_AI. Elige un modo de procesamiento o explora la guía offline.",
     thinking: "Escaneando la red…", offline: "OWL_AI está fuera de línea ahora. Inténtalo más tarde.", busy: "Estoy ayudando a otros exploradores. Inténtalo en un momento.",
-    rate: "Estás enviando mensajes muy rápido. Espera un minuto.", error: "Señal perdida. Inténtalo de nuevo.",
-    note: "VERSIÓN EXPERIMENTAL · La IA puede equivocarse. No es consejo financiero. Nunca compartas tu frase semilla.",
+    rate: "Cuota FREE o límite de frecuencia alcanzado. Inténtalo más tarde.", error: "Señal perdida. Inténtalo de nuevo.",
+    note: "La IA puede equivocarse. No es consejo financiero. Nunca compartas tu frase semilla.",
     chips: ["¿Qué es AI STUDIO OWL?", "¿Qué juegos puedo jugar?", "¿Cómo me protejo con billeteras?"],
   },
 };
@@ -54,10 +54,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return node;
 }
 
-export function initOwlAi(): void {
+export function initOwlAi(mount?: HTMLElement): void {
   if (document.getElementById("owlAiRoot")) return;
 
-  const root = el("div", "owl-ai");
+  const root = el("div", mount ? "owl-ai embedded" : "owl-ai");
   root.id = "owlAiRoot";
   root.setAttribute("translate", "no");
 
@@ -81,7 +81,7 @@ export function initOwlAi(): void {
 
   const panel = el("section", "owl-ai-panel");
   panel.id = "owlAiPanel";
-  panel.setAttribute("role", "dialog");
+  panel.setAttribute("role", mount ? "region" : "dialog");
   panel.hidden = true;
 
   const head = el("header", "owl-ai-head");
@@ -94,7 +94,7 @@ export function initOwlAi(): void {
   const avatar = el("span", "owl-ai-avatar");
   avatar.setAttribute("aria-hidden", "true");
   avatar.append(emblem("owl-ai-avatar-image"));
-  const experimentalBadge = el("span", "owl-ai-mode-badge", "EXPERIMENTAL");
+  const experimentalBadge = el("span", "owl-ai-mode-badge", "FREE");
   experimentalBadge.setAttribute("role", "status");
   head.append(avatar, heading, experimentalBadge, closeBtn);
 
@@ -119,8 +119,6 @@ export function initOwlAi(): void {
   for (const value of ["guide", "local", "free", "hybrid"]) {
     const option = el("option"); option.value = value; mode.append(option);
   }
-  const betaKey = el("input", "owl-ai-runtime-key");
-  betaKey.type = "password"; betaKey.autocomplete = "off"; betaKey.maxLength = 47; betaKey.hidden = true;
   const runtimeNote = el("small", "owl-ai-runtime-note");
   const statusBar=el("div","owl-ai-status");
   const localStatus=el("span","owl-ai-status-dot");
@@ -134,10 +132,9 @@ export function initOwlAi(): void {
   const stopBtn=el("button","owl-ai-tool");
   for(const b of [newBtn,expandBtn,stopBtn])b.type="button";
   stopBtn.hidden=true;toolbar.append(newBtn,expandBtn,stopBtn);
-  runtime.append(statusBar, mode, betaKey, runtimeNote,toolbar);
+  runtime.append(statusBar, mode, runtimeNote,toolbar);
   panel.append(head, runtime, log, chips, form, note);
-  root.append(fab, panel);
-  document.body.appendChild(root);
+  if(mount){closeBtn.remove();root.append(panel);mount.append(root);}else{root.append(fab,panel);document.body.appendChild(root);}
 
   const history: { role: "user" | "assistant"; content: string }[] = [];
   let busy = false;
@@ -147,9 +144,9 @@ export function initOwlAi(): void {
 
   const t = () => T[currentLang()];
   const rt = () => ({
-    en: { modes:["Offline guide","Local Qwen","Cloud FREE (beta)","Hybrid FREE (beta)"],processing:"Processing mode",key:"Private beta key",guide:"Fixed site information. No AI request or cloud usage.",local:"Local model is offline. Use the guide or authorized Cloud FREE.",cloud:"Only the current question is sent to an approved free cloud provider. Never send secrets.",auth:"Private beta key required or expired.",online:"Local online",offline:"Local offline",checking:"Checking…",cloudOn:"Cloud configured",cloudOff:"Cloud disabled",refresh:"Refresh",reset:"New chat",expand:"Expand",compact:"Compact",stop:"Stop",stopped:"Request stopped.",source:"OFFLINE GUIDE · fixed information",localSource:"LOCAL · Qwen"},
-    "pt-BR": { modes:["Guia offline","Local Qwen","Nuvem FREE (beta)","Híbrido FREE (beta)"],processing:"Modo de processamento",key:"Chave beta privada",guide:"Informações fixas do site. Sem requisição de IA ou uso da nuvem.",local:"Modelo local offline. Use o guia ou a nuvem FREE autorizada.",cloud:"Só a pergunta atual será enviada a um provedor gratuito aprovado. Não envie segredos.",auth:"Chave beta privada obrigatória ou expirada.",online:"Local online",offline:"Local offline",checking:"Verificando…",cloudOn:"Nuvem configurada",cloudOff:"Nuvem desativada",refresh:"Atualizar",reset:"Nova conversa",expand:"Expandir",compact:"Compactar",stop:"Parar",stopped:"Solicitação interrompida.",source:"GUIA OFFLINE · informação fixa",localSource:"LOCAL · Qwen"},
-    es: { modes:["Guía offline","Local Qwen","Nube FREE (beta)","Híbrido FREE (beta)"],processing:"Modo de procesamiento",key:"Clave beta privada",guide:"Información fija del sitio. Sin peticiones de IA ni uso de nube.",local:"Modelo local desconectado. Usa la guía o la nube FREE autorizada.",cloud:"Solo se envía la pregunta actual a un proveedor gratuito aprobado. No envíes secretos.",auth:"Clave beta privada requerida o caducada.",online:"Local conectado",offline:"Local desconectado",checking:"Comprobando…",cloudOn:"Nube configurada",cloudOff:"Nube desactivada",refresh:"Actualizar",reset:"Nueva charla",expand:"Ampliar",compact:"Compactar",stop:"Detener",stopped:"Solicitud detenida.",source:"GUÍA OFFLINE · información fija",localSource:"LOCAL · Qwen"}
+    en: { modes:["Offline guide","Local Qwen","Cloud FREE","Hybrid FREE"],processing:"Processing mode",key:"Private beta key",guide:"Fixed site information. No AI request or cloud usage.",local:"Local model is offline. Use the guide or authorized Cloud FREE.",cloud:"Your current question is sent to Cloudflare Workers AI. Free daily limits apply. Never send secrets.",auth:"Cloud access is unavailable.",online:"Local online",offline:"Local offline",checking:"Checking…",cloudOn:"Cloud configured",cloudOff:"Cloud disabled",refresh:"Refresh",reset:"New chat",expand:"Expand",compact:"Compact",stop:"Stop",stopped:"Request stopped.",source:"OFFLINE GUIDE · fixed information",localSource:"LOCAL · Qwen"},
+    "pt-BR": { modes:["Guia offline","Local Qwen","Nuvem FREE","Híbrido FREE"],processing:"Modo de processamento",key:"Chave beta privada",guide:"Informações fixas do site. Sem requisição de IA ou uso da nuvem.",local:"Modelo local offline. Use o guia ou a nuvem FREE autorizada.",cloud:"A pergunta atual será enviada à Cloudflare Workers AI. Há cotas diárias gratuitas. Não envie segredos.",auth:"Acesso à nuvem indisponível.",online:"Local online",offline:"Local offline",checking:"Verificando…",cloudOn:"Nuvem configurada",cloudOff:"Nuvem desativada",refresh:"Atualizar",reset:"Nova conversa",expand:"Expandir",compact:"Compactar",stop:"Parar",stopped:"Solicitação interrompida.",source:"GUIA OFFLINE · informação fixa",localSource:"LOCAL · Qwen"},
+    es: { modes:["Guía offline","Local Qwen","Nube FREE","Híbrido FREE"],processing:"Modo de procesamiento",key:"Clave beta privada",guide:"Información fija del sitio. Sin peticiones de IA ni uso de nube.",local:"Modelo local desconectado. Usa la guía o la nube FREE autorizada.",cloud:"La pregunta actual se envía a Cloudflare Workers AI. Hay cuotas diarias gratuitas. No envíes secretos.",auth:"Acceso a nube no disponible.",online:"Local conectado",offline:"Local desconectado",checking:"Comprobando…",cloudOn:"Nube configurada",cloudOff:"Nube desactivada",refresh:"Actualizar",reset:"Nueva charla",expand:"Ampliar",compact:"Compactar",stop:"Detener",stopped:"Solicitud detenida.",source:"GUÍA OFFLINE · información fija",localSource:"LOCAL · Qwen"}
   }[currentLang()]);
   let configured=false, localOnline=false, checking=false, selected=false;
   let refreshEpoch=0;
@@ -158,9 +155,6 @@ export function initOwlAi(): void {
     [...mode.options].forEach((option,i)=>{option.textContent=r.modes[i];option.disabled=i>1&&!configured;});
     if(!configured&&(mode.value==="free"||mode.value==="hybrid")) mode.value=recommendedMode(localOnline);
     mode.setAttribute("aria-label",r.processing);
-    betaKey.placeholder=r.key; betaKey.setAttribute("aria-label",r.key);
-    betaKey.hidden=mode.value==="local"||mode.value==="guide";
-    if(betaKey.hidden)betaKey.value="";
     runtimeNote.textContent=mode.value==="guide"?r.guide:mode.value==="local"?(localOnline?"":r.local):r.cloud;
     runtimeNote.hidden=!runtimeNote.textContent;
     localStatus.textContent=checking?r.checking:localOnline?r.online:r.offline;
@@ -175,15 +169,15 @@ export function initOwlAi(): void {
     const epoch=++refreshEpoch;
     checking=true;renderRuntime();
     const health=async()=>{try{const r=await fetch(ENDPOINT,{cache:"no-store",signal:AbortSignal.timeout(4000)});return r.ok&&(await r.json()).status==="ok"}catch{return false}};
-    const [local,cloud]=await Promise.all([health(),coreConfigured()]);
+    const [local,cloud]=await Promise.all([health(),coreConfigured(true)]);
     if(epoch!==refreshEpoch||panel.hidden)return;
     checking=false;localOnline=local;configured=cloud;
-    if(!selected&&!busy)mode.value=recommendedMode(local);
+    if(!selected&&!busy)mode.value=local?"local":cloud?"free":"guide";
     renderRuntime();
   }
   mode.addEventListener("change",()=>{selected=true;history.length=0;renderRuntime()});
   refreshBtn.addEventListener("click",()=>void refreshStatus());
-  expandBtn.addEventListener("click",()=>{root.classList.toggle("expanded");renderRuntime()});
+  expandBtn.addEventListener("click",()=>{root.classList.toggle("expanded");mount?.closest(".owl-workspace")?.classList.toggle("wide",root.classList.contains("expanded"));renderRuntime()});
   stopBtn.addEventListener("click",()=>controller?.abort());
   newBtn.addEventListener("click",()=>{if(busy)return;history.length=0;log.replaceChildren();greeting=addMsg("bot",t().hello);chips.hidden=false;input.value="";input.focus()});
 
@@ -222,7 +216,6 @@ export function initOwlAi(): void {
     input.disabled = on;
     stopBtn.hidden=!on;
     mode.disabled = on;
-    betaKey.disabled = on;
     log.setAttribute("aria-busy", String(on));
     renderRuntime();
     if (!on && !panel.hidden) input.focus();
@@ -232,8 +225,7 @@ export function initOwlAi(): void {
     const text = raw.trim().slice(0, MAX_INPUT);
     if (!text || busy || Date.now() - lastSent < 1500) return;
     const processing=mode.value;
-    const key=betaKey.value;
-    if(processing!=="local"&&processing!=="guide"&&!validBetaKey(key)){addMsg("bot",rt().auth);betaKey.focus();return;}
+    if((processing==="free"||processing==="hybrid")&&!configured){addMsg("bot",t().offline);return;}
     lastSent = Date.now();
     chips.hidden = true;
     input.value = "";
@@ -253,7 +245,7 @@ export function initOwlAi(): void {
     controller = new AbortController();
     const timeout = window.setTimeout(() => controller?.abort(), 260000);
     const cloud = async () => {
-      const result=await requestCore({project:"owl-ai",mode:"free",lang:currentLang(),prompt:text},key,controller!.signal);
+      const result=await requestCore({project:"owl-ai",mode:"free",lang:currentLang(),prompt:text},"",controller!.signal);
       answer=result.output;
       bubble.classList.remove("thinking");
       bubble.textContent=answer;
@@ -331,15 +323,16 @@ export function initOwlAi(): void {
     panel.hidden = !open;
     root.classList.toggle("open", open);
     fab.setAttribute("aria-expanded", String(open));
-    if (open) { void refreshStatus(); if (!log.childElementCount) { greeting = addMsg("bot", t().hello); } input.focus(); }
-    else { ++refreshEpoch;checking=false;controller?.abort();betaKey.value="";mode.value="guide";selected=false;history.length=0;renderRuntime();fab.focus(); }
+    if (open) { void refreshStatus(); if (!log.childElementCount) { greeting = addMsg("bot", t().hello); } if(!mount)input.focus(); }
+    else { ++refreshEpoch;checking=false;controller?.abort();mode.value="guide";selected=false;history.length=0;renderRuntime();fab.focus(); }
   }
 
   fab.addEventListener("click", () => setOpen(Boolean(panel.hidden)));
   closeBtn.addEventListener("click", () => setOpen(false));
-  panel.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+  panel.addEventListener("keydown", (e) => { if (!mount && e.key === "Escape") setOpen(false); });
   form.addEventListener("submit", (e) => { e.preventDefault(); void ask(input.value); });
 
   renderStatic();
+  if(mount)setOpen(true);
   new MutationObserver(renderStatic).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 }

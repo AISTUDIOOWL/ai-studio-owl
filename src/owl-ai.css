@@ -78,3 +78,18 @@ html[data-theme="desert"] .owl-ai-send { color: #fff; }
 .owl-ai-runtime-note,.owl-ai-runtime-source{display:block;font-size:11px;color:#9eb9cc;line-height:1.4}
 .owl-ai-runtime-note[hidden],.owl-ai-runtime-key[hidden]{display:none}
 .owl-ai-runtime-source{margin-top:8px}
+/* OWL_AI 006J: readable desktop workspace and compact mobile controls. */
+.owl-ai-panel{width:min(460px,calc(100vw - 28px));height:min(640px,calc(100dvh - 110px))}
+.owl-ai.expanded .owl-ai-panel{width:min(760px,calc(100vw - 36px));height:min(820px,calc(100dvh - 110px))}
+.owl-ai-msg{font-size:13px;line-height:1.6}
+.owl-ai-status,.owl-ai-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.owl-ai-status-dot{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--oa-muted)}
+.owl-ai-status-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:#ed9b58}
+.owl-ai-status-dot[data-state="ok"]::before{background:#48d7a5}
+.owl-ai-tool{border:1px solid var(--oa-line);border-radius:5px;color:var(--oa-text);background:transparent;padding:5px 8px;font:inherit;font-size:10px;cursor:pointer}
+.owl-ai-tool:hover,.owl-ai-tool:focus-visible{border-color:var(--oa-accent)}
+.owl-ai-tool:disabled{opacity:.5;cursor:not-allowed}
+.owl-ai-tool[hidden]{display:none}
+.owl-ai-status .owl-ai-tool{margin-left:auto}
+.owl-ai-note{font-size:9px}
+@media(max-width:560px){.owl-ai-panel,.owl-ai.expanded .owl-ai-panel{left:8px;right:8px;bottom:82px;width:auto;height:min(76dvh,640px)}.owl-ai.expanded .owl-ai-panel{height:calc(100dvh - 100px)}.owl-ai-msg{font-size:12px}.owl-ai-log{padding:10px}}

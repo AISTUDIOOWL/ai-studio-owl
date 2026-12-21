@@ -1,5 +1,6 @@
 /** OWL_AI chat widget. Talks to /api/owl-ai (streamed SSE) and follows the site language (EN / PT-BR / ES). */
 import { coreConfigured, requestCore, validBetaKey } from "./owl-core-client";
+import { guideAnswer, recommendedMode } from "./owl-guide";
 
 type Lang = "en" | "pt-BR" | "es";
 
@@ -15,7 +16,7 @@ interface Strings {
 const T: Record<Lang, Strings> = {
   en: {
     title: "OWL_AI", sub: "AI STUDIO OWL assistant", open: "Open OWL_AI chat", close: "Close chat", placeholder: "Ask OWL_AI…", send: "Send",
-    hello: "Systems online. I'm OWL_AI, your guide to the AI STUDIO OWL universe. What are you curious about?",
+    hello: "Welcome to OWL_AI. Choose a processing mode or explore the offline guide.",
     thinking: "Scanning the grid…", offline: "OWL_AI is offline right now. Please try again later.", busy: "I'm helping other explorers. Try again in a moment.",
     rate: "You're sending messages too fast. Please wait a minute.", error: "Signal lost. Please try again.",
     note: "EXPERIMENTAL BUILD · AI can be wrong. Not financial advice. Never share your seed phrase.",
@@ -23,7 +24,7 @@ const T: Record<Lang, Strings> = {
   },
   "pt-BR": {
     title: "OWL_AI", sub: "Assistente do AI STUDIO OWL", open: "Abrir chat da OWL_AI", close: "Fechar chat", placeholder: "Pergunte à OWL_AI…", send: "Enviar",
-    hello: "Sistemas online. Sou a OWL_AI, sua guia pelo universo do AI STUDIO OWL. O que você quer saber?",
+    hello: "Bem-vindo à OWL_AI. Escolha um modo de processamento ou explore o guia offline.",
     thinking: "Escaneando a grade…", offline: "A OWL_AI está offline agora. Tente novamente mais tarde.", busy: "Estou ajudando outros exploradores. Tente de novo em instantes.",
     rate: "Você está enviando mensagens rápido demais. Aguarde um minuto.", error: "Sinal perdido. Tente novamente.",
     note: "VERSÃO EXPERIMENTAL · A IA pode errar. Não é conselho financeiro. Nunca compartilhe sua frase-semente.",
@@ -31,7 +32,7 @@ const T: Record<Lang, Strings> = {
   },
   es: {
     title: "OWL_AI", sub: "Asistente de AI STUDIO OWL", open: "Abrir chat de OWL_AI", close: "Cerrar chat", placeholder: "Pregunta a OWL_AI…", send: "Enviar",
-    hello: "Sistemas en línea. Soy OWL_AI, tu guía por el universo de AI STUDIO OWL. ¿Qué quieres saber?",
+    hello: "Bienvenido a OWL_AI. Elige un modo de procesamiento o explora la guía offline.",
     thinking: "Escaneando la red…", offline: "OWL_AI está fuera de línea ahora. Inténtalo más tarde.", busy: "Estoy ayudando a otros exploradores. Inténtalo en un momento.",
     rate: "Estás enviando mensajes muy rápido. Espera un minuto.", error: "Señal perdida. Inténtalo de nuevo.",
     note: "VERSIÓN EXPERIMENTAL · La IA puede equivocarse. No es consejo financiero. Nunca compartas tu frase semilla.",
@@ -115,13 +116,25 @@ export function initOwlAi(): void {
 
   const runtime = el("div", "owl-ai-runtime");
   const mode = el("select", "owl-ai-runtime-mode");
-  for (const value of ["local", "free", "hybrid"]) {
+  for (const value of ["guide", "local", "free", "hybrid"]) {
     const option = el("option"); option.value = value; mode.append(option);
   }
   const betaKey = el("input", "owl-ai-runtime-key");
   betaKey.type = "password"; betaKey.autocomplete = "off"; betaKey.maxLength = 47; betaKey.hidden = true;
   const runtimeNote = el("small", "owl-ai-runtime-note");
-  runtime.append(mode, betaKey, runtimeNote);
+  const statusBar=el("div","owl-ai-status");
+  const localStatus=el("span","owl-ai-status-dot");
+  const cloudStatus=el("span","owl-ai-status-dot");
+  const refreshBtn=el("button","owl-ai-tool");
+  refreshBtn.type="button";
+  statusBar.append(localStatus,cloudStatus,refreshBtn);
+  const toolbar=el("div","owl-ai-toolbar");
+  const newBtn=el("button","owl-ai-tool");
+  const expandBtn=el("button","owl-ai-tool");
+  const stopBtn=el("button","owl-ai-tool");
+  for(const b of [newBtn,expandBtn,stopBtn])b.type="button";
+  stopBtn.hidden=true;toolbar.append(newBtn,expandBtn,stopBtn);
+  runtime.append(statusBar, mode, betaKey, runtimeNote,toolbar);
   panel.append(head, runtime, log, chips, form, note);
   root.append(fab, panel);
   document.body.appendChild(root);
@@ -134,23 +147,45 @@ export function initOwlAi(): void {
 
   const t = () => T[currentLang()];
   const rt = () => ({
-    en: ["Local", "Cloud FREE (beta)", "Hybrid FREE (beta)", "Processing mode", "Private beta key", "Cloud is unavailable. Local remains available.", "Only the latest question is sent to an approved free cloud provider. Never send secrets.", "Private beta key required or expired."],
-    "pt-BR": ["Local", "Nuvem FREE (beta)", "Híbrido FREE (beta)", "Modo de processamento", "Chave beta privada", "Nuvem indisponível. O modo local permanece disponível.", "Só a pergunta atual será enviada a um provedor gratuito aprovado. Não envie segredos.", "Chave beta privada obrigatória ou expirada."],
-    es: ["Local", "Nube FREE (beta)", "Híbrido FREE (beta)", "Modo de procesamiento", "Clave beta privada", "Nube no disponible. El modo local sigue disponible.", "Solo se envía la pregunta actual a un proveedor gratuito aprobado. No envíes secretos.", "Clave beta privada requerida o caducada."],
+    en: { modes:["Offline guide","Local Qwen","Cloud FREE (beta)","Hybrid FREE (beta)"],processing:"Processing mode",key:"Private beta key",guide:"Fixed site information. No AI request or cloud usage.",local:"Local model is offline. Use the guide or authorized Cloud FREE.",cloud:"Only the current question is sent to an approved free cloud provider. Never send secrets.",auth:"Private beta key required or expired.",online:"Local online",offline:"Local offline",checking:"Checking…",cloudOn:"Cloud configured",cloudOff:"Cloud disabled",refresh:"Refresh",reset:"New chat",expand:"Expand",compact:"Compact",stop:"Stop",stopped:"Request stopped.",source:"OFFLINE GUIDE · fixed information",localSource:"LOCAL · Qwen"},
+    "pt-BR": { modes:["Guia offline","Local Qwen","Nuvem FREE (beta)","Híbrido FREE (beta)"],processing:"Modo de processamento",key:"Chave beta privada",guide:"Informações fixas do site. Sem requisição de IA ou uso da nuvem.",local:"Modelo local offline. Use o guia ou a nuvem FREE autorizada.",cloud:"Só a pergunta atual será enviada a um provedor gratuito aprovado. Não envie segredos.",auth:"Chave beta privada obrigatória ou expirada.",online:"Local online",offline:"Local offline",checking:"Verificando…",cloudOn:"Nuvem configurada",cloudOff:"Nuvem desativada",refresh:"Atualizar",reset:"Nova conversa",expand:"Expandir",compact:"Compactar",stop:"Parar",stopped:"Solicitação interrompida.",source:"GUIA OFFLINE · informação fixa",localSource:"LOCAL · Qwen"},
+    es: { modes:["Guía offline","Local Qwen","Nube FREE (beta)","Híbrido FREE (beta)"],processing:"Modo de procesamiento",key:"Clave beta privada",guide:"Información fija del sitio. Sin peticiones de IA ni uso de nube.",local:"Modelo local desconectado. Usa la guía o la nube FREE autorizada.",cloud:"Solo se envía la pregunta actual a un proveedor gratuito aprobado. No envíes secretos.",auth:"Clave beta privada requerida o caducada.",online:"Local conectado",offline:"Local desconectado",checking:"Comprobando…",cloudOn:"Nube configurada",cloudOff:"Nube desactivada",refresh:"Actualizar",reset:"Nueva charla",expand:"Ampliar",compact:"Compactar",stop:"Detener",stopped:"Solicitud detenida.",source:"GUÍA OFFLINE · información fija",localSource:"LOCAL · Qwen"}
   }[currentLang()]);
-  let configured = false;
+  let configured=false, localOnline=false, checking=false, selected=false;
+  let refreshEpoch=0;
   function renderRuntime() {
     const r=rt();
-    [...mode.options].forEach((option,i)=>{option.textContent=r[i];option.disabled=i>0&&!configured;});
-    if(!configured)mode.value="local";
-    mode.setAttribute("aria-label",r[3]);
-    betaKey.placeholder=r[4]; betaKey.setAttribute("aria-label",r[4]);
-    betaKey.hidden=mode.value==="local";
+    [...mode.options].forEach((option,i)=>{option.textContent=r.modes[i];option.disabled=i>1&&!configured;});
+    if(!configured&&(mode.value==="free"||mode.value==="hybrid")) mode.value=recommendedMode(localOnline);
+    mode.setAttribute("aria-label",r.processing);
+    betaKey.placeholder=r.key; betaKey.setAttribute("aria-label",r.key);
+    betaKey.hidden=mode.value==="local"||mode.value==="guide";
     if(betaKey.hidden)betaKey.value="";
-    runtimeNote.textContent=!configured?r[5]:mode.value==="local"?"":r[6];
+    runtimeNote.textContent=mode.value==="guide"?r.guide:mode.value==="local"?(localOnline?"":r.local):r.cloud;
     runtimeNote.hidden=!runtimeNote.textContent;
+    localStatus.textContent=checking?r.checking:localOnline?r.online:r.offline;
+    cloudStatus.textContent=checking?r.checking:configured?r.cloudOn:r.cloudOff;
+    localStatus.dataset.state=localOnline?"ok":"off";cloudStatus.dataset.state=configured?"ok":"off";
+    refreshBtn.textContent=r.refresh;refreshBtn.disabled=checking||busy;
+    newBtn.textContent=r.reset;newBtn.disabled=busy;
+    expandBtn.textContent=root.classList.contains("expanded")?r.compact:r.expand;
+    stopBtn.textContent=r.stop;
   }
-  mode.addEventListener("change",renderRuntime);
+  async function refreshStatus() {
+    const epoch=++refreshEpoch;
+    checking=true;renderRuntime();
+    const health=async()=>{try{const r=await fetch(ENDPOINT,{cache:"no-store",signal:AbortSignal.timeout(4000)});return r.ok&&(await r.json()).status==="ok"}catch{return false}};
+    const [local,cloud]=await Promise.all([health(),coreConfigured()]);
+    if(epoch!==refreshEpoch||panel.hidden)return;
+    checking=false;localOnline=local;configured=cloud;
+    if(!selected&&!busy)mode.value=recommendedMode(local);
+    renderRuntime();
+  }
+  mode.addEventListener("change",()=>{selected=true;history.length=0;renderRuntime()});
+  refreshBtn.addEventListener("click",()=>void refreshStatus());
+  expandBtn.addEventListener("click",()=>{root.classList.toggle("expanded");renderRuntime()});
+  stopBtn.addEventListener("click",()=>controller?.abort());
+  newBtn.addEventListener("click",()=>{if(busy)return;history.length=0;log.replaceChildren();greeting=addMsg("bot",t().hello);chips.hidden=false;input.value="";input.focus()});
 
   function renderStatic(): void {
     const s = t();
@@ -185,10 +220,12 @@ export function initOwlAi(): void {
     busy = on;
     send.disabled = on;
     input.disabled = on;
+    stopBtn.hidden=!on;
     mode.disabled = on;
     betaKey.disabled = on;
     log.setAttribute("aria-busy", String(on));
-    if (!on) input.focus();
+    renderRuntime();
+    if (!on && !panel.hidden) input.focus();
   }
 
   async function ask(raw: string): Promise<void> {
@@ -196,12 +233,17 @@ export function initOwlAi(): void {
     if (!text || busy || Date.now() - lastSent < 1500) return;
     const processing=mode.value;
     const key=betaKey.value;
-    if(processing!=="local"&&!validBetaKey(key)){addMsg("bot",rt()[7]);betaKey.focus();return;}
+    if(processing!=="local"&&processing!=="guide"&&!validBetaKey(key)){addMsg("bot",rt().auth);betaKey.focus();return;}
     lastSent = Date.now();
     chips.hidden = true;
     input.value = "";
     greeting = null;
     addMsg("user", text);
+    if(processing==="guide"){
+      const result=addMsg("bot",guideAnswer(text,currentLang()));
+      result.append(el("small","owl-ai-runtime-source",rt().source));
+      return;
+    }
     history.push({ role: "user", content: text });
     const s = t();
     const bubble = addMsg("bot", s.thinking);
@@ -260,6 +302,7 @@ export function initOwlAi(): void {
         }
       }
       if (!answer.trim()) throw new Error("error");
+      bubble.append(el("small","owl-ai-runtime-source",rt().localSource));
       } catch (localError) {
         // Fallback only on confirmed local unavailability, without partial output. Never on auth/rate/abort.
         if(processing!=="hybrid"||answer||controller?.signal.aborted||!(localError instanceof Error)||localError.message!=="offline")throw localError;
@@ -270,9 +313,10 @@ export function initOwlAi(): void {
     } catch (err) {
       const kind = err instanceof Error ? err.message : "error";
       const s2 = t();
-      const msg = kind === "auth" ? rt()[7] : kind === "rate" ? s2.rate : kind === "busy" ? s2.busy : kind === "offline" ? s2.offline : s2.error;
+      const msg = controller?.signal.aborted ? rt().stopped : kind === "auth" ? rt().auth : kind === "rate" ? s2.rate : kind === "busy" ? s2.busy : kind === "offline" ? s2.offline : s2.error;
       bubble.classList.remove("thinking");
       bubble.classList.add("error");
+      if(kind==="offline"&&processing==="local"&&!answer){localOnline=false;mode.value="guide";selected=false;}
       bubble.textContent = answer ? `${answer}\n\n— ${msg}` : msg;
       if (!answer) history.pop(); // drop the failed question so the history stays consistent
       else history.push({ role: "assistant", content: answer.trim() });
@@ -287,8 +331,8 @@ export function initOwlAi(): void {
     panel.hidden = !open;
     root.classList.toggle("open", open);
     fab.setAttribute("aria-expanded", String(open));
-    if (open) { void coreConfigured().then(value=>{configured=value;renderRuntime();}); if (!greeting && !history.length) { greeting = addMsg("bot", t().hello); } input.focus(); }
-    else { controller?.abort(); betaKey.value=""; mode.value="local"; renderRuntime(); fab.focus(); }
+    if (open) { void refreshStatus(); if (!log.childElementCount) { greeting = addMsg("bot", t().hello); } input.focus(); }
+    else { ++refreshEpoch;checking=false;controller?.abort();betaKey.value="";mode.value="guide";selected=false;history.length=0;renderRuntime();fab.focus(); }
   }
 
   fab.addEventListener("click", () => setOpen(Boolean(panel.hidden)));

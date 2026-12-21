@@ -1,6 +1,8 @@
 import './style.css'
-import {coreConfigured,requestCore,validBetaKey,type CoreLang} from '../owl-core-client'
-import {cloudMetrics} from './cloud-metrics.ts'
+import { coreConfigured, requestCore, validBetaKey, type CoreLang } from '../owl-core-client'
+import { cloudMetrics } from './cloud-metrics.ts'
+import { region, signal, trace, gazeReport, type Region, type Mode } from './vision.ts'
+import { contexts, compareReadings, type Fusion } from './fusion.ts'
 import { importLab } from './import.ts'
 import {
   clock,
@@ -13,6 +15,7 @@ import {
   visemes,
   type Viseme,
   type Focus,
+  type Point,
   type Frame,
   type Reading,
 } from './analysis.ts'
@@ -100,7 +103,11 @@ let readings: Reading[] = [],
   examples: Example[] = [],
   focus: Focus = 'auto',
   plot: Plot = 'gap'
+let roi: Region | undefined
+let audits: Fusion[] = []
 let layers: Layers = {
+  gaze: 'off',
+  period: 2,
   points: true,
   lips: true,
   scan: !matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -110,52 +117,94 @@ let layers: Layers = {
 let screen = canvas(1, 1),
   current: Source = screen.canvas
 const data = () => frames.slice(from, to + 1)
-let cloudReady=false
-let cloudJob:AbortController|undefined
-const cloudDialog=dialog('cloudSummaryDialog')
-const updateCloud=()=>{button('cloudSummarySend').disabled=!cloudReady||!!cloudJob||!!work||!frames.length||!input('cloudSummaryConsent').checked}
-button('cloudSummary').onclick=()=>{
-  cloudReady=false
-  txt('cloudSummaryState',t('Checking availability…','Verificando disponibilidade…','Comprobando disponibilidad…'))
-  txt('cloudSummaryResult','')
-  input('cloudSummaryKey').value=''
-  input('cloudSummaryConsent').checked=false
+let cloudReady = false
+let cloudJob: AbortController | undefined
+const cloudDialog = dialog('cloudSummaryDialog')
+const updateCloud = () => {
+  button('cloudSummarySend').disabled =
+    !cloudReady || !!cloudJob || !!work || !frames.length || !input('cloudSummaryConsent').checked
+}
+button('cloudSummary').onclick = () => {
+  cloudReady = false
+  txt(
+    'cloudSummaryState',
+    t('Checking availability…', 'Verificando disponibilidade…', 'Comprobando disponibilidad…'),
+  )
+  txt('cloudSummaryResult', '')
+  input('cloudSummaryKey').value = ''
+  input('cloudSummaryConsent').checked = false
   updateCloud()
   cloudDialog.showModal()
-  void coreConfigured().then(ready=>{
-    if(!cloudDialog.open)return
-    cloudReady=ready
-    txt('cloudSummaryState',ready?t('Private beta available','Beta privado disponível','Beta privada disponible'):t('Cloud unavailable; local analysis remains available.','Nuvem indisponível; a análise local continua disponível.','Nube no disponible; el análisis local sigue disponible.'))
+  void coreConfigured().then((ready) => {
+    if (!cloudDialog.open) return
+    cloudReady = ready
+    txt(
+      'cloudSummaryState',
+      ready
+        ? t('Private beta available', 'Beta privado disponível', 'Beta privada disponible')
+        : t(
+            'Cloud unavailable; local analysis remains available.',
+            'Nuvem indisponível; a análise local continua disponível.',
+            'Nube no disponible; el análisis local sigue disponible.',
+          ),
+    )
     updateCloud()
   })
 }
-input('cloudSummaryConsent').onchange=updateCloud
-cloudDialog.addEventListener('close',()=>{
+input('cloudSummaryConsent').onchange = updateCloud
+cloudDialog.addEventListener('close', () => {
   cloudJob?.abort()
-  input('cloudSummaryKey').value=''
-  input('cloudSummaryConsent').checked=false
-  txt('cloudSummaryResult','')
+  input('cloudSummaryKey').value = ''
+  input('cloudSummaryConsent').checked = false
+  txt('cloudSummaryResult', '')
 })
-button('cloudSummarySend').onclick=async()=>{
-  const key=input('cloudSummaryKey').value
-  if(!cloudReady||cloudJob||work||!media||!frames.length||!input('cloudSummaryConsent').checked)return
-  if(!validBetaKey(key)){txt('cloudSummaryResult',t('Private beta key required','Chave beta privada obrigatória','Clave beta privada requerida'));return}
-  const job=new AbortController()
-  cloudJob=job
+button('cloudSummarySend').onclick = async () => {
+  const key = input('cloudSummaryKey').value
+  if (!cloudReady || cloudJob || work || !media || !frames.length || !input('cloudSummaryConsent').checked)
+    return
+  if (!validBetaKey(key)) {
+    txt(
+      'cloudSummaryResult',
+      t('Private beta key required', 'Chave beta privada obrigatória', 'Clave beta privada requerida'),
+    )
+    return
+  }
+  const job = new AbortController()
+  cloudJob = job
   updateCloud()
-  txt('cloudSummaryResult',t('Generating…','Gerando…','Generando…'))
-  try{
-    const metrics=cloudMetrics(data(),!!media.video)
-    const result=await requestCore({project:'owl-image-analysis',mode:'free',lang:t('en','pt-BR','es') as CoreLang,metrics},key,job.signal)
-    if(!job.signal.aborted&&cloudDialog.open)txt('cloudSummaryResult',result.output+'\n\nFREE · '+result.provider+' · '+result.model)
-  }catch(err){
-    if(!job.signal.aborted&&cloudDialog.open){
-      const kind=err instanceof Error?err.message:'error'
-      txt('cloudSummaryResult',kind==='rate'?t('Free quota exhausted','Cota gratuita esgotada','Cuota gratuita agotada'):kind==='auth'?t('Invalid or expired beta key','Chave beta inválida ou expirada','Clave beta inválida o caducada'):t('Cloud unavailable. No paid service was used.','Nuvem indisponível. Nenhum serviço pago foi utilizado.','Nube no disponible. No se utilizó ningún servicio de pago.'))
+  txt('cloudSummaryResult', t('Generating…', 'Gerando…', 'Generando…'))
+  try {
+    const metrics = cloudMetrics(data(), !!media.video)
+    const result = await requestCore(
+      { project: 'owl-image-analysis', mode: 'free', lang: t('en', 'pt-BR', 'es') as CoreLang, metrics },
+      key,
+      job.signal,
+    )
+    if (!job.signal.aborted && cloudDialog.open)
+      txt('cloudSummaryResult', result.output + '\n\nFREE · ' + result.provider + ' · ' + result.model)
+  } catch (err) {
+    if (!job.signal.aborted && cloudDialog.open) {
+      const kind = err instanceof Error ? err.message : 'error'
+      txt(
+        'cloudSummaryResult',
+        kind === 'rate'
+          ? t('Free quota exhausted', 'Cota gratuita esgotada', 'Cuota gratuita agotada')
+          : kind === 'auth'
+            ? t(
+                'Invalid or expired beta key',
+                'Chave beta inválida ou expirada',
+                'Clave beta inválida o caducada',
+              )
+            : t(
+                'Cloud unavailable. No paid service was used.',
+                'Nuvem indisponível. Nenhum serviço pago foi utilizado.',
+                'Nube no disponible. No se utilizó ningún servicio de pago.',
+              ),
+      )
     }
-  }finally{
-    if(cloudJob===job)cloudJob=undefined
-    input('cloudSummaryConsent').checked=false
+  } finally {
+    if (cloudJob === job) cloudJob = undefined
+    input('cloudSummaryConsent').checked = false
     updateCloud()
   }
 }
@@ -175,12 +224,17 @@ function refresh() {
   const have = !!media && !!frames.length
   const busy = !!work
   const video = !!media?.video
-  button('cloudSummary').disabled=busy||!have
+  button('cloudSummary').disabled = busy || !have
   updateCloud()
   for (const id of ['export', 'overlay', 'layers', 'settings', 'full']) button(id).disabled = busy || !have
   for (const id of ['play', 'prev', 'next', 'resetRange', 'markIn', 'markOut'])
     button(id).disabled = busy || !video || !have
-  for (const id of ['compare', 'learn', 'recognize', 'batchRead'])
+  $('vision').hidden = focus === 'scene'
+  button('region').disabled = busy || !have || focus === 'scene'
+  button('region').setAttribute('aria-pressed', String(!!roi))
+  select('gaze').disabled = busy || !have || !video
+  select('period').disabled = busy || !have || !video || !['heat', 'trail'].includes(layers.gaze)
+  for (const id of ['compare', 'learn', 'recognize', 'batchRead', 'fusionRead'])
     button(id).disabled = busy || !video || !!media?.sampled || !have || focus === 'scene'
   input('reportFile').disabled = busy || !video || !have || !!media?.sampled || focus === 'scene'
   translationButton()
@@ -331,12 +385,136 @@ function speech() {
   )
   translationButton()
 }
+const eventText = {
+  sample: t('Observation', 'Amostra', 'Muestra'),
+  fixation: t('Possible fixation', 'Possível fixação', 'Posible fijación'),
+  saccade: t('Possible saccade', 'Possível sacada', 'Posible sacada'),
+}
+const missing: Record<string, string> = {
+  pose: t('Pose outside range or missing', 'Pose fora da faixa ou ausente', 'Pose fuera de rango o ausente'),
+  blink: t('Eye closure', 'Olhos fechados', 'Ojos cerrados'),
+  eyes: t('Insufficient eye detail', 'Olhos sem detalhe suficiente', 'Detalle ocular insuficiente'),
+  turn: t('Rapid head turn', 'Giro rápido da cabeça', 'Giro rápido de cabeza'),
+  tracking: t('Interrupted tracking', 'Rastreamento interrompido', 'Rastreo interrumpido'),
+}
+select('gaze').onchange = select('period').onchange = () => {
+  layers.gaze = select('gaze').value as Mode
+  layers.period = parseInt(select('period').value, 10)
+  $('gazeNote').hidden = layers.gaze === 'off'
+  refresh()
+  summary()
+  paint()
+}
+function telemetry(f: Frame) {
+  const pose = f.face?.pose
+  const angles = pose ? [pose.yaw, pose.pitch, pose.roll].map((v) => Math.round(v) + '°').join(' / ') : '—'
+  txt('pose', 'Yaw / Pitch / Roll  ' + angles)
+  txt(
+    'roiInfo',
+    roi ? '--roi ' + [roi.x, roi.y, roi.w, roi.h].map((v) => (100 * v).toFixed(1)).join(',') : '',
+  )
+  $('roiInfo').hidden = !roi
+  const hint = !f.face
+    ? t(
+        'Small face? Select the video area.',
+        'Rosto pequeno? Selecione a área do vídeo.',
+        '¿Cara pequeña? Selecciona la zona del vídeo.',
+      )
+    : status(f)
+  const g = f.gaze
+  txt(
+    'gazeInfo',
+    layers.gaze === 'off'
+      ? hint
+      : g
+        ? eventText[g.state] +
+          ' · ' +
+          t('Zone', 'Zona', 'Zona') +
+          ' ' +
+          (g.cell + 1) +
+          (layers.gaze === 'heat' || layers.gaze === 'trail'
+            ? ' · ' + trace(frames, index, layers.period).ms[g.cell] + ' ms'
+            : '')
+        : (missing[f.gazeStatus ?? ''] ?? hint),
+  )
+}
+const preview = $<HTMLCanvasElement>('cropPreview')
+const fields = [0, 1, 2, 3].map((i) => input('roi' + i))
+let draft: Region | undefined, origin: Point | undefined
+function showCrop(box?: Region, write = true) {
+  const c = ctx('cropPreview'),
+    w = preview.width,
+    h = preview.height
+  c.drawImage(current, 0, 0, w, h)
+  draft = box
+  if (write)
+    [box?.x ?? 0, box?.y ?? 0, box?.w ?? 1, box?.h ?? 1].forEach(
+      (n, i) => (fields[i].value = (100 * n).toFixed(1)),
+    )
+  button('applyCrop').disabled = false
+  if (!box) return
+  c.beginPath()
+  c.rect(0, 0, w, h)
+  c.rect(box.x * w, box.y * h, box.w * w, box.h * h)
+  c.fillStyle = '#030c10ad'
+  c.fill('evenodd')
+  c.strokeStyle = '#65ffb0'
+  c.lineWidth = 3
+  c.strokeRect(box.x * w, box.y * h, box.w * w, box.h * h)
+}
+button('region').onclick = () => {
+  if (!media || work) return
+  pause()
+  const scale = Math.min(1, 960 / Math.max(media.w, media.h))
+  preview.width = Math.max(1, Math.round(media.w * scale))
+  preview.height = Math.max(1, Math.round(media.h * scale))
+  showCrop(roi)
+  dialog('cropDialog').showModal()
+}
+const position = (e: PointerEvent) => {
+  const b = preview.getBoundingClientRect()
+  return { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }
+}
+preview.onpointerdown = (e) => {
+  preview.setPointerCapture(e.pointerId)
+  origin = position(e)
+}
+preview.onpointermove = (e) => {
+  if (origin) showCrop(region(origin, position(e)))
+}
+preview.onpointerup = (e) => {
+  if (origin) showCrop(region(origin, position(e)))
+  origin = undefined
+}
+preview.onpointercancel = () => {
+  origin = undefined
+  showCrop(roi)
+}
+for (const field of fields)
+  field.oninput = () => {
+    const [x, y, w, h] = fields.map((f) => f.valueAsNumber / 100)
+    if (!(x >= 0 && y >= 0 && w >= 0.06 && h >= 0.06 && x + w <= 1.00000001 && y + h <= 1.00000001)) {
+      button('applyCrop').disabled = true
+      return
+    }
+    showCrop(w === 1 && h === 1 ? undefined : { x, y, w, h }, false)
+  }
+button('resetCrop').onclick = () => showCrop()
+button('applyCrop').onclick = () => {
+  if (work || !media) return
+  dialog('cropDialog').close()
+  if (JSON.stringify(draft) === JSON.stringify(roi) || !confirmReplace()) return
+  roi = draft
+  void load(active, demo, scanStart, scanEnd)
+}
+
 function paint() {
   const f = frames[index]
   if (!media || !f) return
-  view(ctx('main'), current, media, f, layers)
-  view(ctx('mouth'), current, media, f, layers, 'lips')
-  view(ctx('eyes'), current, media, f, layers, 'eyes')
+  view(ctx('main'), current, media, f, layers, 'source', undefined, frames, index)
+  telemetry(f)
+  view(ctx('mouth'), current, media, f, layers, 'lips', undefined, frames, index)
+  view(ctx('eyes'), current, media, f, layers, 'eyes', undefined, frames, index)
   const face = f.face
   txt('trackState', layers.all ? status(f) : t('Original', 'Original', 'Original'))
   $('trackState').parentElement!.classList.toggle(
@@ -514,6 +692,13 @@ function summary() {
           : t('Lip movement', 'Movimento labial', 'Movimiento labial')
       list.push({ i: g.start, label: label + '  →  ' + clock(endTime(frames[g.end])) })
     }
+  if (layers.gaze !== 'off')
+    for (const e of gazeReport(frames).events) {
+      list.push({
+        i: indexAt(frames, e.start),
+        label: eventText[e.kind] + ' · ' + Math.round(1000 * (e.end - e.start)) + ' ms',
+      })
+    }
   const stats = [
     frames.length + ' ' + t('frames', 'quadros', 'fotogramas'),
     cuts + ' ' + t('possible cuts', 'possíveis cortes', 'posibles cortes'),
@@ -547,6 +732,12 @@ function clearView() {
   frames = []
   hash = ''
   readings = []
+  audits = []
+  $('fusion').hidden = true
+  txt('audits', '')
+  txt('pose', '')
+  txt('gazeInfo', '')
+  $('roiInfo').hidden = true
   scanner = new Scanner()
   for (const id of ['main', 'mouth', 'eyes', 'plot', 'strip']) {
     const c = ctx(id)
@@ -581,6 +772,7 @@ function clearView() {
 }
 async function load(file: File, isDemo = false, start = 0, stop = 0) {
   const run = ++epoch
+  if (file !== active) roi = undefined
   active = file
   demo = isDemo
   if (work) {
@@ -639,6 +831,7 @@ async function load(file: File, isDemo = false, start = 0, stop = 0) {
           focus,
           frames.at(-1),
           focus === 'scene' ? undefined : tracker,
+          roi,
         )
       } catch {
         if (run !== epoch) return
@@ -651,6 +844,7 @@ async function load(file: File, isDemo = false, start = 0, stop = 0) {
       const prev = frames.at(-1)
       if (prev) prev.duration = s.t - prev.t
       if (result.face) hasFace = true
+      if (result.face && source.video) result.gazeStatus = signal(result, prev, source.w, source.h)
       frames.push(result)
       to = frames.length - 1
       if (!to || performance.now() - last > 45 || !source.video) {
@@ -844,6 +1038,8 @@ button('apply').onclick = () => {
   }
   dialog('config').close()
   layers = {
+    gaze: layers.gaze,
+    period: layers.period,
     points: input('points').checked,
     lips: input('lips').checked,
     scan: input('scan').checked,
@@ -918,6 +1114,25 @@ window.addEventListener('drop', (e) => {
   if (!document.querySelector('dialog[open]')) openFiles(e.dataTransfer?.files ?? null)
 })
 function updateReadings() {
+  $('fusion').hidden = !audits.length
+  $('audits').replaceChildren()
+  for (const a of audits) {
+    const differences = a.aligned
+      .filter((w) => !w.agreed)
+      .map((w) => (w.window ?? '∅') + ' / ' + (w.context ?? '∅'))
+      .join(' · ')
+    jumpItem(
+      $('audits'),
+      indexAt(frames, a.start),
+      [
+        a.language.toUpperCase() + ' · ' + a.matched + '/' + a.aligned.length + ' · ' + a.consensus,
+        t('Context', 'Contexto', 'Contexto') + ' · ' + a.context,
+        differences,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    )
+  }
   patternList()
   $('readings').replaceChildren()
   for (const r of readings) {
@@ -960,6 +1175,7 @@ function record(
 ) {
   const start = frames[from].t,
     end = endTime(frames[to])
+  audits = audits.filter((r) => r.start >= end || r.end <= start)
   readings = readings.filter((r) => r.start >= end || r.end <= start)
   readings.push({
     start,
@@ -1030,6 +1246,7 @@ button('compare').onclick = () => {
 }
 button('recognize').onclick = () => readModel(false)
 button('batchRead').onclick = () => readModel(true)
+button('fusionRead').onclick = () => readModel(true, true)
 const confirmReplace = () =>
   !readings.length ||
   confirm(
@@ -1039,7 +1256,7 @@ const confirmReplace = () =>
       '¿Reemplazar las hipótesis actuales?',
     ),
   )
-async function readModel(batch: boolean) {
+async function readModel(batch: boolean, fuse = false) {
   if (!media || !validLanguage()) return
   const model = input('model').files?.[0],
     tokens = input('tokens').files?.[0],
@@ -1059,10 +1276,19 @@ async function readModel(batch: boolean) {
           windows.map((w) => w.end),
         )
       : [data()]
-    const result = await readWindows(media, ranges, model, tokens, job.signal, (n) => progress(n, label))
+    const extra = fuse ? contexts(ranges) : []
+    const result = await readWindows(
+      media,
+      [...ranges, ...extra],
+      model,
+      tokens,
+      job.signal,
+      (n) => progress(n, label),
+      ranges.length,
+    )
     if (work !== job || job.signal.aborted) return
     if (batch) {
-      readings = result.map(({ start, end, text, alternatives }) => ({
+      const all: Reading[] = result.map(({ start, end, text, alternatives }) => ({
         start,
         end,
         text,
@@ -1072,6 +1298,16 @@ async function readModel(batch: boolean) {
         english: language === 'en' ? text : '',
         verified: false,
       }))
+      readings = all.slice(0, ranges.length)
+      audits = compareReadings(readings, all.slice(ranges.length))
+      if (fuse && (audits.length === 0 || audits.length < extra.length))
+        say(
+          t(
+            'Context unavailable for some windows. Original estimates retained.',
+            'Faltou contexto para algumas janelas. Hipóteses originais mantidas.',
+            'Falta contexto en algunos intervalos. Se conservan las hipótesis originales.',
+          ),
+        )
       updateReadings()
     } else {
       const [r] = result
@@ -1137,7 +1373,7 @@ input('reportFile').onchange = async () => {
       txt('digest', hash)
     }
     if (source !== media || work) return
-    const list = importLab(json, frames, source.seconds, hash)
+    const list = importLab(json, frames, source.seconds, hash, roi)
     if (
       !evidence.source_sha256 &&
       !confirm(
@@ -1150,6 +1386,30 @@ input('reportFile').onchange = async () => {
     )
       return
     if (!confirmReplace()) return
+    audits = []
+    if (hash && evidence.source_sha256 === hash && evidence.contexts?.length) {
+      try {
+        const blocks = importLab(
+          JSON.stringify({ ...evidence, segments: evidence.contexts }),
+          frames,
+          source.seconds,
+          hash,
+          roi,
+        )
+        audits = compareReadings(
+          list,
+          blocks.filter((r) => r.end - r.start <= 20.001),
+        )
+      } catch {
+        say(
+          t(
+            'Invalid context. Windows only.',
+            'Contexto inválido. Apenas janelas.',
+            'Contexto inválido. Solo intervalos.',
+          ),
+        )
+      }
+    }
     readings = list
     if (list.length !== evidence.segments.length)
       say(
@@ -1169,21 +1429,28 @@ input('reportFile').onchange = async () => {
   } catch (error) {
     if (source === media)
       say(
-        error instanceof Error && error.message === 'different-source'
+        error instanceof Error && error.message === 'different-roi'
           ? t(
-              'The report fingerprint does not match this file. No text imported.',
-              'O SHA-256 do relatório não corresponde ao arquivo. Nenhum texto foi importado.',
-              'El SHA-256 del informe no coincide con el archivo. No se importó texto.',
+              'Match the focus area to the report before importing.',
+              'Ajuste a área de foco para coincidir com a do relatório.',
+              'Ajusta el área de enfoque para que coincida con el informe.',
             )
-          : t(
-              'Check the visual-only lab report, its timestamps and face coverage. No text imported.',
-              'Confira o relatório visual, os tempos e a visibilidade do rosto. Nenhum texto foi importado.',
-              'Revisa el informe visual, los tiempos y la cobertura del rostro. No se importó texto.',
-            ),
+          : error instanceof Error && error.message === 'different-source'
+            ? t(
+                'The report fingerprint does not match this file. No text imported.',
+                'O SHA-256 do relatório não corresponde ao arquivo. Nenhum texto foi importado.',
+                'El SHA-256 del informe no coincide con el archivo. No se importó texto.',
+              )
+            : t(
+                'Check the visual-only lab report, its timestamps and face coverage. No text imported.',
+                'Confira o relatório visual, os tempos e a visibilidade do rosto. Nenhum texto foi importado.',
+                'Revisa el informe visual, los tiempos y la cobertura del rostro. No se importó texto.',
+              ),
       )
   }
 }
 button('removeReadings').onclick = () => {
+  audits = []
   readings = []
   updateReadings()
 }
@@ -1267,13 +1534,24 @@ for (const id of ['film', 'png', 'raw', 'json', 'csv', 'srt'])
       } else if (id === 'csv')
         save(new Blob([csv(data(), from)], { type: 'text/csv;charset=utf-8' }), name + '.csv')
       else if (id === 'srt')
-        save(new Blob([subtitle(selected, start, end)], { type: 'application/x-subrip' }), name + '.srt')
+        save(
+          new Blob([subtitle(selected, start, end, select('srtLanguage').value)], {
+            type: 'application/x-subrip',
+          }),
+          name + '.' + select('srtLanguage').value + '.srt',
+        )
       else
         save(
           new Blob(
             [
               JSON.stringify({
                 ...report(data(), media, lang(), focus, selected, hash, from),
+                region: focus === 'scene' ? null : (roi ?? null),
+                fusion: audits.filter((r) => r.start >= start && r.end <= end),
+                gaze:
+                  media.video && focus !== 'scene'
+                    ? { ...gazeReport(data()), mode: layers.gaze, windowSeconds: layers.period }
+                    : null,
                 adaptiveTimeline: windows.filter((w) => w.start >= start && w.end <= end),
               }),
             ],

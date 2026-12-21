@@ -1,3 +1,4 @@
+import type { Region } from './vision.ts'
 import type { Frame, Reading } from './analysis.ts'
 import { enoughEvidence, indexAt } from './analysis.ts'
 
@@ -20,11 +21,18 @@ function clean(v: unknown) {
 
 // Imported reports are never input to the visual model. Unsupported or partially
 // scanned time ranges must not acquire captions from another file or another take.
-export function importLab(json: string, frames: Frame[], seconds: number, digest = ''): Reading[] {
+export function importLab(
+  json: string,
+  frames: Frame[],
+  seconds: number,
+  digest = '',
+  roi?: Region,
+): Reading[] {
   const raw = JSON.parse(json.replace(/^\uFEFF/, ''))
   if (
     !raw ||
     raw.visual_only !== true ||
+    raw.audio_used === true ||
     !Array.isArray(raw.segments) ||
     !raw.segments.length ||
     raw.segments.length > 5000 ||
@@ -34,6 +42,14 @@ export function importLab(json: string, frames: Frame[], seconds: number, digest
     throw Error('schema')
   if (raw.source_sha256 !== undefined && (!digest || raw.source_sha256 !== digest))
     throw Error('different-source')
+  if (
+    raw.roi != null &&
+    (!roi ||
+      (['x', 'y', 'w', 'h'] as const).some(
+        (k) => !Number.isFinite(raw.roi[k]) || Math.abs(raw.roi[k] - roi[k]) > 0.00051,
+      ))
+  )
+    throw Error('different-roi')
   const last = frames.at(-1)!
   const result: Reading[] = []
   let previous = 0

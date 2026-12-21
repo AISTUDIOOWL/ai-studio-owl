@@ -1,3 +1,4 @@
+import type { Pose, Gaze } from './vision.ts'
 // Pure geometry and frame statistics. All stored positions refer to the original, unmirrored frame.
 export const outer = [
   61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146,
@@ -27,6 +28,7 @@ export const ids = [...new Set([...outer, ...inner, ...eyes.flat(), ...oval, ...
 const indices = new Map(ids.map((id, i) => [id, i * 2]))
 export type Point = { x: number; y: number }
 export type Face = {
+  pose?: Pose
   xy: Float32Array
   gap: number
   width: number
@@ -44,6 +46,8 @@ export type Frame = {
   change: number
   cut: boolean
   still: boolean
+  gaze?: Gaze
+  gazeStatus?: string
   face?: Face
   count: number
   jump: boolean
@@ -214,7 +218,28 @@ export type Reading = {
   verified: false
   translations?: Record<string, string>
 }
-export function subtitle(readings: Reading[], start: number, end: number) {
+export function subtitle(readings: Reading[], start: number, end: number, language = 'en') {
+  const [gap, external, visual, missing] =
+    language === 'pt'
+      ? [
+          '[Ilegível]',
+          '[Hipótese importada sem verificação] ',
+          '[Hipótese visual sem verificação] ',
+          '[Tradução indisponível]',
+        ]
+      : language === 'es'
+        ? [
+            '[Ilegible]',
+            '[Hipótesis importada sin verificar] ',
+            '[Hipótesis visual sin verificar] ',
+            '[Traducción no disponible]',
+          ]
+        : [
+            '[Unreadable]',
+            '[Unverified imported hypothesis] ',
+            '[Unverified visual hypothesis] ',
+            '[English translation unavailable]',
+          ]
   const out: string[] = []
   let cursor = start
   const add = (to: number, line: string) => {
@@ -227,18 +252,12 @@ export function subtitle(readings: Reading[], start: number, end: number) {
   }
   for (const r of readings) {
     if (r.end <= start || r.start >= end) continue
-    add(r.start, '[Unreadable]')
-    add(
-      r.end,
-      r.english
-        ? (r.source === 'import' ? '[Unverified imported hypothesis] ' : '[Unverified visual hypothesis] ') +
-            r.english
-        : r.text
-          ? '[English translation unavailable]'
-          : '[Unreadable]',
-    )
+    add(r.start, gap)
+    const translated = language === 'en' ? r.english : r.translations?.[language]
+    const line = (r.language === language ? r.text : translated)?.replace(/[<>\r\n]/g, ' ').trim()
+    add(r.end, line ? (r.source === 'import' ? external : visual) + line : r.text ? missing : gap)
   }
-  add(end, '[Unreadable]')
+  add(end, gap)
   return out.join('\n\n') + '\n'
 }
 

@@ -180,6 +180,24 @@ export function setup() {
             <div>${hint('motion', t('Scene change', 'Variação da cena', 'Cambio de escena'))}</div>
           </div>
           <p id="summary" class="note"></p>
+          <div id="vision">
+            <div class="row">
+              <h3>${t('Head & gaze', 'Cabeça e olhar', 'Cabeza y mirada')}</h3>
+              <span id="pose"></span><span class="spacer"></span>
+              <label>${t('Gaze', 'Olhar', 'Mirada')}
+              <select id="gaze">
+                <option value="off">${t('Hidden', 'Oculto', 'Oculta')}</option>
+                <option value="vectors">${t('Eye vectors', 'Vetores', 'Vectores')}</option>
+                <option value="trail">${t('Trail', 'Trajetória', 'Trayectoria')}</option>
+                <option value="heat">${t('Dwell map', 'Permanência', 'Permanencia')}</option>
+              </select></label>
+              <select id="period" aria-label="${t('History', 'Histórico', 'Historial')}" disabled><option>1 s</option><option selected>2 s</option><option>3 s</option></select>
+              ${b('region', Focus, t('Focus area', 'Área de foco', 'Área de enfoque'), 'small')}
+            </div>
+            <code id="roiInfo" hidden></code>
+            <p id="gazeInfo" class="note"></p>
+            <p id="gazeNote" hidden class="note">${t('Eye motion relative to the face. Events are estimates. The grid does not locate objects.', 'Movimento relativo ao rosto. Os eventos são estimativas. A grade não identifica o objeto observado.', 'Movimiento relativo al rostro. Los eventos son estimaciones. La cuadrícula no identifica objetos.')}</p>
+          </div>
         </div>
         <div id="speechPanel" hidden>
           <div class="row"><h3>${speech}</h3><span class="badge warm">${t('Unverified', 'Sem verificação', 'Sin verificar')}</span>
@@ -190,6 +208,8 @@ export function setup() {
           <input id="customLang" hidden placeholder="ISO 639" maxlength="12" aria-label="BCP 47"></div>
           <p id="speechInfo"></p>
           <div id="hypothesis" dir="auto"></div><div id="translations" dir="auto"></div><div id="alternate" dir="auto"></div>
+          <div id="fusion" hidden><h3>${t('Window comparison', 'Comparação de janelas', 'Comparación de intervalos')}</h3>
+          <p class="note">${t('Two passes of the same model. […] marks uncertainty. Original estimates are preserved.', 'Duas leituras do mesmo modelo. […] indica incerteza. As hipóteses originais foram mantidas.', 'Dos lecturas del mismo modelo. […] indica incertidumbre. Se conservan las hipótesis originales.')}</p><div id="audits"></div></div>
           <div id="readings"></div>
           <details id="labDetails"><summary>${t('Review a lab report', 'Revisar relatório do laboratório', 'Revisar informe del laboratorio')} · JSON</summary>
             <p>${t(
@@ -229,7 +249,8 @@ export function setup() {
             <code>float32 [1,1,T,88,88] · 25 fps → log_probs [T,V] · SentencePiece</code>
             <div class="row"><label>ONNX<input type="file" id="model" accept=".onnx"></label><label>tokens.json<input id="tokens" type="file" accept=".json"></label>
             ${b('recognize', ScanFace, t('Read range', 'Ler trecho', 'Leer intervalo'), 'primary')}
-            ${b('batchRead', ScanFace, t('Read all windows', 'Ler todas as janelas', 'Leer todos los intervalos'))}</div>
+            ${b('batchRead', ScanFace, t('Read all windows', 'Ler todas as janelas', 'Leer todos los intervalos'))}
+            ${b('fusionRead', ScanFace, t('Compare windows with context', 'Comparar janelas com contexto', 'Comparar intervalos con contexto'))}</div>
             <p class="note">${t('All windows uses the scanned timeline, skipping cuts and tracking gaps. It replaces earlier estimates after a successful run.', 'A leitura em lote usa o período analisado e pula cortes e falhas de rastreamento. As hipóteses anteriores são substituídas após a conclusão.', 'La lectura por lotes usa el período analizado y omite cortes y pérdidas de seguimiento. Sustituye las hipótesis al terminar.')}</p>
           </details>
           <div class="row"><select id="targetLang" aria-label="${t('Translation', 'Tradução', 'Traducción')}"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select>${b('translate', Captions, t('Translate', 'Traduzir', 'Traducir')) + b('removeReadings', Trash2, t('Clear estimates', 'Limpar hipóteses', 'Borrar hipótesis'), 'subtle')}</div>
@@ -256,6 +277,12 @@ export function setup() {
     <label class="cloud-consent"><input type="checkbox" id="cloudSummaryConsent"> ${t('I agree to send only these statistics to a free cloud provider.', 'Concordo em enviar somente essas estatísticas a um provedor de nuvem gratuito.', 'Acepto enviar solo estas estadísticas a un proveedor gratuito.')}</label>
     ${b('cloudSummarySend', Activity, t('Send and summarize', 'Enviar e resumir', 'Enviar y resumir'))}
     <p id="cloudSummaryResult" role="status" aria-live="polite"></p>
+  </dialog>
+  <dialog id="cropDialog">${close()}<h2>${t('Focus area', 'Área de foco', 'Área de enfoque')}</h2>
+    <p>${t('Drag around the video or face. Include the entire head and leave room for movement. Applying rescans and clears estimates.', 'Arraste sobre o vídeo ou rosto. Inclua a cabeça inteira e deixe margem para movimento. Aplicar reanalisa o vídeo e limpa as hipóteses.', 'Arrastra sobre el vídeo o la cara. Incluye toda la cabeza y deja margen para moverse. Aplicar repite el análisis y borra las hipótesis.')}</p>
+    <canvas id="cropPreview"></canvas>
+    <div class="row" id="roiNumbers">${['X', 'Y', t('Width', 'Largura', 'Ancho'), t('Height', 'Altura', 'Alto')].map((name, i) => `<label>${name} % <input type="number" id="roi${i}" min="0" max="100" step="0.1"></label>`).join('')}</div>
+    <div class="row">${b('resetCrop', RotateCcw, t('Full frame', 'Quadro inteiro', 'Imagen completa'))}${b('applyCrop', Check, t('Apply', 'Aplicar', 'Aplicar'), 'primary')}</div>
   </dialog>
   <dialog id="config">${close()}<h2>${mode} &amp; ${focus}</h2>
     <div class="prefs">
@@ -284,13 +311,15 @@ export function setup() {
   </dialog>
   <dialog id="exports">${close()}<h2>${exportLabel}</h2>
     <p id="exportRange"></p>
+    <label>${t('Subtitle language', 'Idioma da legenda', 'Idioma del subtítulo')} <select id="srtLanguage"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></label>
+    <p class="note">${t('Exports existing text only. Missing translations are marked.', 'Exporta o texto disponível. Traduções ausentes ficam marcadas.', 'Exporta el texto disponible. Se indican las traducciones que faltan.')}</p>
     <div class="choices">
       ${b('film', Film, t('Silent video · 1080p', 'Vídeo sem som · 1080p', 'Vídeo sin audio · 1080p'))}
       ${b('png', Camera, t('Analysis · PNG', 'Análise · PNG', 'Análisis · PNG'))}
       ${b('raw', Image, t('Clean frame · PNG', 'Quadro limpo · PNG', 'Fotograma limpio · PNG'))}
       ${b('json', FileJson, t('Landmarks · JSON', 'Pontos faciais · JSON', 'Puntos faciales · JSON'))}
       ${b('csv', Table2, t('Measurements · CSV', 'Medições · CSV', 'Medidas · CSV'))}
-      ${b('srt', Captions, t('English subtitles · SRT', 'Legendas em inglês · SRT', 'Subtítulos en inglés · SRT'))}
+      ${b('srt', Captions, t('Subtitles · SRT', 'Legendas · SRT', 'Subtítulos · SRT'))}
     </div>
     <p>${t(
       'Video uses MP4 or WebM depending on your encoder. Shorten the range on low-memory devices. The JSON includes sensitive face coordinates. Share only with permission.',
@@ -310,7 +339,7 @@ export function setup() {
        'Requiere una instalación local previa. Guarda ambos archivos en adaptive_lab. Desde la raíz del laboratorio, usa el comando para un vídeo en tests. Ajusta el nombre, idioma (pt, en, es) y modo (fast, advanced).',
      )}</p>
      <div class="row"><a class="labLink" href="/tools/owl-image-analysis/run_local.py" download>run_local.py ↓</a> <a class="labLink" href="/tools/owl-image-analysis/adaptive.py" download>adaptive.py ↓</a></div>
-     <code>python .\\adaptive_lab\\run_local.py --video ".\\tests\\owl_visual_pt.mp4" --language pt --mode advanced</code>
+     <code>python .\\adaptive_lab\\run_local.py --video ".\\tests\\owl_visual_pt.mp4" --language pt --mode advanced --fusion</code>
      <p>${t(
        'Open the same video here. Under Visual speech, import owl-neural-timeline.json to review the estimates. No weights are bundled.',
        'Abra aqui o mesmo vídeo. Em Leitura labial, importe owl-neural-timeline.json para revisar as hipóteses. Os pesos dos modelos de fala não estão incluídos.',
@@ -350,8 +379,8 @@ const instructions = [
     'Tras el análisis marca Inicio y Fin. Lectura labial muestra sonidos posibles. Para probar palabras compara referencias visuales etiquetadas por separado o carga un modelo CTC visual compatible. Elige el idioma hablado. No hay un modelo universal integrado. Revisa las alternativas antes de compartir.',
   ),
   t(
-    'Export the selected interval. Unreadable gaps remain marked in English. Clear the session to release local media and examples. Changing the interface language restarts the session.',
-    'Exporte o intervalo selecionado. As lacunas ilegíveis ficam marcadas em inglês. Limpe a sessão para liberar arquivos e exemplos locais. Trocar o idioma da interface reinicia a sessão.',
-    'Exporta el intervalo seleccionado. Los huecos ilegibles quedan marcados en inglés. Borra la sesión para liberar los archivos y ejemplos locales. Cambiar el idioma de interfaz reinicia la sesión.',
+    'Export the selected interval. Unreadable gaps remain marked. Clear the session to release local media and examples. Changing the interface language restarts the session.',
+    'Exporte o intervalo selecionado. As lacunas ilegíveis ficam marcadas. Limpe a sessão para liberar arquivos e exemplos locais. Trocar o idioma da interface reinicia a sessão.',
+    'Exporta el intervalo seleccionado. Los huecos ilegibles quedan marcados en el SRT. Borra la sesión para liberar los archivos y ejemplos locales. Cambiar el idioma de interfaz reinicia la sesión.',
   ),
 ]

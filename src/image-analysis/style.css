@@ -1257,3 +1257,25 @@ dialog li::marker {
 #cloudSummaryDialog input[type=password]{display:block;width:100%;box-sizing:border-box;margin:8px 0 14px;padding:10px;border-radius:8px;border:1px solid #3b5064;background:#101a25;color:#e7f3ff}
 #cloudSummaryDialog .cloud-consent{display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:.9rem}
 #cloudSummaryDialog #cloudSummaryResult{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#vision, #fusion { border-top: 1px solid #243732; padding-top: 14px; margin-top: 12px; }
+#vision { padding: 16px 20px; }
+#roiInfo { display:block; margin-top:10px; font-size:12px; user-select:all; }
+#roiInfo[hidden] { display:none; }
+#pose,#gazeInfo {font:12px/1.55 'IBM Plex Mono',monospace; color:#9ce4c1}
+#audits button {display:block;width:100%;white-space:pre-line;overflow-wrap:anywhere;text-align:left;height:auto;line-height:1.7;margin:6px 0}
+#audits time { color: #65ffb0; margin-right: 12px; }
+#cropDialog {width:min(90vw,780px)}
+#cropPreview {display:block;max-width:100%;max-height:48vh;height:auto;width:auto;margin:10px auto;touch-action:none;cursor:crosshair}
+#roiNumbers { margin: 16px 0; }
+#roiNumbers input { width: 80px; }
+@media (max-width: 1040px) {
+  .hero { flex-wrap:wrap; gap:14px; }
+  .actions { flex-wrap:wrap; }
+}
+@media (max-width: 640px) {
+  #vision { padding:14px; }
+  #cloudSummary { flex-basis:100%; }
+  #speechPanel input, #speechPanel label, #speechPanel select { max-width:100%; min-width:0; }
+  #speechPanel button { max-width:100%; white-space:normal; }
+}

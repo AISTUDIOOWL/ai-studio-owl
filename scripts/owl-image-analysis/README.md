@@ -1,4 +1,4 @@
-# OWL Image Analysis 0.5.0
+# OWL Image Analysis 0.5.1
 
 [Abrir o estúdio](https://aistudioowl.vercel.app/tools/owl-image-analysis/) · [Guia](https://aistudioowl.vercel.app/tools/owl-image-analysis/#guide) · [Laboratório de revisão 0.4](https://aistudioowl.vercel.app/tools/owl-image-analysis/lab.html)
 
@@ -40,3 +40,21 @@ O iniciador cria uma cópia temporária a 25 fps sem trilhas de som, dados ou le
 ## Verificação de desenvolvimento
 
 Use Node.js 22.18+ e execute `npm ci`, `node --test tests/*.mjs` e `npm run build` na raiz do site. O código do estúdio fica em `src/image-analysis`. Os avisos e a procedência do modelo facial estão em `public/tools/owl-image-analysis/third-party.txt`.
+
+## Versão 0.5.1 • Missões 004B, 004C e 004D
+
+### 004B • Comparar janelas com contexto
+
+Use **Leitura labial → Modelo neural local → Comparar janelas com contexto** com um modelo ONNX compatível. O estúdio processa janelas curtas e depois blocos contíguos de até 20 segundos na mesma sessão. A etapa de contexto é opcional. Se ela falhar, o estúdio conserva as leituras curtas. Comparar textos de duas passagens do mesmo modelo evidencia divergências, sem fornecer uma probabilidade de acerto. O alinhamento por palavra usa até 320 palavras por lado. O símbolo `[…]` indica incerteza. As leituras originais permanecem disponíveis. Em Exportar, escolha PT, EN ou ES para o SRT. As legendas usam o texto original ou as traduções já disponíveis e marcam lacunas.
+
+No laboratório instalado, acrescente `--fusion` ao comando Python e atualize os dois scripts juntos. A versão conhecida 0.4.0-dev pode manter uma única sessão AVSR por execução. O processo isolado permanece como alternativa. A opção exige pesos confiáveis compatíveis com o carregamento restrito do PyTorch. Para voltar à execução anterior, omita a opção. O relatório guarda o hash da fonte, os intervalos em segundos, as alternativas, a rota e os blocos de contexto. O site confere o hash para comparar blocos importados e rejeita áreas divergentes quando o relatório inclui um recorte. Revise a seleção do rosto antes da importação, especialmente em gravações com várias pessoas.
+
+### 004C • Área de foco
+
+Em **Medições → Área de foco**, arraste um retângulo ao redor de uma janela de vídeo ou use as quatro medidas em porcentagem. Deixe espaço para o movimento da cabeça. O detector usa a área escolhida, mantendo os pontos em coordenadas do quadro original. A escala dos detalhes de boca e olhos usa o histórico recente. A pose é estimada em graus. A largura da boca indica tamanho aparente em pixels. Perfil, oclusão e baixa definição continuam limitando a leitura. Para a mesma área no laboratório, copie a opção `--roi X,Y,Largura,Altura` exibida pelo site. Use ponto nos decimais e vírgula entre os quatro valores. Adicione `--plan-only` para testar apenas a geometria.
+
+### 004D • Olhar relativo
+
+Em **Medições → Olhar**, escolha vetores, trajetória ou permanência por 1, 2 ou 3 segundos. A grade é relativa aos eixos dos olhos. O mapa mostra segundos de observação por região. Piscadas, giros rápidos, falhas e cortes interrompem a trilha. Os eventos de fixação e sacada são candidatos heurísticos. O método não determina objeto observado, intenção ou diagnóstico. Ocultar a camada controla a apresentação. JSON e CSV continuam contendo telemetria sensível. No JSON, as células vão de 0 a 8 em ordem de leitura e a permanência é medida em milissegundos no intervalo exportado.
+
+Testes adicionais do conector local podem ser executados com `python tests/test_owl_visual_lab.py`.

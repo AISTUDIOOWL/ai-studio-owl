@@ -120,6 +120,7 @@ export async function readWindows(
   vocab: File,
   signal: AbortSignal,
   progress: (n: number) => void,
+  required = groups.length,
 ) {
   if (!groups.length) throw Error('evidence')
   const worker = new Worker(new URL('./neural.worker.ts', import.meta.url), { type: 'module' })
@@ -127,9 +128,14 @@ export async function readWindows(
   try {
     for (const group of groups) {
       signal.throwIfAborted()
-      const reading = await recognize(worker, media, group, model, vocab, signal)
-      const last = group.at(-1)!
-      readings.push({ ...reading, start: group[0].t, end: last.t + last.duration })
+      try {
+        const reading = await recognize(worker, media, group, model, vocab, signal)
+        const last = group.at(-1)!
+        readings.push({ ...reading, start: group[0].t, end: last.t + last.duration })
+      } catch (err) {
+        if (signal.aborted || readings.length < required) throw err
+        break
+      }
       progress(readings.length / groups.length)
     }
     return readings

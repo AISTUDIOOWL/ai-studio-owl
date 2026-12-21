@@ -101,7 +101,7 @@ export function report(
 ) {
   return {
     timeBase: 'Seconds from first video presentation frame. Index relative to analysis window.',
-    tool: 'OWL Image Analysis / 0.5.0',
+    tool: 'OWL Image Analysis / 0.5.1',
     mode: 'visual-only',
     verifiedDialogue: null,
     sha256: fileHash || null,
@@ -114,6 +114,7 @@ export function report(
     focus,
     language,
     firstAnalyzedIndex: offset,
+    poseUnits: 'estimated degrees, ZYX; mouthPx is apparent size in source pixels',
     coordinates: 'normalized x,y; MediaPipe Face Landmarker v1, retained subset',
     ids,
     readings,
@@ -132,7 +133,7 @@ export function report(
 }
 export function csv(frames: Frame[], offset: number) {
   return [
-    'frame,time,seconds,duration,faces,quality,lip_gap_over_width,mouth_px,jaw_open,pucker_or_funnel,stretch,blink,luminance,change,possible_cut,near_duplicate,track_jump',
+    'frame,time,seconds,duration,faces,quality,lip_gap_over_width,mouth_px,jaw_open,pucker_or_funnel,stretch,blink,luminance,change,possible_cut,near_duplicate,track_jump,yaw_deg,pitch_deg,roll_deg,gaze_status,left_x,left_y,right_x,right_y,eye_zone_0_to_8,eye_candidate',
     ...frames.map((f, i) =>
       [
         i + offset + 1,
@@ -152,6 +153,16 @@ export function csv(frames: Frame[], offset: number) {
         +f.cut,
         +f.still,
         +f.jump,
+        f.face?.pose?.yaw,
+        f.face?.pose?.pitch,
+        f.face?.pose?.roll,
+        f.gazeStatus,
+        f.gaze?.left.x,
+        f.gaze?.left.y,
+        f.gaze?.right.x,
+        f.gaze?.right.y,
+        f.gaze?.cell,
+        f.gaze?.state,
       ]
         .map((v) => (typeof v === 'number' ? +v.toFixed(6) : v))
         .join(','),

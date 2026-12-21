@@ -1,6 +1,7 @@
 import { BlobSource, CanvasSink, Input, MP4, MATROSKA, QTFF, WEBM, MPEG_TS, OGG } from 'mediabunny'
 import { at, chooseFace, luminance, type Face, type Focus, type Frame } from './analysis.ts'
 
+import type { Region } from './vision.ts'
 export type Source = HTMLCanvasElement | OffscreenCanvas | ImageBitmap | HTMLVideoElement
 export type Sample = { image: Source; t: number; duration: number }
 export type Media = {
@@ -165,14 +166,26 @@ export class Tracker {
       }
     })
   }
-  async faces(image: Source, w: number, h: number) {
-    const ratio = size(w, h, 960)
-    const bitmap = await createImageBitmap(image, {
-      resizeWidth: Math.max(1, Math.round(w * ratio)),
-      resizeHeight: Math.max(1, Math.round(h * ratio)),
-    })
+  async faces(image: Source, w: number, h: number, region?: Region) {
+    const iw = image instanceof HTMLVideoElement ? image.videoWidth : image.width
+    const ih = image instanceof HTMLVideoElement ? image.videoHeight : image.height
+    const x = Math.round((region?.x ?? 0) * iw),
+      y = Math.round((region?.y ?? 0) * ih)
+    const cw = Math.max(1, Math.min(iw - x, Math.round((region?.w ?? 1) * iw)))
+    const ch = Math.max(1, Math.min(ih - y, Math.round((region?.h ?? 1) * ih)))
+    const sw = region ? cw : w,
+      sh = region ? ch : h
+    const ratio = size(sw, sh, 960)
+    const options = {
+      resizeWidth: Math.max(1, Math.round(sw * ratio)),
+      resizeHeight: Math.max(1, Math.round(sh * ratio)),
+    }
+    const bitmap = region
+      ? await createImageBitmap(image, x, y, cw, ch, options)
+      : await createImageBitmap(image, options)
+    const actual = region ? { x: x / iw, y: y / ih, w: cw / iw, h: ch / ih } : undefined
     const response = this.response()
-    this.worker.postMessage({ image: bitmap, w, h }, [bitmap])
+    this.worker.postMessage({ image: bitmap, w, h, region: actual }, [bitmap])
     return response
   }
   close() {
@@ -186,7 +199,14 @@ export class Scanner {
   private mouth = canvas(48, 24, true)
   private previous?: Uint8Array
   hist = new Uint32Array(64)
-  async measure(s: Sample, media: Media, focus: Focus, prev?: Frame, tracker?: Tracker): Promise<Frame> {
+  async measure(
+    s: Sample,
+    media: Media,
+    focus: Focus,
+    prev?: Frame,
+    tracker?: Tracker,
+    region?: Region,
+  ): Promise<Frame> {
     this.tiny.drawImage(s.image, 0, 0, 64, 36)
     const { hist, pixels, cut, light, change, still } = luminance(
       this.tiny.getImageData(0, 0, 64, 36).data,
@@ -194,7 +214,7 @@ export class Scanner {
     )
     this.previous = pixels
     this.hist = hist
-    const faces = tracker ? await tracker.faces(s.image, media.w, media.h) : []
+    const faces = tracker ? await tracker.faces(s.image, media.w, media.h, region) : []
     const { face, jump } = chooseFace(faces, focus, cut ? undefined : prev?.face)
     if (face?.quality === 'ok') {
       const a = at(face, 13),

@@ -1,4 +1,5 @@
 import './style.css'
+import { setupRoadmap } from './roadmap.ts'
 import { coreConfigured, requestCore, validBetaKey, type CoreLang } from '../owl-core-client'
 import { cloudMetrics } from './cloud-metrics.ts'
 import { region, signal, trace, gazeReport, type Region, type Mode } from './vision.ts'
@@ -27,6 +28,7 @@ import { readWindows } from './neural.ts'
 import { $, button, icon, input, select, setup, symbols, t } from './ui.ts'
 
 setup()
+setupRoadmap()
 const dialog = (id: string) => $<HTMLDialogElement>(id)
 const txt = (id: string, value: string) => {
   $(id).textContent = value

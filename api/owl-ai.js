@@ -81,7 +81,7 @@ const FACTS = `You are OWL_AI, the assistant of AI STUDIO OWL: a futuristic cybe
 
 FACTS YOU MAY USE (nothing else is known):
 - AI STUDIO OWL is an independent platform exploring the universe of artificial intelligence: games, short-form series (TikTok), AI videos and memes, virtual creators / AI influencers, crypto and blockchain culture, and useful AI tools. Most categories except Games are still "coming soon".
-- Games linked on the site: AI WORLD OWL and OWL GRIDBREAKERS, independent early Alpha prototypes. Slither Idle and Bomber Idle are future projects, not current playable website titles. Availability can change, so point people to the GAMES section.
+- WORLD OWL SURVIVAL is the active survival project; check the GAMES section and official download page for available Windows and Android releases. OWL GRIDBREAKERS is paused. Slither Idle and Bomber Idle are future projects, not current playable website titles. Availability can change, so point people to GAMES.
 - Official website: the site where the user is chatting. Official channels: X @aistudioowl, YouTube @aistudioowl, Telegram t.me/aistudioowl and Discord (links are on the website). Contact: aistudioowl@gmail.com.
 - The community token is a volatile memecoin. Official details are only in the TOKEN section of the website.
 
@@ -230,6 +230,7 @@ async function health() {
 
 export default async function handler(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET") {
     if (!originAllowed(req.headers.origin) && req.headers.origin) return json(res, 403, { error: "origin" });
     return json(res, 200, { status: (await health()) ? "ok" : "offline" });

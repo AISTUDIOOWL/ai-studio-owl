@@ -205,13 +205,68 @@ export function setup() {
           <div class="spacer"></div>
           <label>${t('Spoken language', 'Idioma falado', 'Idioma hablado')} <select id="lang">
           <option value="und">${t('Unspecified', 'Não definido', 'Sin definir')}</option>
-          ${['ar', 'pt', 'en', 'es', 'fr', 'de', 'it', 'zh', 'ja', 'ko', 'ru', 'hi', 'tr', 'nl', 'pl', 'fa', 'ur', 'id', 'sv', 'uk', 'he', 'bn', 'el', 'vi', 'th', 'sw', 'ta', 'other'].map((code) => `<option value="${code}">${code === 'other' ? t('Other', 'Outro', 'Otro') : new Intl.DisplayNames([t('en', 'pt', 'es')], { type: 'language' }).of(code)}</option>`).join('')}</select></label>
+          ${['pt', 'en', 'es', 'ar', 'fr', 'de', 'it', 'zh', 'ja', 'ko', 'ru', 'hi', 'tr', 'nl', 'pl', 'fa', 'ur', 'id', 'sv', 'uk', 'he', 'bn', 'el', 'vi', 'th', 'sw', 'ta', 'other'].map((code) => `<option value="${code}">${code === 'other' ? t('Other', 'Outro', 'Otro') : new Intl.DisplayNames([t('en', 'pt', 'es')], { type: 'language' }).of(code)}</option>`).join('')}</select></label>
           <input id="customLang" hidden placeholder="ISO 639" maxlength="12" aria-label="BCP 47"></div>
           <p id="speechInfo"></p>
           <div id="hypothesis" dir="auto"></div><div id="translations" dir="auto"></div><div id="alternate" dir="auto"></div>
+          <details id="review" hidden>
+            <summary>${t('Review this window', 'Revisar esta janela', 'Revisar este intervalo')}</summary>
+            <p id="primaryReading" dir="auto"></p>
+            <div class="row">
+              <select id="candidate" aria-label="${t('Estimate','Hipótese','Hipótesis')}"></select>
+              ${b('applyCandidate', Check, t('Use for subtitles', 'Usar na legenda', 'Usar en subtítulos'))}
+            </div>
+            <p class="note">${t(
+              '# shows the original order. Δ counts word differences across the whole context after replacing this window. A smaller difference does not prove accuracy. Omitting a window marks a gap.',
+              '# indica a ordem original. Δ conta as diferenças de palavras no bloco inteiro ao trocar esta janela. Menos diferenças não comprovam acerto. Omitir a janela marca uma lacuna.',
+              '# indica el orden original. Δ cuenta las diferencias de palabras en todo el bloque al cambiar este intervalo. Menos diferencias no garantizan acierto. Omitir marca un hueco.',
+            )}</p>
+            <h3>${t('Check the original estimate','Avaliar a hipótese original','Evaluar la hipótesis original')}</h3>
+            <p class="note">${t(
+              'Use an independent transcript of this window. WER counts word edits and CER counts character edits. Only counts are saved in the JSON.',
+              'Use uma transcrição independente desta janela. WER mede erros por palavra e CER por caractere. O JSON guarda só as contagens desta avaliação.',
+              'Usa una transcripción independiente del intervalo. WER mide errores por palabra y CER por carácter. El JSON solo guarda los recuentos de la evaluación.',
+            )}</p>
+            <div class="row">
+              <input type="text" autocomplete="off" spellcheck="false" maxlength="1000" id="reference" placeholder="${t('Reference transcript','Transcrição de referência','Transcripción de referencia')}" aria-label="${t('Reference transcript','Transcrição de referência','Transcripción de referencia')}">
+              ${b('compareReference', ChartNoAxesCombined, t('Measure', 'Medir', 'Medir'))}
+            </div>
+            <p id="accuracy" role="status"></p>
+          </details>
           <div id="fusion" hidden><h3>${t('Window comparison', 'Comparação de janelas', 'Comparación de intervalos')}</h3>
           <p class="note">${t('Two passes of the same model. […] marks uncertainty. Original estimates are preserved.', 'Duas leituras do mesmo modelo. […] indica incerteza. As hipóteses originais foram mantidas.', 'Dos lecturas del mismo modelo. […] indica incertidumbre. Se conservan las hipótesis originales.')}</p><div id="audits"></div></div>
           <div id="readings"></div>
+          <details id="avsr">
+            <summary>${t('Connect to AVSR on this PC', 'Conectar ao AVSR deste PC', 'Conectar al AVSR de este PC')} <span>PT · EN · ES</span></summary>
+            <div id="avsrPair">
+              <ol>
+                <li><a class="labLink" href="/tools/owl-image-analysis/owl_bridge.py" download>${t('Download the Python connector', 'Baixar conector Python', 'Descargar conector Python')} ↓</a>
+                ${t('Run it in PowerShell on the PC with your installed lab.', 'Execute no PowerShell do PC com o laboratório instalado.', 'Ejecútalo en PowerShell en el PC con el laboratorio instalado.')}
+                <code>python -I "$env:USERPROFILE\\Downloads\\owl_bridge.py"</code></li>
+                <li>${t('Choose the same video in Python and here. Keep PowerShell open.', 'Escolha o mesmo vídeo no Python e aqui. Deixe o PowerShell aberto.', 'Elige el mismo vídeo en Python y aquí. Deja PowerShell abierto.')}</li>
+                <li>${t('Paste the private code below. Allow local access if prompted.', 'Cole o código privado abaixo. Permita o acesso local se o navegador pedir.', 'Pega el código privado. Permite el acceso local si el navegador lo solicita.')}</li>
+              </ol>
+              <div class="row">
+                <input id="avsrCode" type="password" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${t('Session code','Código da sessão','Código de sesión')}" aria-label="${t('Session code','Código da sessão','Código de sesión')}">
+                ${b('avsrConnect', ShieldCheck, t('Connect', 'Conectar', 'Conectar'))}
+              </div>
+            </div>
+            <div id="avsrSession" hidden>
+              <p id="avsrModels"></p>
+              <div class="row">
+                <label>${t('Search', 'Busca', 'Búsqueda')} <select id="avsrMode">
+                  <option value="fast">${t('Fast', 'Rápida', 'Rápida')} · 5</option>
+                  <option value="advanced" selected>${t('Advanced', 'Avançada', 'Avanzada')} · 10</option>
+                  <option value="deep">${t('Deep', 'Profunda', 'Profunda')} · 30</option>
+                </select></label>
+                ${b('avsrRead', ScanFace, t('Read full video', 'Ler vídeo inteiro', 'Leer vídeo entero'), 'primary')}
+                ${b('avsrLeave', X, t('Disconnect', 'Desconectar', 'Desconectar'), 'subtle')}
+              </div>
+              <p class="note" id="avsrHint"></p>
+            </div>
+            <p class="note" id="avsrStatus" role="status"></p>
+            <div class="note">${t('The connector checks the video fingerprint and uses the focus area. The video stays on this PC. Stop Python with Ctrl+C.', 'O conector confere a identificação do arquivo e usa a área de foco. O vídeo fica no PC. Ctrl+C encerra o Python.', 'El conector comprueba la huella del archivo y usa el área de enfoque. El vídeo queda en el PC. Ctrl+C cierra Python.')}</div>
+          </details>
           <details id="labDetails"><summary>${t('Review a lab report', 'Revisar relatório do laboratório', 'Revisar informe del laboratorio')} · JSON</summary>
             <p>${t(
               'After the visual scan, open the matching owl-neural-timeline.json. Imported hypotheses replace the current text layer only. Timing is checked, but the source and words are unverified.',
@@ -254,7 +309,7 @@ export function setup() {
             ${b('fusionRead', ScanFace, t('Compare windows with context', 'Comparar janelas com contexto', 'Comparar intervalos con contexto'))}</div>
             <p class="note">${t('All windows uses the scanned timeline, skipping cuts and tracking gaps. It replaces earlier estimates after a successful run.', 'A leitura em lote usa o período analisado e pula cortes e falhas de rastreamento. As hipóteses anteriores são substituídas após a conclusão.', 'La lectura por lotes usa el período analizado y omite cortes y pérdidas de seguimiento. Sustituye las hipótesis al terminar.')}</p>
           </details>
-          <div class="row"><select id="targetLang" aria-label="${t('Translation', 'Tradução', 'Traducción')}"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select>${b('translate', Captions, t('Translate', 'Traduzir', 'Traducir')) + b('removeReadings', Trash2, t('Clear estimates', 'Limpar hipóteses', 'Borrar hipótesis'), 'subtle')}</div>
+          <div class="row"><select id="targetLang" aria-label="${t('Translation', 'Tradução', 'Traducción')}"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select>${b('translate', Captions, t('Translate', 'Traduzir', 'Traducir')) + b('translateReviewed', Captions, t('Translate reviewed windows', 'Traduzir janelas revisadas', 'Traducir intervalos revisados')) + b('removeReadings', Trash2, t('Clear estimates', 'Limpar hipóteses', 'Borrar hipótesis'), 'subtle')}</div>
           <p class="note">${t(
             'Translation uses the device’s Translator API when available. No translation is inferred across gaps.',
             'A tradução usa a API Translator do dispositivo quando disponível. Lacunas impedem a tradução automática.',
@@ -267,7 +322,7 @@ export function setup() {
           <div id="windows"></div></div><p id="eventSummary"></p><div id="events"></div></div>
       </section>
     </section>
-    <footer><span>${icon(ShieldCheck)}${t('Your files stay in this browser.', 'Seus arquivos ficam neste navegador.', 'Tus archivos permanecen en este navegador.')}</span>
+    <footer><span>${icon(ShieldCheck)}${t('Your media stays on this device.', 'Sua mídia fica neste dispositivo.', 'Tus archivos se quedan en este dispositivo.')}</span>
     <a href="/tools/owl-image-analysis/lab.html" class="labLink" target="_blank" rel="noopener">${t('Adaptive lab', 'Laboratório adaptativo', 'Laboratorio adaptativo')} · v0.4 ↗</a></footer>
   </main>
   <dialog id="cloudSummaryDialog">${close()}<h2>${t('Cloud FREE summary (private beta)', 'Resumo FREE na nuvem (beta privado)', 'Resumen FREE en nube (beta privada)')}</h2>
@@ -334,6 +389,11 @@ export function setup() {
     <p><a class="labLink" href="/tools/owl-image-analysis/lab.html" target="_blank" rel="noopener">${t('Open the adaptive timeline and review lab', 'Abrir linha do tempo adaptativa e laboratório de revisão', 'Abrir cronología adaptativa y laboratorio de revisión')} ↗</a></p>
     <ol>${instructions.map((line) => `<li>${line}</li>`).join('')}</ol>
     <details><summary>${t('Windows lab · optional', 'Laboratório Windows · opcional', 'Laboratorio Windows · opcional')}</summary>
+     <p>${t(
+       'For a direct connection, use Visual speech → Connect to AVSR on this PC. The manual alternative below keeps JSON reports.',
+       'Para conexão direta, use Leitura labial → Conectar ao AVSR deste PC. A opção manual abaixo usa relatórios JSON.',
+       'Para la conexión directa, usa Lectura labial → Conectar al AVSR de este PC. La opción manual usa informes JSON.',
+     )}</p>
      <p>${t(
        'Requires your existing research installation. Save both scripts in its adaptive_lab folder. From the project root, run the command below for a video in the tests folder. Replace the name, language (pt, en, es) and mode (fast, advanced) as needed.',
        'Requer a instalação local de pesquisa. Salve os dois arquivos na pasta adaptive_lab. Na raiz do laboratório, use o comando abaixo para um vídeo da pasta tests. Ajuste o nome do vídeo, idioma (pt, en, es) e modo (fast, advanced).',

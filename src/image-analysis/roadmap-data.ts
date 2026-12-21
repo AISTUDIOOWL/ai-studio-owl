@@ -1,5 +1,5 @@
 // Product milestones, independent from the analysis session. Target versions are plans, not release dates.
-export const currentRelease = '0.5.1'
+export const currentRelease = '0.5.2'
 export type Translate = (en: string, pt: string, es: string) => string
 export type Phase = 'live' | 'testing' | 'next' | 'planned'
 type Task = { code: string; name: string; text: string; phase?: Phase }
@@ -142,19 +142,20 @@ export function roadmap(t: Translate): Milestone[] {
       short: t('Speech', 'Fala', 'Habla'),
       title: t('Lip reading and translation', 'Leitura labial e tradução', 'Lectura labial y traducción'),
       overview: t(
-        'The next goal is to connect the local speech model directly to the studio. Review uncertain words before translating subtitles into English, Portuguese or Spanish.',
-        'A próxima meta é conectar o modelo local de leitura labial diretamente ao estúdio. Você poderá revisar as palavras incertas antes de traduzir as legendas para português, inglês ou espanhol.',
-        'El próximo objetivo es conectar el modelo local de lectura labial directamente al estudio. Podrás revisar las palabras dudosas antes de traducir los subtítulos al español, portugués o inglés.',
+        'Try the direct Windows connection. Compare alternate readings, mark unclear windows and prepare subtitles. We still need independent tests of each language.',
+        'Teste a conexão direta com o Windows. Compare alternativas, marque trechos incertos e prepare legendas. Ainda precisamos medir a precisão de cada idioma com referências independentes.',
+        'Prueba la conexión directa con Windows. Compara alternativas, marca intervalos dudosos y prepara subtítulos. Falta medir la precisión de cada idioma con referencias independientes.',
       ),
       tip: t(
-        'Today you can import a lab report or supply an ONNX model. Translation depends on browser support.',
-        'Hoje você pode importar um relatório do laboratório ou carregar um modelo ONNX. A tradução depende do suporte do navegador.',
-        'Hoy puedes importar un informe del laboratorio o cargar un modelo ONNX. La traducción depende del navegador.',
+        'The AVSR connector requires an installed lab. JSON import and ONNX remain available. Translation depends on browser support.',
+        'O conector AVSR requer o laboratório instalado. A importação de JSON e o ONNX continuam disponíveis. A tradução depende do navegador.',
+        'El conector AVSR requiere el laboratorio instalado. La importación JSON y ONNX siguen disponibles. La traducción depende del navegador.',
       ),
       action: 'speech',
       tasks: [
         {
           code: '005A',
+          phase: 'testing',
           name: t('Direct connection', 'Conexão direta', 'Conexión directa'),
           text: t(
             'Connect the browser to the installed Python engine without manually importing a report.',
@@ -164,6 +165,7 @@ export function roadmap(t: Translate): Milestone[] {
         },
         {
           code: '005B',
+          phase: 'testing',
           name: t('Three languages', 'Três idiomas', 'Tres idiomas'),
           text: t(
             'Choose the correct visual model for speech in English, Portuguese or Spanish.',
@@ -173,6 +175,7 @@ export function roadmap(t: Translate): Milestone[] {
         },
         {
           code: '005C',
+          phase: 'live',
           name: t('Alternatives', 'Alternativas', 'Alternativas'),
           text: t(
             'Rank competing readings for each interval while keeping the original text.',
@@ -191,6 +194,7 @@ export function roadmap(t: Translate): Milestone[] {
         },
         {
           code: '005E',
+          phase: 'testing',
           name: t('Angle and distance', 'Ângulo e distância', 'Ángulo y distancia'),
           text: t(
             'Test side views and small faces. Flag intervals without enough lip detail.',
@@ -200,15 +204,17 @@ export function roadmap(t: Translate): Milestone[] {
         },
         {
           code: '005F',
+          phase: 'testing',
           name: t('Translation', 'Tradução', 'Traducción'),
           text: t(
-            'Preserve meaning and uncertain passages when translating a reviewed clip.',
-            'Preservar o sentido e as incertezas ao traduzir um trecho revisado.',
-            'Conservar el sentido y las dudas al traducir un intervalo revisado.',
+            'Translate reviewed windows on this device. Check meaning and omitted passages.',
+            'Traduza janelas revisadas neste dispositivo e confira o sentido e as lacunas.',
+            'Traduce intervalos revisados en el dispositivo y comprueba el sentido y los huecos.',
           ),
         },
         {
           code: '005G',
+          phase: 'live',
           name: t('Subtitle timing', 'Sincronização de legendas', 'Sincronización de subtítulos'),
           text: t(
             'Generate timed captions from the reviewed intervals, keeping unreadable gaps.',
@@ -218,15 +224,17 @@ export function roadmap(t: Translate): Milestone[] {
         },
         {
           code: '005H',
+          phase: 'testing',
           name: t('Accuracy', 'Precisão', 'Precisión'),
           text: t(
-            'Compare predictions against independent transcripts and count word errors per language.',
-            'Comparar previsões com transcrições independentes e contar erros de palavras por idioma.',
-            'Comparar predicciones con transcripciones independientes y contar errores de palabras por idioma.',
+            'Use an independent reference for each window to measure word and character errors.',
+            'Use uma referência independente para medir erros por palavra e caractere em cada janela.',
+            'Usa una referencia independiente para medir errores de palabras y caracteres en cada intervalo.',
           ),
         },
         {
           code: '005I',
+          phase: 'testing',
           name: t('Integrated test', 'Teste integrado', 'Prueba integrada'),
           text: t(
             'Test the entire path from opening a video to exporting subtitles on desktop and mobile.',

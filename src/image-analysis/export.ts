@@ -101,7 +101,7 @@ export function report(
 ) {
   return {
     timeBase: 'Seconds from first video presentation frame. Index relative to analysis window.',
-    tool: 'OWL Image Analysis / 0.5.1',
+    tool: 'OWL Image Analysis / 0.5.2',
     mode: 'visual-only',
     verifiedDialogue: null,
     sha256: fileHash || null,

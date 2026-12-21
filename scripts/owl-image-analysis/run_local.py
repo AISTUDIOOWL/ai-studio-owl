@@ -123,7 +123,11 @@ def main():
     parser.add_argument("--plan-only", action="store_true", help="Run the visual tracker without speech weights")
     parser.add_argument("--fusion", action="store_true", help="Compare visual windows and continuous contexts")
     parser.add_argument("--roi", type=parse_roi, help="X,Y,W,H in percent (screen recordings)")
+    parser.add_argument("--report-id", default=uuid.uuid4().hex[:12], help=argparse.SUPPRESS)
+    parser.add_argument("--expected-sha256", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if not re.fullmatch(r"[a-f0-9]{12}", args.report_id):
+        parser.error("Invalid report ID")
     root = args.root.resolve(strict=True)
     video = args.video.resolve(strict=True)
     py = interpreter(root, ".venv")
@@ -149,11 +153,13 @@ def main():
             return subprocess.run([str(py), str(Path(__file__).resolve()), *sys.argv[1:]], env=env, check=True)
         os.environ["TORCH_FORCE_WEIGHTS_ONLY_LOAD"] = "1"
     ffmpeg = run([py, "-c", "import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())"], root, env)
-    out = root / "reports" / ("adaptive_" + uuid.uuid4().hex[:12])
+    out = root / "reports" / ("adaptive_" + args.report_id)
     out.mkdir(parents=True)
     report_path = out / "owl-neural-timeline.json"
-    report = dict(version="0.5.1", audio_used=False, contexts=[], roi=args.roi, visual_only=True, verified=False, language=args.language,
+    report = dict(version="0.5.2", audio_used=False, contexts=[], roi=args.roi, visual_only=True, verified=False, language=args.language,
                   mode=args.mode, source_sha256=digest(video), complete=False, segments=[])
+    if args.expected_sha256 and report["source_sha256"] != args.expected_sha256:
+        raise ValueError("Selected video changed since pairing. Restart the local connector.")
     print("Output:", out, flush=True)
 
     def encode(src, target, filters):

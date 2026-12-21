@@ -1,6 +1,29 @@
-# OWL Image Analysis 0.5.1
+# OWL Image Analysis 0.5.2
 
 [Abrir o estúdio](https://aistudioowl.vercel.app/tools/owl-image-analysis/) · [Guia](https://aistudioowl.vercel.app/tools/owl-image-analysis/#guide) · [Laboratório de revisão 0.4](https://aistudioowl.vercel.app/tools/owl-image-analysis/lab.html)
+
+## 0.5.2 • Conexão direta e revisão
+
+O [painel AVSR](https://aistudioowl.vercel.app/tools/owl-image-analysis/#avsr) usa o laboratório Windows instalado no mesmo PC. Requer Python 3.11 ou superior, os dois ambientes e os modelos de pesquisa descritos adiante. O site oferece um [conector em arquivo único](https://aistudioowl.vercel.app/tools/owl-image-analysis/owl_bridge.py). O build inclui nele as fontes públicas de `run_local.py` e `adaptive.py`. A cópia de desenvolvimento no repositório usa esses dois arquivos vizinhos. Os scripts privados e os pesos permanecem na instalação do usuário.
+
+1. Salve o conector em Downloads. Execute o comando abaixo e escolha um vídeo local de confiança. Mantenha o terminal aberto.
+
+   ```powershell
+   python -I "$env:USERPROFILE\Downloads\owl_bridge.py"
+   ```
+
+2. Para escolher um arquivo no terminal, acrescente `--video "C:\caminho\video.mp4"`. Para outra pasta de instalação, use `--root`. O modo `--check` lista as configurações compatíveis e sai sem abrir a porta. Ele verifica a presença dos arquivos, a modalidade visual, o peso positivo do modelo de linguagem e a ordem dos símbolos. A conferência de integridade dos pesos por SHA-256 deve ser feita separadamente, com referências de confiança.
+3. No painel oficial, abra o mesmo vídeo e aguarde a análise visual completa. Para uma gravação de tela, ajuste a área de foco em Medições. Em Leitura labial, selecione o idioma **falado**, cole o código de sessão apenas no painel de conexão e clique em Conectar. Se necessário, autorize a conexão local no navegador. Selecione a largura de busca e use **Ler vídeo inteiro**. Essa opção processa o arquivo inteiro, independentemente das marcas de exportação. Só há uma análise neural por vez. A leitura em CPU pode demorar vários minutos.
+4. Confira os resultados no painel e no terminal. No navegador, intervalos com rastreamento insuficiente são excluídos. Em **Revisar esta janela**, o número da hipótese indica sua ordem original. Δ mostra quantas edições de palavras separam o bloco de contexto da sequência de janelas ao substituir somente a janela atual. Cada opção mantém sua posição original em caso de empate. O contexto é outra leitura do mesmo motor. Nenhuma alternativa é aplicada automaticamente.
+5. Use **Usar na legenda** para registrar sua escolha ou omita a janela. O original continua em `review.original`. A escolha de outro texto limpa as respectivas traduções. A opção **Traduzir janelas revisadas** reutiliza um tradutor do navegador para o par escolhido e mantém os horários. A disponibilidade e a qualidade variam por navegador e idioma. Em Exportar, confira os trechos e o idioma do SRT. Toda leitura permanece sem verificação, inclusive após revisão.
+6. Para avaliar a hipótese original, use uma transcrição independente da mesma janela. WER e CER dividem a distância de edição pelo número de palavras e caracteres de referência, respectivamente. O cálculo preserva acentos, ignora caixa e pontuação externa e exclui espaços do CER. Inserções podem levar a valores acima de 100%. O relatório guarda as contagens por janela, sem o texto de referência. Para uma avaliação completa, inclua os intervalos sem hipótese como perdas, documente a cobertura e use referências independentes. As medidas por janela não avaliam tradução nem dublagem.
+
+### Limites e privacidade
+
+- O conector escuta apenas em `127.0.0.1:18741`. A página faz a conexão somente por ação do usuário. O navegador fornece um identificador da tarefa, SHA-256 do arquivo, idioma, modo e área opcional. O Python aceita apenas a origem oficial e um código aleatório da sessão. A conexão usa HTTP local. Use um PC e uma instalação de confiança. Nunca envie o código, vídeos ou pesos em mensagens de suporte.
+- Para interromper a tarefa, clique em Parar. Desconectar limpa a credencial do painel. Encerre o processo com Ctrl+C no terminal. O conector encerra após 30 minutos sem requisições autenticadas e limita cada tarefa a duas horas. Os relatórios privados permanecem em `reports`. O motor original continua gerando seus próprios INIs e relatórios de execução.
+- O conector exige a instalação de pesquisa correspondente às configurações PT, EN ou ES. Português usa 43 símbolos, inglês 41 e espanhol 37. Um idioma ausente fica indisponível. A importação manual continua disponível, inclusive em outro aparelho. O código da página e o teste de integração não certificam a qualidade dos pesos nem a precisão de um idioma.
+- Testes sem pesos privados podem ser executados com `python tests/test_owl_bridge.py`, `python tests/test_owl_visual_lab.py` e `node --test tests/*.mjs`.
 
 ## Analisar um vídeo
 
@@ -10,9 +33,9 @@
 4. Em Leitura labial, escolha o idioma e delimite um trecho. Os grupos de sons indicam articulações compatíveis. Eles podem corresponder a diversas palavras. Revise qualquer hipótese e as alternativas antes de exportar.
 5. Exporte medidas, coordenadas, imagens, SRT ou um vídeo de análise 1920 × 1080 sem som. O SRT começa em zero no início do trecho. As lacunas ficam marcadas. O quadro limpo é uma captura decodificada. Conserve o arquivo original e calcule o SHA-256 em Exportar para comparações de integridade.
 
-O estúdio processa os pixels no navegador. Não envia o vídeo para um servidor de inferência. O leitor principal usa a trilha de vídeo com seus tempos de apresentação. A disponibilidade de formatos depende do navegador e dos codecs do aparelho. A alternativa nativa usa amostragem a 25 Hz e desativa hipóteses de palavras. Textos gravados nos pixels permanecem visíveis. Não há OCR, transcrição de áudio ou busca histórica. A interface e o vídeo de análise preservam as proporções da imagem. Recodificar ou redimensionar pode alterar pixels.
+A análise inicial ocorre no navegador. O conector opcional abre o mesmo arquivo no computador, sem transferir a mídia pela rede. O leitor principal usa a trilha de vídeo com seus tempos de apresentação. A disponibilidade de formatos depende do navegador e dos codecs do aparelho. A alternativa nativa usa amostragem a 25 Hz e desativa hipóteses de palavras. Textos gravados nos pixels permanecem visíveis. Não há OCR, transcrição de áudio ou busca histórica. A interface e o vídeo de análise preservam as proporções da imagem. Recodificar ou redimensionar pode alterar pixels.
 
-O modelo facial acompanha o estúdio. Não há modelo universal de palavras embutido. As três opções a seguir são experimentais. Nenhuma verifica o que uma pessoa disse. Cobertura facial, similaridade e pontuações do modelo não medem a taxa de acerto da transcrição. Examine o material original em casos de dúvida. O relatório inclui coordenadas faciais sensíveis. Compartilhe apenas com autorização.
+O modelo facial acompanha o estúdio. Não há modelo universal de palavras embutido. As opções de leitura abaixo são experimentais. Nenhuma verifica o que uma pessoa disse. Cobertura facial, similaridade e pontuações do modelo não medem a taxa de acerto da transcrição. Examine o material original em casos de dúvida. O relatório inclui coordenadas faciais sensíveis. Compartilhe apenas com autorização.
 
 ## Hipóteses após a análise visual
 

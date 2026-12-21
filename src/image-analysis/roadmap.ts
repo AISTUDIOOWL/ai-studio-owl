@@ -39,7 +39,7 @@ const glyphs: Record<string, IconNode> = {
 const phases: Record<Phase, string> = {
   live: t('Available', 'Disponível', 'Disponible'),
   testing: t('In validation', 'Em validação', 'En validación'),
-  next: t('Up next', 'Próxima etapa', 'Próxima etapa'),
+  next: t('In progress', 'Em andamento', 'En curso'),
   planned: t('Planned', 'Planejada', 'Prevista'),
 }
 const actions = {

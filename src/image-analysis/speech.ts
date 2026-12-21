@@ -112,12 +112,41 @@ type TranslateAPI = {
 export async function translate(reading: Reading, target = 'en') {
   if (!reading.text || reading.text.includes('[…]')) throw Error('gap')
   if (reading.language === target) return reading.text
+  const [result] = await translateWindows([reading], reading.language, target)
+  return result.text
+}
+
+async function translateWindows(rows: Reading[], source: string, target: string, signal?: AbortSignal) {
+  if (!rows.length) return []
+  signal?.throwIfAborted()
   const api = (globalThis as typeof globalThis & { Translator?: TranslateAPI }).Translator
   if (!api) throw Error('unavailable')
-  const translator = await api.create({ sourceLanguage: reading.language, targetLanguage: target })
+  const translator = await api.create({ sourceLanguage: source, targetLanguage: target })
   try {
-    return (await translator.translate(reading.text)).trim()
+    const results: { row: Reading; text: string }[] = []
+    for (const row of rows) {
+      signal?.throwIfAborted()
+      const text = (await translator.translate(row.text)).trim()
+      signal?.throwIfAborted()
+      if (!text || text.length > 4000) throw Error('empty')
+      results.push({ row, text })
+    }
+    return results
   } finally {
     translator.destroy()
   }
+}
+
+export function translateReviewed(rows: Reading[], source: string, target: string, signal: AbortSignal) {
+  const selected = rows.filter(
+    (v) =>
+      v.review?.rank &&
+      v.language === source &&
+      source !== target &&
+      v.text &&
+      !v.text.includes('[…]') &&
+      !v.translations?.[target] &&
+      !(target === 'en' && v.english),
+  )
+  return translateWindows(selected, source, target, signal)
 }

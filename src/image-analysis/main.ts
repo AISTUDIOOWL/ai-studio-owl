@@ -1,5 +1,7 @@
 import './style.css'
 import { setupRoadmap } from './roadmap.ts'
+import { setupReview } from './review-panel.ts'
+import { setupAVSR } from './avsr-panel.ts'
 import { coreConfigured, requestCore, validBetaKey, type CoreLang } from '../owl-core-client'
 import { cloudMetrics } from './cloud-metrics.ts'
 import { region, signal, trace, gazeReport, type Region, type Mode } from './vision.ts'
@@ -23,7 +25,7 @@ import {
 import { canvas, openMedia, Scanner, Tracker, type Media, type Source } from './media.ts'
 import { view, chart, cinema, type Plot, type Layers } from './draw.ts'
 import { save, still, csv, report, movie, endTime } from './export.ts'
-import { features, match, translate, type Example } from './speech.ts'
+import { features, match, translate, translateReviewed, type Example } from './speech.ts'
 import { readWindows } from './neural.ts'
 import { $, button, icon, input, select, setup, symbols, t } from './ui.ts'
 
@@ -222,9 +224,45 @@ function showPanel(key: string) {
 for (const name of ['metrics', 'speech', 'events']) button(name + 'Tab').onclick = () => showPanel(name)
 showPanel('metrics')
 
+const review = setupReview(updateReadings)
+const avsr = setupAVSR({
+  source: () => {
+    if (
+      !media?.video ||
+      media.sampled ||
+      !frames.length ||
+      focus === 'scene' ||
+      frames[0].t > 0.001 ||
+      endTime(frames.at(-1)!) < media.seconds - 0.06
+    )
+      return
+    return { frames, seconds: media.seconds, roi, language: lang() }
+  },
+  begin,
+  finish: finishJob,
+  approve: () => confirmReplace(),
+  progress,
+  async digest(signal) {
+    const value = hash || (await digestFile(active, false, signal))
+    signal.throwIfAborted()
+    hash = value
+    txt('digest', hash)
+    return hash
+  },
+  show({ list, audits: blocks }) {
+    readings = list
+    audits = blocks
+    updateReadings()
+    void seek(frames.findIndex((frame) => frame.t >= list[0].start - 1e-6))
+  },
+})
+
 function refresh() {
   const have = !!media && !!frames.length
   const busy = !!work
+  avsr.refresh(busy)
+  review.refresh(busy)
+  select('targetLang').disabled = busy
   const video = !!media?.video
   button('cloudSummary').disabled = busy || !have
   updateCloud()
@@ -329,6 +367,18 @@ function graph() {
 }
 function translationButton() {
   const r = activeReading()
+  button('translateReviewed').disabled =
+    !!work ||
+    !readings.some(
+      (v) =>
+        v.review?.rank &&
+        v.text &&
+        !v.text.includes('[…]') &&
+        v.language === lang() &&
+        v.language !== target() &&
+        !v.translations?.[target()] &&
+        !(target() === 'en' && v.english),
+    )
   button('translate').disabled =
     !!work ||
     !r?.text ||
@@ -341,6 +391,7 @@ select('targetLang').onchange = translationButton
 function speech() {
   const f = frames[index],
     r = activeReading()
+  review.show(r, readings, audits)
   const ok = media?.video && f?.face?.quality === 'ok' && !media.sampled
   const possible = ok ? phones(shape(f.face!), lang()) : ''
   txt(
@@ -363,9 +414,11 @@ function speech() {
   )
   txt(
     'hypothesis',
-    r?.text
-      ? [r.text, r.english === r.text ? null : r.english].filter(Boolean).join('\n')
-      : speechUnavailable,
+    r?.review?.rank === 0
+      ? '[…]'
+      : r?.text
+        ? [r.text, r.english === r.text ? null : r.english].filter(Boolean).join('\n')
+        : speechUnavailable,
   )
   txt(
     'alternate',
@@ -724,6 +777,8 @@ function summary() {
   more.click()
 }
 function clearView() {
+  avsr.reset()
+  review.show(undefined, [], [])
   windows = []
   $('adaptivePanel').hidden = true
   $('windows').replaceChildren()
@@ -1147,9 +1202,12 @@ function updateReadings() {
           r.language.toUpperCase(),
           r.source === 'import'
             ? t('Imported', 'Importado', 'Importado')
-            : r.source === 'ctc'
-              ? 'CTC'
-              : 'DTW',
+            : r.source === 'avsr'
+              ? 'AVSR'
+              : r.source === 'ctc'
+                ? 'CTC'
+                : 'DTW',
+          r.review ? t('Reviewed', 'Revisada', 'Revisada') : '',
           r.text || unknown,
           r.english === r.text ? null : r.english,
           r.alternatives.join(' / '),
@@ -1330,6 +1388,32 @@ async function readModel(batch: boolean, fuse = false) {
     finishJob(job)
   }
 }
+button('translateReviewed').onclick = async () => {
+  const language = target()
+  const job = begin(t('Translating…', 'Traduzindo…', 'Traduciendo…'))
+  try {
+    const results = await translateReviewed(readings, lang(), language, job.signal)
+    if (job.signal.aborted || job !== work) return
+    for (const { row, text } of results) {
+      row.translations = { ...row.translations, [language]: text }
+      if (language === 'en') row.english = text
+    }
+    select('srtLanguage').value = language
+    updateReadings()
+    say(t('Translated windows', 'Janelas traduzidas', 'Intervalos traducidos') + ' · ' + results.length)
+  } catch {
+    if (job === work && !job.signal.aborted)
+      say(
+        t(
+          'Local translation unavailable.',
+          'Tradução local indisponível.',
+          'Traducción local no disponible.',
+        ),
+      )
+  } finally {
+    finishJob(job)
+  }
+}
 button('translate').onclick = async () => {
   const r = activeReading()
   if (!r) return
@@ -1462,11 +1546,12 @@ button('export').onclick = () => {
   txt('exportRange', media?.video ? ($('selection').textContent ?? '') : photo)
   dialog('exports').showModal()
 }
-async function digestFile(file: File, display = false) {
+async function digestFile(file: File, display = false, signal?: AbortSignal) {
   const { sha256 } = await import('@noble/hashes/sha2')
   const sum = sha256.create(),
     step = 2 ** 21
   for (let i = 0; i < file.size; i += step) {
+    signal?.throwIfAborted()
     if (active !== file || (display && !dialog('exports').open)) throw Error('cancelled')
     sum.update(new Uint8Array(await file.slice(i, i + step).arrayBuffer()))
     if (display) txt('digest', pct(Math.min(1, (i + step) / file.size)))

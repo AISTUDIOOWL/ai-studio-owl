@@ -211,7 +211,11 @@ export type Reading = {
   start: number
   end: number
   language: string
-  source: 'ctc' | 'reference' | 'import'
+  source: 'ctc' | 'reference' | 'import' | 'avsr'
+  review?: { original: string; rank: number }
+  accuracy?: { wordEdits: number; referenceWords: number; charEdits: number; referenceChars: number }
+  route?: 'AVSR/process' | 'AVSR/session'
+  mode?: string
   text: string
   english: string
   alternatives: string[]

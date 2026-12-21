@@ -1279,3 +1279,20 @@ dialog li::marker {
   #speechPanel input, #speechPanel label, #speechPanel select { max-width:100%; min-width:0; }
   #speechPanel button { max-width:100%; white-space:normal; }
 }
+
+#avsr { border-color: #365e50; background: #11201e; scroll-margin-top: 16px; }
+#avsr summary span { margin-left: 8px; color: #a0c2b5; font: 12px var(--mono); white-space: nowrap; }
+#avsr ol { padding-left: 22px; font-size: 14px; line-height: 1.55; }
+#avsr li { margin-bottom: 8px; }
+#avsr li::marker { color: var(--mint); font-weight: 700; }
+#avsr code { display: block; padding: 10px; margin: 6px 0; font: 12px/1.5 var(--mono); overflow-wrap: anywhere; user-select: all; background: #0f1718; border-radius: 6px; }
+#avsr input { flex: 1 1 160px; min-width: 0; }
+#avsr .row { margin-bottom: 12px; }
+#avsr .note { line-height: 1.5; }
+#avsrModels, #avsrStatus { font-size: 14px; color: var(--mint); }
+#avsrStatus:empty, #avsrHint:empty { display: none; }
+#avsrStatus[data-error="true"] { color: #ffca86; }
+#review select, #review input { flex: 1 1 260px; min-width: 0; }
+#primaryReading { overflow-wrap: anywhere; }
+#accuracy { color: var(--mint); font: 13px/1.6 var(--mono); }
+#accuracy:empty { display: none; }

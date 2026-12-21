@@ -39,11 +39,18 @@ function owlAiDev(): Plugin {
   };
 }
 
-// Keep the research installation and its weights private. Ship only the two inspectable launch scripts.
+// Public Python sources only. The single-file bridge runs its own matching scripts
+// from a temporary folder, leaving existing research installations intact.
 function imageAnalysisResources(): Plugin {
   const root = "tools/owl-image-analysis/";
-  const downloads = ["run_local.py", "adaptive.py"];
-  const read = (name: string) => readFileSync(new URL("./scripts/owl-image-analysis/" + name, import.meta.url));
+  const scripts = ["run_local.py", "adaptive.py"];
+  const downloads = [...scripts, "owl_bridge.py"];
+  const source = (name: string) => readFileSync(new URL("./scripts/owl-image-analysis/" + name, import.meta.url), "utf8");
+  function read(name: string) {
+    if (name !== "owl_bridge.py") return source(name);
+    const bundle = Object.fromEntries(scripts.map(file => [file, source(file)]));
+    return source(name).replace(/^BUNDLE = \{\}$/m, () => "BUNDLE = " + JSON.stringify(bundle));
+  }
   const workerPolicy = "default-src 'self'; connect-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:";
   const protectWorkers = (req: any, res: any, next: () => void) => {
     if (/\/(tracker|neural)\.worker[-.]/.test(req.url || "")) res.setHeader("Content-Security-Policy", workerPolicy);

@@ -113,6 +113,7 @@ export function setup() {
         ${b('cloudSummary', Activity, t('Cloud FREE summary', 'Resumo FREE na nuvem', 'Resumen FREE en nube'))}
       </div>
     </section>
+    <section id="roadmap" aria-label="Roadmap"></section>
     <div id="queue" hidden><select id="pick" aria-label="${file}"></select>${b('clear', Trash2, t('Clear session', 'Limpar sessão', 'Borrar sesión'), 'subtle')}</div>
     <div id="notice" hidden role="alert"><span id="message"></span>${b('hideNotice', X, t('Dismiss', 'Dispensar', 'Cerrar'), 'icon')}</div>
     <section id="workspace">

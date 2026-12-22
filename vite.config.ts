@@ -93,5 +93,5 @@ export default defineConfig(({ mode }) => {
       this.emitFile({ type: "asset", fileName: "data/world-owl-releases.json", source });
     },
   };
-  return { define: { __OWL_RELEASES__: source }, plugins: [owlAiDev(), releases, imageAnalysisResources()], build: { rollupOptions: { input: { imageAnalysis: "tools/owl-image-analysis/index.html", home: "index.html", owlAi: "tools/owl-ai/index.html", creators: "influencers/index.html", games: "games/index.html", crypto: "crypto/index.html" } } } };
+  return { plugins: [owlAiDev(), releases, imageAnalysisResources()], build: { rollupOptions: { input: { imageAnalysis: "tools/owl-image-analysis/index.html", home: "index.html", owlAi: "tools/owl-ai/index.html", creators: "influencers/index.html", games: "games/index.html", crypto: "crypto/index.html" } } } };
 });

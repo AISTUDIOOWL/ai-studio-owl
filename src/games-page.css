@@ -32,3 +32,11 @@
 #game-ai-world-owl .game-cover img {
     object-position: center top !important;
 }
+
+/* Per-platform download buttons filled from /data/owl-test.json */
+.game-downloads { margin-top: 16px; }
+.game-downloads .game-kicker { margin-bottom: 10px; }
+.game-downloads-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-downloads-item { flex: 1 1 190px; min-width: 0; }
+.game-downloads-item details { margin-top: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.game-downloads-note { font-size: 13px; opacity: 0.8; }

@@ -7,6 +7,7 @@ import { SITE_URL } from "./config";
 import { initLanguageSwitcher } from "./i18n";
 import { initAnalytics, track } from "./analytics";
 import { initThemeToggle } from "./theme";
+import { parseReleaseFeed, type FeedAsset, type ParsedFeed } from "./world-owl-feed";
 
 const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
 function artFor(game: Game): string {
@@ -30,27 +31,41 @@ function actionFor(game: Game): string {
   if (!href) {
     return `<span class="button button-ghost launch-btn is-disabled" role="link" aria-disabled="true">COMING SOON</span>`;
   }
-  return `<a class="button button-primary launch-btn" href="${esc(href)}" data-play="${esc(game.id)}">DOWNLOAD NOW <span aria-hidden="true">↗</span></a>`;
+  return `<a class="button button-primary launch-btn" href="${esc(href)}" data-play="${esc(game.id)}">DOWNLOAD NOW</a>`;
 }
 
-declare const __OWL_RELEASES__: ReturnType<typeof import("./world-owl-releases").releaseFeed>;
+function sizeLabel(bytes: number): string {
+  return Math.ceil(bytes / 1e6) + " MB";
+}
 
-function survivalDownloads(): string {
-  const platforms = [
-    ["Android · APK", __OWL_RELEASES__.android],
-    ["Windows · EXE", __OWL_RELEASES__.windows],
-  ] as const;
-  const items = platforms.map(([label, release]) => {
-    if (!release) return `<span class="button button-ghost is-disabled" aria-disabled="true">${label} · Coming soon</span>`;
-    return `<div style="min-width:0;flex:1 1 190px">
-      <a class="button button-ghost" href="${esc(release.url)}" download rel="noopener noreferrer" aria-label="Download World Owl Survival for ${label}">↓ ${label} · v${esc(release.version)}</a>
-      <details style="margin-top:6px;font-size:12px;overflow-wrap:anywhere"><summary>SHA-256</summary><code>${esc(release.sha256)}</code></details>
+function downloadItem(label: string, asset: FeedAsset): string {
+  return `<div class="game-downloads-item">
+      <a class="button button-ghost" href="${esc(asset.url)}" rel="noopener noreferrer" aria-label="Download World Owl Survival: ${esc(label)}">↓ ${esc(label)} · v${esc(asset.version)} · ${sizeLabel(asset.bytes)}</a>
+      <details><summary>SHA-256</summary><code>${esc(asset.sha256)}</code></details>
     </div>`;
-  });
-  return `<section aria-label="World Owl Survival downloads" style="margin-top:18px">
-    <div class="game-kicker">WORLD OWL SURVIVAL · DOWNLOADS</div>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">${items.join("")}</div>
-  </section>`;
+}
+
+function downloadsMarkup(feed: ParsedFeed | null): string {
+  if (!feed) return `<p class="game-downloads-note">Direct links are unavailable right now. Use the download page below.</p>`;
+  return `<div class="game-downloads-list">${[
+    downloadItem("Windows · Launcher", feed.launcher),
+    downloadItem("Windows · EXE", feed.windows),
+    downloadItem("Android · APK", feed.android),
+  ].join("")}</div>`;
+}
+
+/** Fills the per-platform buttons from the same validated feed that /downloads.html uses. */
+async function loadDownloads(): Promise<void> {
+  const slot = document.querySelector<HTMLElement>('[data-downloads="ai-world-owl"]');
+  if (!slot) return;
+  let feed: ParsedFeed | null = null;
+  try {
+    const response = await fetch("/data/owl-test.json", { cache: "no-store" });
+    if (response.ok) feed = parseReleaseFeed(await response.json(), "test");
+  } catch {
+    feed = null;
+  }
+  slot.innerHTML = `<div class="game-kicker">WORLD OWL SURVIVAL · DOWNLOADS</div>${downloadsMarkup(feed)}`;
 }
 
 function gameCard(game: Game): string {
@@ -65,7 +80,8 @@ function gameCard(game: Game): string {
         <p>${esc(game.summary)}</p>
         <div class="game-meta">${game.meta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
         <div class="game-actions">${actionFor(game)}<button class="button button-ghost share-btn" type="button" data-share="${esc(game.id)}">SHARE <span>↗</span></button></div>
-        <p>Public test build · <a href="/downloads.html?channel=test">Installation guide / Guia de instalação</a> · <a href="/downloads.html">GOLD channel</a></p>
+        <div class="game-downloads" data-downloads="${esc(game.id)}"></div>
+        <p><span>Public test build</span> · <a href="/downloads.html?channel=test">Installation guide</a></p>
       </div>
     </article>`;
 }
@@ -81,7 +97,7 @@ async function shareGame(id: string): Promise<void> {
     try { await navigator.share({ title: game.title, text, url }); return; }
     catch (err) { if ((err as DOMException).name === "AbortError") return; }
   }
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener,noreferrer");
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank", "noopener,noreferrer");
 }
 
 
@@ -109,4 +125,5 @@ app.addEventListener("click", e => {
   const share = target.closest<HTMLElement>("[data-share]");
   if (share?.dataset.share) void shareGame(share.dataset.share);
 });
+void loadDownloads();
 if (location.hash.startsWith("#game-")) document.getElementById(location.hash.slice(1))?.scrollIntoView();

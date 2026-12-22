@@ -29,3 +29,19 @@ Rode `node tests/world-owl-releases.mjs` com Node 24 e depois `npm run build` co
 O menu consulta o endereço HTTPS de produção ao iniciar. Só um código superior ao instalado exibe o aviso. LATER fecha a janela e mantém a versão atual. SETTINGS > CHECK FOR UPDATES consulta de novo. UPDATE NOW abre a URL aprovada no navegador. O jogador confirma a instalação. Sem conexão, o jogo permanece acessível. O cliente não solicita identificação do jogador, não envia os saves e não executa instaladores automaticamente.
 
 Para validar a prévia no Godot antes da produção, substitua temporariamente ENDPOINT em uma cópia de teste pelo endereço HTTPS público da prévia sem autenticação. Restaure o endereço oficial antes de exportar para os jogadores.
+
+## Feed de teste e canal GOLD
+
+A página /games lê `/data/owl-test.json` e valida o conteúdo com `src/world-owl-feed.ts` antes de mostrar qualquer botão. A página /downloads.html usa o mesmo arquivo com `?channel=test`. O canal GOLD (`/data/owl-signed.json`, tags `release-VERSÃO-CÓDIGO`) ainda não foi publicado, e a página avisa isso em vez de mostrar erro de validação. O link para o canal GOLD só deve voltar à página Games quando o arquivo existir.
+
+## Limitação conhecida: assinatura do feed
+
+Os arquivos de feed têm o formato `{ body, sig }`, mas o navegador só confere se `sig` existe. A assinatura não é verificada, porque o algoritmo e a chave pública não estão documentados neste repositório. As verificações de URL fixada neste repositório, versão, código e formato do SHA-256 reduzem o que um feed adulterado pode oferecer, mas não substituem a verificação da assinatura. Para fechar essa lacuna, documente o algoritmo, embuta a chave pública na página e verifique `sig` sobre `body` antes de renderizar.
+
+## Testes
+
+```
+node tests/world-owl-releases.mjs
+node tests/world-owl-feed.mjs
+```
+

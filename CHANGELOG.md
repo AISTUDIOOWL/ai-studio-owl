@@ -2,6 +2,15 @@
 
 ## [Unreleased] — OWL Welcome & Aeon — The Holographic Genesis
 
+### World Owl Survival downloads — audit fixes
+
+- Games page: the per-platform download buttons (Windows launcher, Windows EXE, Android APK, with size and SHA-256) are now filled from the validated `/data/owl-test.json` feed. The old build-time buttons were dead code and are removed, together with the unused `__OWL_RELEASES__` define.
+- Add `src/world-owl-feed.ts`, a strict parser shared by the page logic and tested in `tests/world-owl-feed.mjs`. It checks the game id, schema, version, build code, SHA-256 format and that every URL points at this repository's release for the same version and code. It does not verify `sig` (see docs/world-owl-downloads.md).
+- Downloads page: the script moved to `/downloads.js`, so the page can run under a strict Content-Security-Policy. Failure messages now say whether the channel is unpublished or the feed failed validation. The page gets a description, favicon, canonical and Open Graph tags, and a proper `<head>`/`<body>`.
+- Remove the link to the unpublished GOLD channel from the Games page. Fix "PHOENIX Launcher" to "OWL Launcher".
+- `vercel.json`: global `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options`, plus a strict CSP on the downloads page.
+- Games page: Portuguese and Spanish translations, and the FAQ answer about wallets now says World Owl Survival is a downloadable game. Add Open Graph metadata and a `noscript` fallback to `/games/`. The share button uses `x.com`.
+
 - Keep the five-slide spotlight and replace only its first banner with the official web OWL emblem.
 - Place Aeon’s holographic scene between the Aethelgard prologue and the dossiers. Recreate the Quantum Demo effects and expose graphics controls in EN, PT-BR and ES.
 - Render Aeon with the Quantum Demo V2 shader, including a translucent surface, cyan edge light and a scanner that follows the armor. The rain drops 12 horizontally written quantum states and expressions.

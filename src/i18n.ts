@@ -316,6 +316,36 @@ Object.assign(dictionaries.es, {
   "Both Alpha games open in your browser. The website wallet button is optional and never requests a signature or transaction.": "Ambos juegos Alpha se abren en el navegador. La billetera del sitio es opcional y nunca solicita una firma o transacción."
 });
 
+// Games page and the World Owl Survival download copy (audit fix).
+Object.assign(dictionaries["pt-BR"], {
+  "Survive the wild. Endure the night. Discover our flagship survival game.": "Sobreviva na natureza. Enfrente a noite. Conheça nosso jogo de sobrevivência principal.",
+  "AI STUDIO OWL / GAME STUDIO": "AI STUDIO OWL / ESTÚDIO DE JOGOS",
+  "FLAGSHIP PROJECT // SURVIVAL": "PROJETO PRINCIPAL // SOBREVIVÊNCIA",
+  "Explore an abandoned world, gather resources and survive the night. Available for Windows and Android in public testing.": "Explore um mundo abandonado, colete recursos e sobreviva à noite. Disponível para Windows e Android em teste público.",
+  "SURVIVAL": "SOBREVIVÊNCIA", "WINDOWS": "WINDOWS", "ANDROID": "ANDROID",
+  "DOWNLOAD NOW": "BAIXAR AGORA", "SHARE": "COMPARTILHAR",
+  "Public test build": "Versão de teste pública", "Installation guide": "Guia de instalação",
+  "WORLD OWL SURVIVAL · DOWNLOADS": "WORLD OWL SURVIVAL · DOWNLOADS",
+  "Direct links are unavailable right now. Use the download page below.": "Os links diretos estão indisponíveis agora. Use a página de downloads.",
+  "Game catalogue": "Catálogo de jogos", "Select language": "Selecionar idioma", "Navigation": "Navegação",
+  "AI STUDIO OWL · GAMES": "AI STUDIO OWL · JOGOS",
+  "WORLD OWL SURVIVAL is a downloadable game. The website wallet button is optional and never requests a signature or transaction.": "WORLD OWL SURVIVAL é um jogo para baixar. O botão de carteira do site é opcional e nunca solicita assinatura ou transação."
+});
+Object.assign(dictionaries.es, {
+  "Survive the wild. Endure the night. Discover our flagship survival game.": "Sobrevive en la naturaleza. Resiste la noche. Descubre nuestro juego de supervivencia principal.",
+  "AI STUDIO OWL / GAME STUDIO": "AI STUDIO OWL / ESTUDIO DE JUEGOS",
+  "FLAGSHIP PROJECT // SURVIVAL": "PROYECTO PRINCIPAL // SUPERVIVENCIA",
+  "Explore an abandoned world, gather resources and survive the night. Available for Windows and Android in public testing.": "Explora un mundo abandonado, reúne recursos y sobrevive a la noche. Disponible para Windows y Android en prueba pública.",
+  "SURVIVAL": "SUPERVIVENCIA", "WINDOWS": "WINDOWS", "ANDROID": "ANDROID",
+  "DOWNLOAD NOW": "DESCARGAR AHORA", "SHARE": "COMPARTIR",
+  "Public test build": "Versión de prueba pública", "Installation guide": "Guía de instalación",
+  "WORLD OWL SURVIVAL · DOWNLOADS": "WORLD OWL SURVIVAL · DESCARGAS",
+  "Direct links are unavailable right now. Use the download page below.": "Los enlaces directos no están disponibles ahora. Usa la página de descargas.",
+  "Game catalogue": "Catálogo de juegos", "Select language": "Seleccionar idioma", "Navigation": "Navegación",
+  "AI STUDIO OWL · GAMES": "AI STUDIO OWL · JUEGOS",
+  "WORLD OWL SURVIVAL is a downloadable game. The website wallet button is optional and never requests a signature or transaction.": "WORLD OWL SURVIVAL es un juego descargable. El botón de billetera del sitio es opcional y nunca solicita una firma o transacción."
+});
+
 Object.assign(dictionaries["pt-BR"], owlTwinsTranslations["pt-BR"]);
 Object.assign(dictionaries.es, owlTwinsTranslations.es);
 
